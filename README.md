@@ -7,7 +7,7 @@ It’s a game, a fight at the end of all cars.
 
 - Horde-survival roguelite: last 20 minutes on the Abandoned Interstate, then outlast the Final Recall for 60 seconds.
 - Momentum steering with drift, Boost and ramming (8-way steering is an option in Settings).
-- 4 drivers, 14 Parts, 16 Tuning items, an evolution for every Part, and 4 Unions that merge two maxed Parts.
+- 15 drivers (5 of them secret), 14 Parts, 16 Tuning items, an evolution for every Part, and 4 Unions that merge two maxed Parts.
 - Graffiti Clues on the road reveal Union recipes. The Manual records everything found in this browser.
 - Synthesized sound effects and engine hum (Web Audio, no files). Sound can be switched off in the menu or Pause.
 
