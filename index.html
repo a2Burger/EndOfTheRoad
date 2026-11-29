@@ -71,6 +71,7 @@ body{background:var(--asphalt);color:var(--paint);font-family:var(--display);fon
 .reg{background:var(--panel-2);border:2px solid var(--line);color:var(--paint);font:12px var(--label);padding:6px 8px;cursor:pointer;text-align:left}
 .reg[aria-pressed="true"]{border-color:var(--hivis);color:var(--hivis)} .reg:disabled{opacity:.45;cursor:default}
 .reg small{display:block;font:11px var(--display);color:var(--dim);text-transform:none;letter-spacing:0;margin-top:2px}
+.iostip{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--panel-2);border:2px solid var(--hivis);padding:10px 12px;font-size:14px;color:var(--dim)} .iostip b{color:var(--paint)}
 .dcard.lock{opacity:.55} .dcard.lock small{color:var(--dim)}
 #gRow{position:sticky;bottom:-22px;background:var(--panel);padding:10px 0;margin-bottom:-10px;z-index:2}
 .mrow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;background:var(--panel-2);border:2px solid var(--line);padding:8px 10px}
@@ -169,6 +170,7 @@ details ul{margin:8px 0 0;padding-left:18px;display:grid;gap:5px;line-height:1.4
     <div class="eyebrow">DTP notice 00-1 · All cars are banned</div>
     <h1>End of <span>the Road</span></h1><p class="eyebrow testonly" id="testBadge">Test build: everything can be unlocked, and runs can start late</p>
     <p class="lede">The Department of Total Pedestrianization has outlawed driving and turned every abandoned car into scrap with a grudge. You are the last car on the road. Keep moving for 20 minutes, then outlast the Final Recall.</p>
+    <div class="iostip" id="iosTip" hidden><p><b>Playing in Safari?</b> Safari can delete your progress if you don't visit for about 7 days. Tap the Share button, then <b>Add to Home Screen</b>, and play from that icon. Also copy your save code in the Garage as a backup.</p><button class="ghost sm" id="iosTipX" type="button">Got it</button></div>
     <div class="eyebrow">Driver</div>
     <div class="drivers" id="drivers" role="group" aria-label="Choose a driver"></div>
     <p class="controls" id="driverInfo"></p>
@@ -269,6 +271,12 @@ details ul{margin:8px 0 0;padding-left:18px;display:grid;gap:5px;line-height:1.4
     <div class="gh">Unlocks</div>
     <label class="opt testonly"><span><input type="checkbox" id="gTest"> Unlock everything for testing</span></label>
     <div class="glist" id="gUnl"></div>
+    <div class="gh">Save code</div>
+    <p class="controls">Your progress lives in this browser. Copy your save code and keep it somewhere safe, then paste it here to get your progress back after clearing site data or on another device.</p>
+    <div class="row"><button class="ghost" id="gCopy" type="button">Copy save code</button></div>
+    <label class="opt"><span>Paste a save code</span><textarea id="gCode" rows="3" spellcheck="false" autocomplete="off" style="font:12px var(--label);background:var(--panel-2);color:var(--paint);border:2px solid var(--line);padding:6px;width:100%;box-sizing:border-box;resize:vertical;-webkit-user-select:text;user-select:text"></textarea></label>
+    <div class="row"><button class="ghost" id="gLoad" type="button">Restore from code</button><button class="ghost" id="gLoadNo" type="button" hidden>Cancel</button></div>
+    <p class="controls" id="gCodeMsg" role="status"></p>
     <div class="row" id="gRow"><button class="btn" id="gClose" type="button">Back</button></div>
   </div>
 </div>
@@ -577,7 +585,7 @@ const PROF_DEF={cash:0,spent:0,ranks:{},testAll:true,heir:{},rulebook:0,coll:{},
 const TESTMODE=(()=>{let q='',pub=false;try{q=location.search||'';pub=/github\.io$/i.test(location.hostname)}catch(_){}
   try{localStorage.removeItem('eotr-test')}catch(_){}
   return !pub||/[?&]test=1(&|$)/.test(q);})();
-const PKEY=TESTMODE?'eotr-profile-test':'eotr-profile';
+const PKEY=TESTMODE?'eotr-profile-test':'eotr-profile', MKEY=TESTMODE?'eotr-manual-test':'eotr-manual';
 let PROF=JSON.parse(JSON.stringify(PROF_DEF));
 try{const m=JSON.parse(localStorage.getItem(PKEY)||'null');if(m){PROF=Object.assign(PROF,m);PROF.stats=Object.assign(JSON.parse(JSON.stringify(PROF_DEF.stats)),m.stats||{});}}catch(_){}
 const saveProf=()=>{try{localStorage.setItem(PKEY,JSON.stringify(PROF))}catch(_){}};
@@ -1429,10 +1437,10 @@ $('#chestOk').addEventListener('click',closeChest);
 
 /* ---------- manual ---------- */
 let MAN={parts:{},tuning:{},maxed:{},evos:{},unions:{},clues:{},relics:{},trophies:{},enemies:{},heir:{},secrets:{}};
-try{const m=JSON.parse(localStorage.getItem('eotr-manual')||'null');if(m)MAN=Object.assign(MAN,m);}catch(_){}
+try{const m=JSON.parse(localStorage.getItem(MKEY)||'null');if(m)MAN=Object.assign(MAN,m);}catch(_){}
 function findClue(cl){cl.found=true;const [k,h]=cl.key.split(':'),U=UNIONS[k],part=WEAPONS[U[h]].name;const had=MAN.clues[k+':a']&&MAN.clues[k+':b'];manualSee('clues',cl.key);SFX.play('clue');
   const both=MAN.clues[k+':a']&&MAN.clues[k+':b'];toast('Graffiti Clue: '+part+' + ?',both&&!had?'Both halves found: a Union is revealed in the Manual':'"'+U.clue[h]+'"');}
-function manualSee(kind,id){if(MAN[kind][id])return;MAN[kind][id]=1;try{localStorage.setItem('eotr-manual',JSON.stringify(MAN))}catch(_){}
+function manualSee(kind,id){if(MAN[kind][id])return;MAN[kind][id]=1;try{localStorage.setItem(MKEY,JSON.stringify(MAN))}catch(_){}
   if(kind==='maxed'&&G&&G.state==='play'){const W=WEAPONS[id];toast('Manual: '+W.name+' maxed','Its evolution partner is now in the Manual');}}
 function renderManual(){
   const pk=Object.keys(WEAPONS),tk=Object.keys(TUNING);
@@ -1488,6 +1496,46 @@ $('#gUp').addEventListener('click',e=>{const b=e.target.closest('[data-up]');if(
   PROF.cash-=c;PROF.spent+=c;PROF.ranks[u.id]=(PROF.ranks[u.id]||0)+1;saveProf();SFX.resume();SFX.play('power');renderGarage();});
 $('#gRefund').addEventListener('click',()=>{PROF.cash+=PROF.spent;PROF.spent=0;PROF.ranks={};saveProf();renderGarage();});
 $('#gTest').addEventListener('change',e=>{PROF.testAll=e.target.checked;saveProf();renderGarage();});
+/* ---------- save codes ---------- */
+const SAVEV=1;
+const cks=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
+const b64e=t=>btoa(unescape(encodeURIComponent(t))), b64d=t=>decodeURIComponent(escape(atob(t)));
+function makeCode(){const body=b64e(JSON.stringify({v:SAVEV,p:PROF,m:MAN,c:CFG}));return 'EOTR'+SAVEV+'-'+cks(body)+'-'+body;}
+const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
+function sameShape(def,val){const out={};for(const k in val){if(!(k in def)){out[k]=val[k];continue;}const d=def[k],v=val[k];
+  if(isObj(d)){if(!isObj(v))throw 0;out[k]=v;}else if(typeof d!==typeof v)throw 0;else out[k]=v;}return out;}
+function readCode(txt){txt=String(txt||'').replace(/\s+/g,'');const m=/^EOTR(\d+)-([0-9a-z]+)-([A-Za-z0-9+/=]+)$/.exec(txt);
+  if(!m)return{err:'That does not look like a save code. It should start with EOTR.'};
+  if(+m[1]>SAVEV)return{err:'That save code is from a newer version of the game.'};
+  if(cks(m[3])!==m[2])return{err:'That save code is incomplete or was changed. Copy the whole code and try again.'};
+  let d;try{d=JSON.parse(b64d(m[3]))}catch(_){return{err:'That save code could not be read.'}}
+  try{if(!isObj(d)||!isObj(d.p)||!isObj(d.p.stats)||(d.m!==undefined&&!isObj(d.m))||(d.c!==undefined&&!isObj(d.c)))throw 0;
+    const p=sameShape(PROF_DEF,d.p);p.stats=Object.assign(JSON.parse(JSON.stringify(PROF_DEF.stats)),sameShape(PROF_DEF.stats,d.p.stats));
+    const mm=isObj(d.m)?d.m:{};for(const k in mm)if(!isObj(mm[k]))throw 0;
+    return{p,m:mm,c:isObj(d.c)?d.c:null};}catch(_){return{err:'That save code has damaged data, so nothing was changed.'}}}
+/* iPhone/iPad Safari tip: Safari can wipe site storage after ~7 days without a visit, unless the game runs from the Home Screen. */
+(()=>{try{const ua=navigator.userAgent||'';const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  const safari=/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua);
+  const home=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+  const pub=/github\.io$/i.test(location.hostname);let seen=false;try{seen=localStorage.getItem('eotr-tip-ios')==='1'}catch(_){}
+  if(ios&&safari&&!home&&pub&&!seen)$('#iosTip').hidden=false;}catch(_){}
+  $('#iosTipX').addEventListener('click',()=>{$('#iosTip').hidden=true;try{localStorage.setItem('eotr-tip-ios','1')}catch(_){}});})();
+const codeMsg=t=>{$('#gCodeMsg').textContent=t};
+let pendingSave=null;
+$('#gCopy').addEventListener('click',async()=>{const code=makeCode();const ta=$('#gCode');
+  try{await navigator.clipboard.writeText(code);codeMsg('Save code copied. Paste it into a note or message to keep it safe.');return;}catch(_){}
+  ta.value=code;ta.focus();ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}
+  codeMsg(ok?'Save code copied. Paste it into a note or message to keep it safe.':'Your save code is in the box above. Select it all and copy it.');});
+const summ=p=>'$'+Math.round(p.cash||0).toLocaleString()+' cash, '+((p.stats&&p.stats.wins)||0)+' wins';
+$('#gLoad').addEventListener('click',()=>{
+  if(pendingSave){try{localStorage.setItem(PKEY,JSON.stringify(pendingSave.p));localStorage.setItem(MKEY,JSON.stringify(Object.assign({},MAN,pendingSave.m)));
+      if(pendingSave.c)localStorage.setItem('bac2-cfg',JSON.stringify(Object.assign({},CFG,pendingSave.c)));}catch(_){codeMsg('This browser would not save the progress, so nothing was changed.');return;}
+    codeMsg('Progress restored. Reloading.');setTimeout(()=>location.reload(),400);return;}
+  const res=readCode($('#gCode').value);if(res.err){codeMsg(res.err);return;}
+  pendingSave=res;$('#gLoad').textContent='Yes, replace my progress';$('#gLoadNo').hidden=false;
+  codeMsg('This replaces your current progress ('+summ(PROF)+') with the saved one ('+summ(res.p)+'). This cannot be undone, so copy your current code first if you might want it.');});
+$('#gLoadNo').addEventListener('click',()=>{pendingSave=null;$('#gLoad').textContent='Restore from code';$('#gLoadNo').hidden=true;codeMsg('Nothing was changed.');});
+$('#gCode').addEventListener('input',()=>{if(pendingSave)$('#gLoadNo').click();});
 $('#gClose').addEventListener('click',()=>{$('#garage').hidden=true;$('#menu').hidden=false;renderMenuAll();});
 $('#garageBtn').addEventListener('click',()=>openGarage('#menu'));
 function renderRegs(){const box=$('#regs');box.textContent='';CFG.regs=(CFG.regs||[]).filter(k=>REGS[k]&&isUnl('regs',k));
