@@ -1,7 +1,7 @@
-# BanAllCars
+# End of the Road
 It’s a game, a fight at the end of all cars. 
 
-## End of the Road
+## About
 
 `index.html` is the whole game: one file, no build step, no libraries. Open it in a phone browser (touch controls) or a desktop browser (WASD or arrows, Space to drift).
 
@@ -17,6 +17,6 @@ It’s a game, a fight at the end of all cars.
 - 5 secret areas and 7 Heirlooms: rare items outside the slots, two pairs of which fuse. Golden Toolboxes can hold Heirlooms you have found before.
 - Synthesized sound effects and engine hum (Web Audio, no files). Sound can be switched off in the menu or Pause.
 
-**Play it:** https://a2burger.github.io/BanAllCars/ (once GitHub Pages is on). On a phone, open the link and use Add to Home Screen for a full-screen icon.
+**Play it:** https://a2burger.github.io/EndOfTheRoad/ (once GitHub Pages is on). On a phone, open the link and use Add to Home Screen for a full-screen icon.
 
 GitHub Pages serves `index.html` from the root of `main`. The empty `.nojekyll` file tells Pages to serve the files as they are.
