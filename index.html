@@ -1,3 +1,4 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="End of the Road"><meta name="theme-color" content="#0c0b0e"></head><body>
 <title>End of the Road</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -176,9 +177,9 @@ details ul{margin:8px 0 0;padding-left:18px;display:grid;gap:5px;line-height:1.4
     <p class="controls" id="stageInfo"></p>
     <div class="opts">
       <label class="opt">Heat Level
-        <select id="optHeat"><option value="0">0 stars: standard</option><option value="1">1 star: +20% cash and Scrap</option><option value="2">2 stars: +40%</option><option value="3">3 stars: +60%</option><option value="4">4 stars: +80%</option><option value="5">5 stars: +100%</option></select></label>
+        <select id="optHeat"><option value="0">0 stars: standard</option><option value="1">1 star: +20% cash and Scrap</option><option value="2">2 stars: +40%</option><option value="3">3 stars: +60%</option><option value="4">4 stars: +80%</option><option value="5">5 stars: +100%</option><option value="6">6 stars: Hyper, sedans resist fire</option><option value="7">7 stars: Hyper, elite shields</option><option value="8">8 stars: Hyper, boxed in</option><option value="9">9 stars: Hyper, bosses enrage</option><option value="10">10 stars: Hyper, 2-minute Recall</option></select></label>
       <label class="opt">Mode
-        <select id="optMode"><option value="0">Normal: 20 minutes</option><option value="1">Endless: no time limit</option></select></label>
+        <select id="optMode"><option value="0">Normal: 20 minutes</option><option value="1">Endless: no time limit</option><option value="2">Inverted: mirrored, at night, double cash</option></select></label>
     </div>
     <div class="eyebrow">Race Regulations (up to 3)</div>
     <div class="regs" id="regs"></div>
@@ -290,6 +291,7 @@ details ul{margin:8px 0 0;padding-left:18px;display:grid;gap:5px;line-height:1.4
 const $=s=>document.querySelector(s);
 const TOUCH=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);if(TOUCH)document.body.classList.add('touch');
 const TAU=Math.PI*2, FINAL_T=1200, WIN_T=1260;
+const winT=()=>FINAL_T+(G&&G.heat>=10?120:60);
 const cv=$('#game'), ctx=cv.getContext('2d');
 let VW=0,VH=0,S=2,LW=0,LH=0;
 function resize(){VW=innerWidth;VH=innerHeight;{const m=Math.min(VW,VH);S=Math.max(m<500?2:1,Math.round(m/360));}LW=Math.ceil(VW/S);LH=Math.ceil(VH/S);cv.width=LW;cv.height=LH;ctx.imageSmoothingEnabled=false;noisePat=null;dirtPat=null;}
@@ -329,7 +331,7 @@ const SP={
   magnet:mk(["rr...rr","rr...rr","rr...rr","GG...GG","rr...rr",".rrrrr.","..rrr.."]),
   redlight:mk(["kkkkk","kRRRk","kRRRk","kkkkk","kgggk","kkkkk","kgggk","kkkkk","..k.."]),
   toolbox:mk(["...yyyy...","...y..y...","rrrrrrrrrr","rRRRRRRRRr","rrrryyrrrr","rrrrrrrrrr","rrrrrrrrrr",".k......k."]),
-  cone:mk([".ccc.","cWWWc","cWcWc","cWWWc",".ccc."]),
+  cone:mk(["..c..",".cWc.",".ccc.","cWWWc","kkkkk"]),
   hubcap:mk([".GGG.","GgWgG","GWkWG","GgWgG",".GGG."]),
   hubcapEvo:mk([".yWy.","yAWAy","WWkWW","yAWAy",".yWy."]),
   shot:mk(["WRW","RWR","WRW"]),
@@ -490,8 +492,13 @@ addSP('tyre',mk([".kkk.","kkgkk","kg.gk","kkgkk",".kkk."]));
 addSP('ramp',proc(12,8,R=>{R('#8a6a3a',0,0,12,8);R('#5a3a22',0,7,12,1);R('#ffd23f',2,1,8,1);R('#ffd23f',3,3,6,1);R('#ffd23f',4,5,4,1);}));
 addSP('relic',mk([".pppp.","pPWWPp","pPWWPp","pPPPPp",".pppp."],{p:'#5a2a8a',P:'#b06cff'}));
 addSP('trophy',mk(["yyyyyy","yWyyyy",".yyyy.","..yy..","..yy..",".kkkk."]));
-addSP('magnet',proc(14,14,R=>{R('#e8402a',0,0,5,14);R('#e8402a',9,0,5,14);R('#e8402a',0,0,14,5);R('#d8d3c8',0,11,5,3);R('#d8d3c8',9,11,5,3);}));
+addSP('bigmagnet',proc(14,14,R=>{R('#e8402a',0,0,5,14);R('#e8402a',9,0,5,14);R('#e8402a',0,0,14,5);R('#d8d3c8',0,11,5,3);R('#d8d3c8',9,11,5,3);}));
 addSP('flag',mk(["kWkWk","WkWkW","kWkWk","G....","G...."]));
+addSP('flagship',proc(38,24,R=>{const k='#0c0b0e';R(k,4,0,6,3);R(k,26,0,6,3);R(k,4,21,6,3);R(k,26,21,6,3);R('#1a1820',0,3,38,18);R('#ffd23f',0,3,38,2);R('#ffd23f',0,19,38,2);R('#263646',26,6,5,12);R('#3d6fb6',8,7,14,10);R('#f2eee4',12,9,6,6);R('#e8402a',35,6,3,3);R('#3d6fb6',35,15,3,3);}));
+addSP('golem',proc(26,26,R=>{R('#4a4650',2,2,22,22);R('#7a4a2e',4,4,8,6);R('#8e8894',14,4,8,8);R('#a8653a',4,14,10,8);R('#3d6fb6',16,15,6,6);R('#ffd23f',8,10,3,3);R('#ffd23f',15,10,3,3);R('#0c0b0e',2,24,22,2);}));
+addSP('getaway',proc(18,10,R=>{const k='#0c0b0e';R(k,3,0,3,1);R(k,12,0,3,1);R(k,3,9,3,1);R(k,12,9,3,1);R('#e8402a',0,1,18,8);R('#0c0b0e',0,4,18,2);R('#263646',12,2,3,6);R('#ffd23f',17,2,1,2);R('#ffd23f',17,6,1,2);}));
+addSP('heir',mk(["..y..",".yWy.","yyWyy",".yyy.","..y.."]));
+addSP('offramp',proc(14,10,R=>{R('#8a6a3a',0,2,14,8);R('#5a3a22',0,9,14,1);R('#3ee0c8',2,3,10,1);R('#3ee0c8',3,5,8,1);R('#3ee0c8',4,7,6,1);R('#0c0b0e',9,0,5,3);}));
 for(const k of NEWSP)SP[k+'_w']=whiteOf(SP[k]);
 const STAGES={
   interstate:{name:'Abandoned Interstate',n:1,blurb:'An endless highway. Dormant traffic jams form walls.',hazard:'DTP road closures shrink the lanes from 5:00.',favours:'Line weapons, ramming',unlock:'Start',edge:'wall',boss:'semi',relic:'roofrack',pal:{ground:'#2b2519',road:'#26252c'}},
@@ -502,6 +509,7 @@ const STAGES={
   scrapyard:{name:'Scrapyard Megapolis',n:6,blurb:'A maze of junk stacks you can knock enemies into.',hazard:'Crushers slam shut on a timer, and giant magnets pull your car.',favours:'Area weapons, knockback into walls',unlock:'Clear 3 stages',edge:'wall',boss:'crusherboss',relic:'coil',pal:{ground:'#1c1916',roadPat:'dirt',edge:'#4a4650'}},
   paradise:{name:'Pedestrian Paradise (DTP HQ)',n:7,blurb:'A city turned into plazas and bike lanes. Bollards everywhere.',hazard:'Leaving the bike lane slows you to a crawl.',favours:'Everything: the final test',unlock:'Clear stages 1 to 6',edge:'slow',boss:'commissioner',relic:'bikerack',pal:{ground:'#9a9184',road:'#3f7a4a',edge:'#f2eee4',mid:'#f2eee4'}},
   carpark:{name:'The Endless Car Park',n:8,secret:true,blurb:'An infinite parking garage full of concrete pillars.',hazard:'Ticket machines keep printing Wheel Clampers.',favours:'Parked turret builds',unlock:'Find the trophy on Pedestrian Paradise',edge:'wall',boss:'warden',relic:'gps',pal:{ground:'#2a2a30',road:'#3a3a42',edge:'#ffd23f'}},
+  lastgarage:{name:'The Last Garage',n:9,blurb:'A DTP convoy on an endless bridge over the void.',hazard:'The bridge collapses behind you, and gaps open in the deck. Hit a ramp fast to jump them.',favours:'Speed, Boost and jumps',unlock:'Clear all 8 stages',edge:'wall',boss:'flagship',relic:'rulebook',pal:{ground:'#07060a',road:'#2c2a33',edge:'#ffd23f',mid:'#e8402a'}},
 };
 const RELICS={
   roofrack:{name:'Roof Rack',txt:'A 7th Tuning slot for this run.'},
@@ -512,9 +520,13 @@ const RELICS={
   coil:{name:'Junkyard Coil',txt:'+50% Scrap pickup range.'},
   bikerack:{name:'Bike Rack',txt:'A 7th Part slot for this run.'},
   gps:{name:'GPS',txt:'Arrows point to every Toolbox, Graffiti Clue and the hidden Trophy.'},
+  rulebook:{name:'The Rulebook',txt:'+20% Sponsor Cash this run. From now on, every run offers a Rulebook card at 10:00.'},
 };
 const guardAt=y=>((Math.floor(y/300)%3)+3)%3===0;
-function road(y){switch(G.stage){
+let genRaw=false;
+function road(y){const v=roadRaw(y);return G.inv&&!genRaw?[-v[0],v[1]]:v;}
+function roadRaw(y){switch(G.stage){
+  case 'lastgarage':return [60*Math.sin(y/520)+20*Math.sin(y/170),95];
   case 'forest':return [70*Math.sin(y/340)+30*Math.sin(y/97),105];
   case 'oval':{const ph=((y%2400)+2400)%2400;return [ph>1500?Math.sin((ph-1500)/900*Math.PI)*190:0,150];}
   case 'desert':return [0,70];
@@ -546,18 +558,21 @@ const ET={
   crusherboss:{name:'The Car Crusher',hp:7500,spd:22,r:20,dmg:30,xp:50,spr:'crusherboss',big:true,boss:true,ai:'boss',b:{every:3.2,slam:70},hint:'Get out of the red ring before it slams.'},
   commissioner:{name:'DTP Commissioner Mech',hp:8000,spd:28,r:16,dmg:28,xp:50,spr:'commissioner',big:true,boss:true,ai:'boss',b:{every:2.4,shots:10,shotSpd:120,summon:'conelayer',n:2},hint:'The head of the DTP, with everything it has.'},
   warden:{name:'Head Parking Warden',hp:6000,spd:36,r:13,dmg:24,xp:50,spr:'warden',big:true,boss:true,ai:'boss',b:{charge:180,every:3,summon:'clamper',n:4},hint:'Its clampers slow you. Drift to shake them off.'},
+  flagship:{name:"The Commissioner's Flagship",hp:8500,spd:30,r:18,dmg:30,xp:50,spr:'flagship',big:true,boss:true,ai:'boss',b:{charge:210,every:2.6,shots:12,shotSpd:125,summon:'conelayer',n:2,phases:true},heir:'goldwheel',hint:'An armoured motorcade. It calls for backup as it breaks.'},
+  golem:{name:'Junk Golem',hp:3200,spd:26,r:12,dmg:22,xp:50,spr:'golem',big:true,boss:true,ai:'boss',b:{every:3,slam:50,summon:'rustling',n:5},heir:'goldnut',hint:'It lives under the Scrapyard. Get out of the ring.'},
+  getaway:{name:'Getaway Car',hp:1800,spd:125,r:7,dmg:10,xp:50,spr:'getaway',big:true,elite:true,ai:'flee',heir:'cape',hint:'It only shows up at Heat 6 and up. Catch it before it escapes.'},
   recall:{name:'The Final Recall',hp:1,spd:24,r:26,dmg:20,xp:0,big:true,boss:true,ai:'recall',unkillable:true},
 };
 const SRC={beam:'Headlight Beam',flame:'Exhaust Flame',hub:'Hubcap Launcher',oil:'Oil Slick',spikes:'Tire Spikes',nitro:'Nitro Burst',horn:'Horn Blast',laser:'Wing Mirror Laser',wrench:'Pit Wrench',hook:'Tow Hook',zap:'Spark Plug Zapper',drone:'Drone Pit Crew',gat:'Wheel Nut Gatling',fire:'Burning oil',ram:'Ramming',crash:'Wreck crashes',emp:'EMP Pulse',tram:'The Tram'};
 
-Object.assign(SRC,{crusher:'Crushers',landing:'Jump landings',burnout:'Burnout',launch:'Launch Control',tirechanger:'Tire Changer Tornado',roadrage:'Road Rage'});
+Object.assign(SRC,{wheel:'Wheel of Fortune',crusher:'Crushers',landing:'Jump landings',burnout:'Burnout',launch:'Launch Control',tirechanger:'Tire Changer Tornado',roadrage:'Road Rage'});
 /* ---------- settings ---------- */
 const DEF={steer:'hybrid',turn:4.2,grip:11,driver:'rin',sound:true,stage:'interstate',heat:0,endless:false,regs:[]};
 let CFG=Object.assign({},DEF);
 try{const s=JSON.parse(localStorage.getItem('bac2-cfg')||'null');if(s)CFG=Object.assign(CFG,s);}catch(_){}
 const saveCfg=()=>{try{localStorage.setItem('bac2-cfg',JSON.stringify(CFG))}catch(_){}};
 /* ---------- profile: Hideout Garage, unlocks ---------- */
-const PROF_DEF={cash:0,spent:0,ranks:{},testAll:true,trophies:{},liv:{},livOwned:{},stats:{kmh:0,drift:0,kills:0,hits:0,scooters:0,wins:0,noEvoWins:0,surv10:{},cleared:{},paraDrivers:{},crackClean:0,heat2Win:0,noPitWin:0,best:{}}};
+const PROF_DEF={cash:0,spent:0,ranks:{},testAll:true,heir:{},rulebook:0,coll:{},trophies:{},liv:{},livOwned:{},stats:{kmh:0,drift:0,kills:0,hits:0,scooters:0,wins:0,noEvoWins:0,surv10:{},cleared:{},paraDrivers:{},crackClean:0,heat2Win:0,noPitWin:0,best:{},heat5Win:0,heat3Cleared:{},goldDrv:{},invWins:0}};
 let PROF=JSON.parse(JSON.stringify(PROF_DEF));
 try{const m=JSON.parse(localStorage.getItem('eotr-profile')||'null');if(m){PROF=Object.assign(PROF,m);PROF.stats=Object.assign(JSON.parse(JSON.stringify(PROF_DEF.stats)),m.stats||{});}}catch(_){}
 const saveProf=()=>{try{localStorage.setItem('eotr-profile',JSON.stringify(PROF))}catch(_){}};
@@ -584,9 +599,9 @@ const UNLOCKS={
   drivers:{pole:()=>true,bubba:()=>true,gertie:()=>true,rin:S=>S.drift>=60,quincy:S=>S.kmh>=300,dusty:S=>!!S.cleared.desert,kid:S=>Object.keys(S.surv10).length>0,marcel:S=>S.wins>0,
     carl:S=>S.kills>=5000,doreen:S=>S.hits>=500,commuter:S=>S.noEvoWins>0,wanda:()=>!!PROF.trophies.mountain,unit0:S=>Object.keys(S.paraDrivers).length>=3,pat:S=>S.scooters>=1000,tina:S=>!!S.crackClean},
   stages:{interstate:()=>true,forest:S=>!!S.surv10.interstate,oval:S=>!!S.cleared.interstate,desert:S=>!!S.cleared.oval,mountain:S=>!!S.cleared.forest,scrapyard:S=>Object.keys(S.cleared).length>=3,
-    paradise:S=>STAGE_IDS.every(k=>S.cleared[k]),carpark:()=>!!PROF.trophies.paradise},
+    paradise:S=>STAGE_IDS.every(k=>S.cleared[k]),carpark:()=>!!PROF.trophies.paradise,lastgarage:S=>STAGE_IDS.concat(['paradise','carpark']).every(k=>S.cleared[k])},
   regs:{wet:S=>!!S.cleared.oval,safety:S=>Object.values(S.best).some(v=>v>=300),night:S=>!!S.cleared.forest,glass:S=>!!S.heat2Win,rush:S=>S.kills>=10000,nopit:S=>!!S.noPitWin},
-  modes:{endless:S=>S.wins>0}};
+  modes:{endless:S=>S.wins>0,hyper:S=>!!S.heat5Win,inverted:S=>Object.keys(S.heat3Cleared||{}).length>0}};
 const earned=(cat,id)=>!!UNLOCKS[cat][id](PROF.stats);
 const isUnl=(cat,id)=>PROF.testAll||earned(cat,id);
 const unlockKeys=()=>{const out=[];for(const cat in UNLOCKS)for(const id in UNLOCKS[cat])if(earned(cat,id))out.push(cat+':'+id);return out;};
@@ -596,6 +611,65 @@ function applyLivery(id){const i=PROF.liv[id]||0,L=LIVS[i];makeCar(id,L&&L.b&&li
 for(const id in DRIVERS)applyLivery(id);
 const M=k=>(G&&G.meta&&G.meta[k])||0;
 const REG=k=>!!(G&&G.regs&&G.regs.includes(k));
+const H=k=>!!(G&&G.heir&&G.heir[k]);
+/* ---------- end-game: heirlooms, secrets, rulebook, collections ---------- */
+const HEIR={
+  goldnut:{name:'Gold Lug Nut',ab:'GN',where:'Scrapyard Underground',txt:'+10% luck. Golden Toolboxes are twice as likely.'},
+  silvernut:{name:'Silver Lug Nut',ab:'SN',where:'Off-ramp to Nowhere',txt:'+15% area.'},
+  lglove:{name:'Left Driving Glove',ab:'LG',where:'Car Wash',txt:'-10% cooldowns.'},
+  rglove:{name:'Right Driving Glove',ab:'RG',where:'Speed Trap',txt:'+10% damage.'},
+  cape:{name:'Checkered Cape',ab:'CC',where:'Getaway Car',txt:'Once a minute, a hit that would wreck you becomes 3 seconds of Boost.'},
+  pinkslip:{name:'Pink Slip (cursed)',ab:'PS',where:'Win an Inverted stage',txt:'Twice the enemies, twice the Scrap and Sponsor Cash.'},
+  goldwheel:{name:'Golden Steering Wheel',ab:'GW',where:"Wreck the Commissioner's Flagship",txt:'Every Part counts as Lv 8 for evolutions and Unions.'}};
+const FUSE={
+  wheel:{a:'goldnut',b:'silvernut',name:'Wheel of Fortune',ab:'WF',txt:'A ring of lug nuts orbits your car and hits everything. Level-ups offer 4 cards.'},
+  hands:{a:'lglove',b:'rglove',name:'Pit Crew Hands',ab:'PH',txt:'Every 12 seconds, all your Parts fire at once.'}};
+const SECRETS={
+  under:{name:'Scrapyard Underground',where:'Scrapyard Megapolis',hint:'Crushers are not always closed. Drive in fast while one is wide open.'},
+  ramp:{name:'Off-ramp to Nowhere',where:'Abandoned Interstate',hint:'Some exits only appear at night, after 8:00.'},
+  wash:{name:'Car Wash',where:'Ruined Oval Speedway',hint:'Three clean laps without touching a wall.'},
+  trap:{name:'Speed Trap',where:'Any stage',hint:'Ram 4 Speed Cameras above 80% speed without getting flashed.'},
+  getaway:{name:'Getaway Car',where:'Heat 6 and up',hint:'Something fast shows up after 15:00. It leaves after 30 seconds.'}};
+const RULES={
+  contact:{name:'Contact Sport',txt:'Every ram fires all your Parts at once (at most twice a second).'},
+  fuse:{name:'Long Fuse',txt:'Cooldowns +30%, damage +60%.'},
+  magnet:{name:'Scrap Magnet',txt:'Scrap flies in from 4 times as far, but your chassis never regenerates.'},
+  slip:{name:'Slipstream',txt:'Drifting charges Boost twice as fast. Top speed -10%.'},
+  double:{name:'Double Down',txt:'Enemies have +50% HP and give twice the Scrap.'},
+  wallet:{name:'Open Wallet',txt:'Sponsor Cash x1.5 this run, but Spare Parts no longer repair you.'}};
+const PCOL={spare:'#5bd16a',fuel:'#ff5a3c',emp:'#3d6fb6',magnet:'#e8402a',redlight:'#ff5a3c',heir:'#ffd23f'};
+const INV_BOSS={interstate:'harvester',forest:'pacecar',oval:'dragster',desert:'plow',mountain:'crusherboss',scrapyard:'commissioner',paradise:'warden',carpark:'semi',lastgarage:'flagship'};
+const stageBoss=()=>G.inv?INV_BOSS[G.stage]:STAGES[G.stage].boss;
+const COLL=[
+  {id:'evos',name:'Every evolution',have:()=>Object.keys(WEAPONS).filter(k=>MAN.evos[k]).length,need:()=>Object.keys(WEAPONS).length,reward:2000},
+  {id:'unions',name:'Every Union',have:()=>Object.keys(UNIONS).filter(k=>MAN.unions[k]).length,need:()=>Object.keys(UNIONS).length,reward:1500},
+  {id:'heir',name:'Every Heirloom',have:()=>Object.keys(HEIR).filter(k=>PROF.heir[k]).length,need:()=>Object.keys(HEIR).length,reward:3000},
+  {id:'secrets',name:'Every secret area',have:()=>Object.keys(SECRETS).filter(k=>MAN.secrets[k]).length,need:()=>Object.keys(SECRETS).length,reward:2500},
+  {id:'gold',name:'Gold Trophy for every driver (win at Heat 5+)',have:()=>Object.keys(PROF.stats.goldDrv||{}).length,need:()=>Object.keys(DRIVERS).length,reward:5000}];
+function checkColl(){const out=[];for(const c of COLL)if(!PROF.coll[c.id]&&c.have()>=c.need()){PROF.coll[c.id]=1;PROF.cash+=c.reward;out.push(c);}return out;}
+function secretFound(k,txt){manualSee('secrets',k);SFX.play('win');toast('Secret: '+SECRETS[k].name,txt);}
+function dropHeir(id,x,y){G.pickups.push({kind:'heir',id,x,y,t:0});}
+function gainHeir(id){if(G.heir[id]){G.cash+=50;toast('Spare '+HEIR[id].name,'Sold for $50');return;}
+  G.heir[id]=1;PROF.heir[id]=1;saveProf();manualSee('heir',id);G.loadoutDirty=true;SFX.play('evo');
+  const fk=Object.keys(FUSE).find(k=>FUSE[k].a===id||FUSE[k].b===id),F=fk&&FUSE[fk];
+  if(F&&H(F.a)&&H(F.b)){manualSee('heir','f_'+fk);toast('Heirlooms fused: '+F.name,F.txt);}
+  else toast('Heirloom: '+HEIR[id].name,HEIR[id].txt+(F?' Find its pair to fuse them.':''));}
+function goldenPick(){if(G.forceGolden){G.forceGolden=false;}else if(Math.random()>=0.05*(H('goldnut')?2:1))return null;
+  const av=Object.keys(HEIR).filter(k=>(PROF.heir[k]||PROF.testAll)&&!G.heir[k]);return av.length?av[(Math.random()*av.length)|0]:null;}
+function heirChips(){const out=[],used=new Set(),chip=(n,ab)=>`<span class="chip evo"><span class="full">${n}</span><span class="ab">${ab}</span><em>H</em></span>`;
+  for(const k in FUSE){const F=FUSE[k];if(H(F.a)&&H(F.b)){used.add(F.a);used.add(F.b);out.push(chip(F.name,F.ab));}}
+  for(const k in G.heir)if(!used.has(k))out.push(chip(HEIR[k].name,HEIR[k].ab));
+  if(G.rule)out.push(`<span class="chip"><span class="full">${RULES[G.rule].name}</span><span class="ab">RB</span><em>R</em></span>`);return out.join('');}
+function heirUpdate(dt){const p=G.p;if(G.capeT>0)G.capeT-=dt;
+  if(H('lglove')&&H('rglove')){G.handsT-=dt;if(G.handsT<=0){G.handsT=12;for(const w of G.weapons)w.cd=0;G.fx.push({type:'ring',x:p.x,y:p.y,r:30,life:.3,max:.3,c:'#ffd23f'});}}
+  if(H('goldnut')&&H('silvernut')){G.wheelA+=dt*3.2;const R2=30*area();for(let i=0;i<6;i++){const a=G.wheelA+i*TAU/6,x=p.x+Math.cos(a)*R2,y=p.y+Math.sin(a)*R2;
+    query(x,y,4,(e)=>{if((e.hc.wh||0)>G.t)return;e.hc.wh=G.t+0.35;hurt(e,22,Math.cos(a),Math.sin(a),120,'wheel');});}}}
+function openRulebook(){SFX.play('lvl');G.state='levelup';freeze();
+  const pool=Object.keys(RULES).map(k=>({kind:'rule',id:k,wt:1,tag:'Rulebook',nm:RULES[k].name,ds:RULES[k].txt}));
+  G.choices=draw3(pool,3);G.sel=null;$('#luEyebrow').textContent='The Rulebook: pick one rule for the rest of this run';
+  $('#cards').innerHTML=G.choices.map((c,i)=>cardHTML(c,i)).join('');$('#reroll').disabled=true;$('#skip').disabled=true;$('#banish').disabled=true;
+  $('#install').disabled=true;$('#install').textContent='Install';const cards=$('#cards');cards.classList.add('locked');clearTimeout(G.lockT);G.lockT=setTimeout(()=>{cards.classList.remove('locked');},600);
+  $('#levelup').hidden=false;}
 /* ---------- sound: tiny Web Audio synth, no files ---------- */
 const SFX=(()=>{let ac=null,master=null,eng=null,engG=null,nb=null;const lastT={};
   function init(){if(ac)return;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();master=ac.createGain();master.gain.value=0.5;master.connect(ac.destination);}catch(_){ac=null;}}
@@ -684,12 +758,12 @@ db.addEventListener('pointerup',dUp);db.addEventListener('pointercancel',dUp);db
 let G=null;
 const MAXS=150;
 const T=id=>G.tuning[id]||0;
-const might=()=>(1+0.1*T('fuel')+0.05*M('might'))*(REG('glass')?1.5:1)*endure()*(DM('dent')?1+0.03*Math.min(30,G.dents||0):1), area=()=>(1+0.1*T('turbo')+0.05*M('area'))*endure()*(G.relics.foglights?1.1:1), cdm=()=>(1-0.08*T('injector')-0.03*M('cd'))/endure(), amount=()=>Math.ceil(T('cylinders')/2);
+const might=()=>(1+0.1*T('fuel')+0.05*M('might'))*(REG('glass')?1.5:1)*(H('rglove')?1.1:1)*(G.rule==='fuse'?1.6:1)*endure()*(DM('dent')?1+0.03*Math.min(30,G.dents||0):1), area=()=>(1+0.1*T('turbo')+0.05*M('area'))*(H('silvernut')?1.15:1)*endure()*(G.relics.foglights?1.1:1), cdm=()=>(1-0.08*T('injector')-0.03*M('cd'))*(H('lglove')?0.9:1)*(G.rule==='fuse'?1.3:1)/endure(), amount=()=>Math.ceil(T('cylinders')/2);
 const projSpd=()=>1+0.1*T('bearings'), bonusBounce=()=>T('bearings')>=5?1:0, dur=()=>(1+0.1*T('runflat')+0.05*M('dur'))*DM('dur');
-const armor=()=>T('cage')+M('armor')+(G.driver==='bubba'?Math.floor(G.p.level/10):0), regen=()=>0.2*T('radiator')+0.1*M('regen')+DM('regen')*endure();
-const maxHp=()=>Math.round(120*(1+0.2*T('battery')+0.1*M('hp'))*DM('hp')*(REG('glass')?0.5:1)), xpMul=()=>(1+0.08*T('dashcam')+0.05*M('xp'))*(1+0.2*(G.heat||0))*(REG('rush')?1.3:1), luck=()=>0.1*T('dice')+0.05*M('luck');
-const magR=()=>38*(1+0.25*T('towmag')+0.1*M('mag'))*(G.relics.coil?1.5:1), goldMul=()=>(1+0.1*T('decals')+0.1*M('gold'))*(G.weapons.some(w=>w.id==='drone'&&w.evo)?1.5:1);
-const chargeMul=()=>(G.driver==='rin'?2:1)*DM('charge')*(1+0.15*T('susp')), topMul=()=>(1+0.07*T('spoiler')+0.03*M('speed'))*DM('top')*endure(), gripMul=()=>(1+0.05*T('spoiler'))*(G.relics.chains?1.2:1)*(REG('wet')?0.6:1);
+const armor=()=>T('cage')+M('armor')+(G.driver==='bubba'?Math.floor(G.p.level/10):0), regen=()=>(G.rule==='magnet'?0:1)*0.2*T('radiator')+0.1*M('regen')+(G.rule==='magnet'?0:1)*DM('regen')*endure();
+const maxHp=()=>Math.round(120*(1+0.2*T('battery')+0.1*M('hp'))*DM('hp')*(REG('glass')?0.5:1)), xpMul=()=>(1+0.08*T('dashcam')+0.05*M('xp'))*(1+0.2*(G.heat||0))*(REG('rush')?1.3:1)*(H('pinkslip')?2:1)*(G.rule==='double'?2:1), luck=()=>0.1*T('dice')+0.05*M('luck')+(H('goldnut')?0.1:0);
+const magR=()=>38*(1+0.25*T('towmag')+0.1*M('mag'))*(G.relics.coil?1.5:1)*(G.rule==='magnet'?4:1), goldMul=()=>(1+0.1*T('decals')+0.1*M('gold'))*(G.weapons.some(w=>w.id==='drone'&&w.evo)?1.5:1);
+const chargeMul=()=>(G.driver==='rin'?2:1)*DM('charge')*(1+0.15*T('susp'))*(G.rule==='slip'?2:1), topMul=()=>(1+0.07*T('spoiler')+0.03*M('speed'))*DM('top')*(G.rule==='slip'?0.9:1)*endure(), gripMul=()=>(1+0.05*T('spoiler'))*(G.relics.chains?1.2:1)*(REG('wet')?0.6:1);
 const xpNeed=l=>l<20?5+(l-1)*10:5+19*10+(l-20)*13;
 const wstat=w=>w.union?UNIONS[w.union].st:w.evo?WEAPONS[w.id].evo.st:WEAPONS[w.id].lv[w.lv-1];
 const roadHalf=()=>{const t=G.t;return 320-(t<300?0:Math.min(160,(t-300)/600*160));};
@@ -704,7 +778,8 @@ function newGame(startAt){
     chunks:new Map(),spawnAcc:0,events:{},dmgBy:{},nextElite:180,eliteFlip:0,nextRoller:30,nextCam:240,
     rerolls:2,skips:2,pending:0,choices:null,shake:0,hudT:0,loadoutDirty:true,taught:{},merged:{},clues:new Map(),clueCount:0,tcPh:0,tcAng:0,lcT:0};
   manualSee('parts',DRIVERS[drv].start);
-  G.meta=Object.assign({},PROF.ranks);G.heat=+CFG.heat||0;G.regs=(CFG.regs||[]).filter(k=>REGS[k]&&isUnl('regs',k)).slice(0,3);G.endless=!!CFG.endless&&isUnl('modes','endless');
+  G.meta=Object.assign({},PROF.ranks);G.heir={};G.rule=null;G.sec={};G.trapN=0;G.washD=0;G.washLap=1;G.capeT=0;G.handsT=12;G.wheelA=0;G.collapseY=undefined;
+  G.inv=!!CFG.inverted&&isUnl('modes','inverted')&&(PROF.testAll||!!(PROF.stats.heat3Cleared||{})[G.stage]);G.heat=+CFG.heat||0;G.regs=(CFG.regs||[]).filter(k=>REGS[k]&&isUnl('regs',k)).slice(0,3);G.endless=!!CFG.endless&&isUnl('modes','endless');
   G.rerolls=REG('nopit')?0:2+M('reroll');G.skips=REG('nopit')?0:2+M('skip');G.banishes=REG('nopit')?0:1+M('banish');G.banished=new Set();G.revives=M('revive');
   G.driftT=0;G.maxKmh=0;G.hits=0;G.scooterK=0;G.evoCount=0;G.usedPit=false;G.crackT=null;G.crackClean=false;G.unlBefore=unlockKeys();
   G.p.r=DM('r');G.p.hp=maxHp();G.dents=0;
@@ -712,7 +787,7 @@ function newGame(startAt){
    const ty=(Math.random()<.5?-1:1)*(3200+rand(2400)),tr=road(ty);G.items.push({kind:'trophy',x:tr[0]+rand(-tr[1]*0.6,tr[1]*0.6),y:ty,found:false});}
   hideAll();$('#hud').hidden=false;$('#loadout').hidden=false;$('#dash').hidden=false;$('#driftbtn').hidden=false;
   if(startAt>0)practiceJump(startAt);
-  toast(STAGES[G.stage].name+': survive 20:00',TOUCH?'Drag to steer. Hold DRIFT to slide and charge Boost.':'Then outlast the Final Recall for 60 seconds');
+  toast((G.inv?'Inverted ':'')+STAGES[G.stage].name+': survive 20:00',TOUCH?'Drag to steer. Hold DRIFT to slide and charge Boost.':'Then outlast the Final Recall for 60 seconds');
   last=performance.now();
 }
 function practiceJump(t){
@@ -728,7 +803,7 @@ function practiceJump(t){
 const CH=480;
 function chunk(j){
   let c=G.chunks.get(j);if(c)return c;
-  const r=seeded(j*9973+71+(STAGES[G.stage].n*7919));c={wrecks:[],cones:[],mud:[],decor:[],posts:[],ramps:[],crushers:[],magnets:[]};
+  const r=seeded(j*9973+71+(STAGES[G.stage].n*7919));c={wrecks:[],cones:[],mud:[],decor:[],posts:[],ramps:[],crushers:[],magnets:[],holes:[]};genRaw=true;
   if(G.stage==='interstate'){
   if(j!==0&&j!==-1){
     const rows=1+(r()<0.55?1:0);
@@ -741,6 +816,7 @@ function chunk(j){
   const n=3+Math.floor(r()*5);for(let k=0;k<n;k++)c.cones.push({x:-300+r()*600,y:j*CH+r()*CH,dead:false});
   if(j!==0){const m=Math.floor(r()*3);for(let k=0;k<m;k++)c.mud.push({x:-280+r()*560,y:j*CH+r()*CH,r:16+r()*18,seed:r()});}
   }else genChunk(j,r,c);
+  genRaw=false;if(G.inv)for(const k in c)for(const o of c[k])o.x=-o.x;
   G.chunks.set(j,c);
   if(!G.clues.has(j)){let cl=null;
     if(j!==0&&G.clueCount<4&&Math.random()<(G.clueCount===0?0.5:0.2)){
@@ -772,6 +848,8 @@ function genChunk(j,r,c){const st=G.stage,Y=j*CH,safe=j===0||j===-1,ob=(kind,x,y
     if(!safe&&r()<0.5){const [y,cx,h]=at();const gp=(r()*2-1)*(h-25);for(let x=-h+6;x<h;x+=10){if(Math.abs(x-gp)<18)continue;c.posts.push({kind:'bollard',x:cx+x,y,r:2});}}
     for(let k=0;k<3;k++){const [y,cx,h]=at();ob('fountain',cx+(r()<.5?-1:1)*(h+60+r()*250),y,13);}
     for(let k=0;k<10;k++){const [y,cx,h]=at();c.decor.push({kind:'tree',x:cx+(r()<.5?-1:1)*(h+30+r()*330),y});}cones(2);}
+  else if(st==='lastgarage'){if(!safe&&r()<0.75){const [y,cx,h]=at(),w=h*(0.9+r()*0.35),sd=r()<.5?-1:1,hx=cx+sd*(h-w/2);c.holes.push({x:hx,y,w,h:32});for(const q of [-1,0,1])c.ramps.push({x:hx+q*w/3,y:y+60});}
+    if(!safe&&r()<0.7){const [y,cx,h]=at();ob('wreck',cx+(r()*2-1)*(h-20),y,7,{spr:Math.floor(r()*WRECKS.length),a:Math.PI/2});}cones(2);}
   else if(st==='carpark'){for(let y=Math.ceil(Y/96)*96;y<Y+CH;y+=96)for(let x=-240;x<=240;x+=96){if(safe&&Math.abs(x)<100&&Math.abs(y)<120)continue;ob('pillar',x,y,6);}
     if(!safe)for(let k=0;k<6;k++){const y=Y+r()*CH,x=-250+r()*500;ob('wreck',x,y,7,{spr:Math.floor(r()*WRECKS.length),a:Math.PI/2+(r()-0.5)*0.3});}cones(3);}
 }
@@ -794,8 +872,8 @@ const eventList=[
   {t:720,id:'crack',fn:crackdown},
   {t:900,id:'tram1',fn:()=>{tram();toast('The Tram has right of way','Stay off the flashing rails')}},
   {t:940,id:'tram2',fn:tram},{t:980,id:'tram3',fn:tram},{t:1020,id:'tram4',fn:tram},{t:1060,id:'tram5',fn:tram},
-  {t:1140,id:'semi',fn:()=>{const b=STAGES[G.stage].boss;spawnAt(b);toast('Stage boss: '+ET[b].name,ET[b].hint||'');}},
-  {t:FINAL_T,id:'recall',fn:()=>{if(G.endless){toast('Endless mode','No Final Recall. The DTP keeps getting tougher.');return;}spawnAt('recall');toast('The Final Recall has been issued','Survive 60 seconds. It cannot be wrecked.')}},
+  {t:1140,id:'semi',fn:()=>{const b=stageBoss();spawnAt(b);toast('Stage boss: '+ET[b].name,ET[b].hint||'');}},
+  {t:FINAL_T,id:'recall',fn:()=>{if(G.endless){toast('Endless mode','No Final Recall. The DTP keeps getting tougher.');return;}spawnAt('recall');toast('The Final Recall has been issued','Survive '+(winT()-FINAL_T)+' seconds. It cannot be wrecked.')}},
 ];
 const waveNames=[[90,'E-Scooter Swarm incoming'],[210,'Zombie Sedans: too big to ram'],[240,'Speed Cameras: stay under 80%'],[300,'Bike Couriers: they pause, then dash']];
 function pickType(t){
@@ -809,17 +887,17 @@ function pickType(t){
 }
 function edgePos(){const a=rand(TAU),R=Math.hypot(LW,LH)/2+16,p=G.p;return [p.x+Math.cos(a)*R,p.y+Math.sin(a)*R,a];}
 function spawn(type,x,y,o={}){
-  const d=ET[type],hs=(1+0.1*G.t/60)*(1+0.15*(G.heat||0));
+  const d=ET[type],hs=(1+0.1*G.t/60)*(1+0.15*(G.heat||0))*(G.rule==='double'?1.5:1);
   if(x===undefined)[x,y]=edgePos();
   const e={type,d,x,y,hp:d.hp*hs,r:d.r,spd:d.spd*(1+0.06*(G.heat||0))*(REG('wet')?0.85:1),dmg:d.unkillable?d.dmg:d.dmg*(1+G.t/1500),xp:d.xp,big:!!d.big,boss:!!d.boss,elite:!!d.elite,
     a:Math.atan2(G.p.y-y,G.p.x-x),kx:0,ky:0,flash:0,slow:0,frz:0,st:0,stT:1+rand(),hc:{},vx:0,vy:0,sweep:0,mark:0,oilT:0,swing:null};
-  e.maxHp=e.hp;Object.assign(e,o);G.enemies.push(e);return e;
+  e.maxHp=e.hp;if(e.elite&&G.heat>=7&&type!=='getaway')e.shield=true;Object.assign(e,o);G.enemies.push(e);return e;
 }
 function spawnAt(type){const [x,y]=edgePos();return spawn(type,x,y);}
 function spawnLogic(dt){
   const t=G.t,p=G.p;
   const rate=t>=FINAL_T&&!G.endless?6:(t<300?0.6+t/75:Math.min(20,4.6+(t-300)/60));
-  G.spawnAcc+=rate*dt*(REG('safety')?0.7:1)*(REG('rush')?1.8:1);
+  G.spawnAcc+=rate*dt*(REG('safety')?0.7:1)*(REG('rush')?1.8:1)*(H('pinkslip')?2:1);
   while(G.spawnAcc>=1){G.spawnAcc--;if(G.enemies.length<Math.min(380,60+t*0.7))spawn(pickType(t));}
   if(t>=G.nextRoller&&(t<FINAL_T||G.endless)){G.nextRoller=t+Math.max(9,20-t/60);
     const n=5+Math.floor(t/90),[sx,sy]=edgePos(),dx=p.x-sx,dy=p.y-sy,d=Math.hypot(dx,dy),nx=-dy/d,ny=dx/d;
@@ -835,19 +913,35 @@ function spawnLogic(dt){
   for(const [wt,msg] of waveNames)if(t>=wt&&!G.events['w'+wt]){G.events['w'+wt]=1;toast(msg);}
 }
 function stageUpdate(dt){const st=G.stage,p=G.p,t=G.t;
-  if(G.endless&&t>=1440&&t>=(G.nextEB||1440)){G.nextEB=t+300;const b=STAGES[st].boss;spawnAt(b);toast('Encore: '+ET[b].name,'Endless mode keeps the bosses coming');}
+  if(t>=600&&!G.events.rule&&(PROF.rulebook||PROF.testAll)&&G.state==='play'){G.events.rule=1;openRulebook();return;}
+  if(G.heat>=8&&t>=180&&t>=(G.nextBox||180)&&(t<FINAL_T||G.endless)){G.nextBox=t+40;const a=Math.hypot(p.vx,p.vy)>10?Math.atan2(p.vy,p.vx):-Math.PI/2,nx=-Math.sin(a),ny=Math.cos(a);
+    for(const sd of [-1,1])for(let i=0;i<2;i++)spawn('sedan',p.x+nx*sd*70+Math.cos(a)*(i*24-12),p.y+ny*sd*70+Math.sin(a)*(i*24-12));toast('Boxed in','Heat 8: Zombie Sedans close in from both sides');}
+  if(G.heat>=6&&t>=900&&!G.sec.getaway&&(t<FINAL_T||G.endless)){G.sec.getaway=1;const a=Math.hypot(p.vx,p.vy)>10?Math.atan2(p.vy,p.vx):-Math.PI/2;spawn('getaway',p.x+Math.cos(a)*120,p.y+Math.sin(a)*120);toast('Getaway Car spotted!','Wreck it within 30 seconds');}
+  if(st==='interstate'&&(REG('night')||G.inv)&&t>=480&&!G.sec.ramp){G.sec.ramp=1;const y=p.y-260,rd=road(y);G.items.push({kind:'offramp',x:rd[0]+(G.inv?-1:1)*(rd[1]-16),y,found:false});toast('Something glints at the edge','A broken off-ramp. Follow the arrow and hit it.');}
+  if(st==='oval'&&!G.sec.wash){if(p.vy<0&&speedFrac()>0.3)G.washD+=-p.vy*dt;
+    if(G.washD>=7200){G.sec.wash=1;secretFound('wash','Three clean laps. The foam parts to reveal the Left Driving Glove.');dropHeir('lglove',p.x+Math.cos(p.h)*60,p.y+Math.sin(p.h)*60);}
+    else if(G.washD>=2400*G.washLap){toast('Clean lap '+G.washLap+' of 3','No wall contact so far');G.washLap++;}}
+  if(st==='lastgarage'){if(G.collapseY===undefined)G.collapseY=p.y+260;
+    if(t<FINAL_T||G.endless)G.collapseY-=(10+t/40)*dt;G.collapseY=Math.min(G.collapseY,p.y+LH*0.8);
+    const fallTo=(y,why,x)=>{const dmg=G.relics.chains?0:15;burst(p.x,p.y,['#ffd23f','#e8402a','#2c2a33'],14,90);p.y=y;p.x=x!==undefined?x:road(y)[0];p.vx*=0.2;p.vy*=0.2;p.s*=0.2;G.falls++;
+      if(dmg&&p.iframe<=0){p.hp-=dmg;p.hitT=0.3;SFX.play('hurt');G.dents=(G.dents||0)+1;}p.iframe=Math.max(p.iframe,1.2);G.shake=5;toast(why,dmg?'-15 chassis. A DTP drone dropped you back on the deck.':'Snow Chains: no damage');};
+    if(!(p.air>0)&&p.y>G.collapseY-p.r)fallTo(G.collapseY-80,'The bridge collapsed under you');
+    else if(!(p.air>0))nearChunks(p.y,c=>{for(const h of c.holes)if(Math.abs(p.x-h.x)<h.w/2-2&&Math.abs(p.y-h.y)<h.h/2-2){{const [rc,rh]=road(h.y),l=h.x-h.w/2,rr=h.x+h.w/2,ox=h.x>rc?(rc-rh+l)/2:(rr+rc+rh)/2;fallTo(h.y,'Into the gap!',ox);}if(!G.taught.gap){G.taught.gap=1;toast('Into the gap!','Hit a ramp above 45% speed to jump the gaps');}return;}});
+    for(const e of G.enemies)if(!e.dead&&!e.boss&&!e.d.unkillable&&e.y>G.collapseY+12)e.dead=true;}
+  if(G.endless&&t>=1440&&t>=(G.nextEB||1440)){G.nextEB=t+300;const b=stageBoss();spawnAt(b);toast('Encore: '+ET[b].name,'Endless mode keeps the bosses coming');}
   if(G.crackT!=null&&!G.crackDone&&t>G.crackT+30){G.crackDone=true;if(G.hits===G.crackHits){G.crackClean=true;toast('Clean getaway','You survived the Crackdown without a scratch');}}
   if(st==='oval'&&t>=G.nextPacer&&(t<FINAL_T||G.endless)){G.nextPacer=t+45;const y=p.y+LH/2+30,rd=road(y);spawn('pacer',rd[0]+rand(-rd[1]*0.6,rd[1]*0.6),y);toast('Pace car coming through','It laps the track and cannot be wrecked');}
   if(st==='desert'){if(G.storm>0)G.storm-=dt;else if(t>=G.nextStorm&&(t<FINAL_T||G.endless)){G.nextStorm=t+75;G.storm=14;toast('Sandstorm!',DM('allTerrain')||G.relics.airfilter?'You can barely see, but you keep your speed':'You can barely see, and the sand slows you');}}
   if(st==='carpark'&&t>=G.nextTicket&&(t<FINAL_T||G.endless)){G.nextTicket=t+22;if(G.enemies.filter(e=>e.type==='ticket').length<4){const a=rand(TAU),R2=Math.min(LW,LH)/2+20;spawn('ticket',p.x+Math.cos(a)*R2,p.y+Math.sin(a)*R2);}}
   if(st==='scrapyard')nearChunks(p.y,c=>{for(const cr of c.crushers){cr.ph=(cr.ph+dt)%4.5;
+      if(!G.sec.under&&cr.ph>0.2&&cr.ph<0.8&&Math.abs(p.x-cr.x)<cr.r*0.6&&Math.abs(p.y-cr.y)<cr.r*0.6&&speedFrac()>0.5){G.sec.under=1;secretFound('under','The Junk Golem climbs out of the crusher pit. It guards the Gold Lug Nut.');spawn('golem',p.x+rand(-50,50),p.y-90);}
       if(cr.ph>=4.0&&!cr.hit){cr.hit=true;G.fx.push({type:'ring',x:cr.x,y:cr.y,r:cr.r*1.3,life:.3,max:.3,c:'#e8402a'});if(Math.abs(p.x-cr.x)<cr.r&&Math.abs(p.y-cr.y)<cr.r)damagePlayer(25,6);
         query(cr.x,cr.y,cr.r,(e)=>hurt(e,250,0,0,0,'crusher'));}
       if(cr.ph<4.0)cr.hit=false;}
     for(const m of c.magnets){const dx=m.x-p.x,dy=m.y-p.y,d=Math.hypot(dx,dy);if(d<150&&d>6&&p.boostT<=0){const f=220*(1-d/150)*dt;p.vx+=dx/d*f;p.vy+=dy/d*f;if(!G.taught.mag){G.taught.mag=1;toast('Giant magnet','It pulls your car. Boost to break away.');}}}});
-  for(const it of G.items){if(it.found)continue;if(Math.hypot(p.x-it.x,p.y-it.y)<14){it.found=true;if(it.kind==='relic')gainRelic(it.id);else gainTrophy();}}
+  for(const it of G.items){if(it.found)continue;if(Math.hypot(p.x-it.x,p.y-it.y)<14){it.found=true;if(it.kind==='relic')gainRelic(it.id);else if(it.kind==='offramp'){p.air=1.6;p.airMax=1.6;secretFound('ramp','You fly off the broken flyover. Something silver lands up ahead.');dropHeir('silvernut',p.x+Math.cos(p.h)*120,p.y+Math.sin(p.h)*120);}else gainTrophy();}}
 }
-function gainRelic(id){const R0=RELICS[id];G.relics[id]=1;if(id==='pitboard'){G.rerolls+=2;G.skips+=2;}G.loadoutDirty=true;manualSee('relics',id);SFX.play('evo');toast('Relic: '+R0.name,R0.txt);}
+function gainRelic(id){const R0=RELICS[id];G.relics[id]=1;if(id==='rulebook'){PROF.rulebook=1;saveProf();}if(id==='pitboard'){G.rerolls+=2;G.skips+=2;}G.loadoutDirty=true;manualSee('relics',id);SFX.play('evo');toast('Relic: '+R0.name,R0.txt);}
 function gainTrophy(){manualSee('trophies',G.stage);PROF.trophies[G.stage]=1;saveProf();SFX.play('win');toast('Racing Trophy!','Found on '+STAGES[G.stage].name+'. Saved to the Manual.');}
 function crackdown(){
   G.crackT=G.t;G.crackHits=G.hits;
@@ -863,13 +957,23 @@ function hurt(e,amt,nx,ny,kb,src){
   let crit=false;
   if(src!=='tram'&&src!=='emp'){amt*=might();if(G.driver==='pole'&&speedFrac()>0.8)amt*=1+0.02*G.p.level;if(e.mark>0)amt*=2;if(amt>=1&&Math.random()<luck()){amt*=2;crit=true;}}
   if(crit&&src==='beam'&&G.weapons.some(w=>w.id==='beam'&&w.evo))e.frz=Math.max(e.frz,1.5);
-  const real=Math.min(amt,e.hp);e.hp-=amt;G.dmgBy[src]=(G.dmgBy[src]||0)+real;SFX.play('hit');
+  e.lastSrc=src;
+  if(G.heat>=6&&e.type==='sedan'&&(src==='fire'||src==='oil'||src==='flame'||src==='burnout'))amt*=0.5;
+  if(e.shield){if(src==='ram'||src==='landing'){e.shield=false;G.fx.push({type:'ring',x:e.x,y:e.y,r:e.r+8,life:.3,max:.3,c:'#3ee0c8'});if(!G.taught.shield){G.taught.shield=1;toast('Shield broken','Heat 7: elite shields only break to rams, Boost or jump landings');}}else amt*=0.25;}
+  if(src==='ram'&&G.rule==='contact'&&(G.contactT||0)<=G.t){G.contactT=G.t+0.5;for(const w of G.weapons)w.cd=0;}
+  const real=Math.min(amt,e.hp);e.hp-=amt;
+  if(e.boss&&e.hp>0&&!e.d.unkillable){
+    if(G.heat>=9&&!e.enr&&e.hp<e.maxHp/2){e.enr=1;e.spd*=1.4;for(let i=0;i<10;i++)spawn('rustling',e.x+rand(-30,30),e.y+rand(-30,30));toast(e.d.name+' is enraged','Heat 9: bosses speed up at half health');}
+    if(e.d.b&&e.d.b.phases){if(!e.p2&&e.hp<e.maxHp*0.66){e.p2=1;for(let i=0;i<2;i++)spawn('tow',e.x+rand(-40,40),e.y+rand(-40,40));toast('Flagship: backup called','Two Tow Trucks join the motorcade');}
+      if(!e.p3&&e.hp<e.maxHp*0.33){e.p3=1;e.spd*=1.35;toast('Flagship: last stand','It drives faster and charges harder');}}}G.dmgBy[src]=(G.dmgBy[src]||0)+real;SFX.play('hit');
   if(kb){const res=e.boss?0.05:e.big?0.3:1;e.kx+=nx*kb*res;e.ky+=ny*kb*res;e.flash=0.08;}
   if(amt>=1&&G.nums.length<70)G.nums.push({x:e.x+rand(-3,3),y:e.y-e.r-2,v:Math.round(amt),life:0.5});
   if(e.hp<=0)kill(e);
 }
 function kill(e){
-  e.dead=true;G.kills++;SFX.play('pop');if(e.type==='scooter')G.scooterK++;manualSee('enemies',e.type);burst(e.x,e.y,e.boss?['#ffd23f','#e8402a','#8e8894']:['#a8653a','#7a4a2e','#8e8894'],e.boss?40:e.big?12:5,e.boss?140:70);
+  e.dead=true;G.kills++;SFX.play('pop');if(e.type==='scooter')G.scooterK++;
+  if(e.d.heir){dropHeir(e.d.heir,e.x,e.y);if(e.type==='getaway')secretFound('getaway','You caught the Getaway Car. It dropped the Checkered Cape.');}
+  if(e.type==='camera'&&!G.sec.trap){if(e.lastSrc==='ram'&&speedFrac()>0.8){G.trapN++;if(G.trapN>=4){G.sec.trap=1;secretFound('trap','Four cameras rammed at full speed. The last one drops the Right Driving Glove.');dropHeir('rglove',e.x,e.y);}else if(G.trapN>=2)toast('Speed Trap '+G.trapN+' of 4','Keep ramming cameras above 80%. Do not get flashed.');}}manualSee('enemies',e.type);burst(e.x,e.y,e.boss?['#ffd23f','#e8402a','#8e8894']:['#a8653a','#7a4a2e','#8e8894'],e.boss?40:e.big?12:5,e.boss?140:70);
   let xp=e.xp;if(e.mark>0)xp*=2;if(e.frz>0&&!e.boss){xp*=2;if(!G.taught.shatter){G.taught.shatter=1;toast('Shatter!','Frozen enemies drop extra Scrap');}}
   if(Math.random()<0.03)G.pickups.push({kind:'cash',x:e.x+3,y:e.y,t:0});
   if(xp>=50)G.gems.push({x:e.x,y:e.y,v:50,pull:false,sp:0});else if(xp>=10)G.gems.push({x:e.x,y:e.y,v:10,pull:false,sp:0});else dropBolt(e.x,e.y,xp);
@@ -889,9 +993,9 @@ function terrainMul(boosting){const p=G.p;let m=G.relics.airfilter?1.1:1;if(p.ba
   if(p.mud&&!all)m*=0.6;if(p.offroad&&!all)m*=STAGES[G.stage].edge==='sand'?0.6:0.7;if(G.storm>0&&!all&&!G.relics.airfilter)m*=0.75;if(G.clampPrev)m*=Math.max(0.4,1-0.2*G.clampPrev);return m;}
 function autoSteer(){const p=G.p,edge=STAGES[G.stage].edge;let best=null,bs=1e9;
   const near=G.enemies.filter(e=>!e.dead&&Math.abs(e.x-p.x)<130&&Math.abs(e.y-p.y)<130);
-  const obs=[];nearChunks(p.y,c=>{for(const w of c.wrecks.concat(c.posts))if(Math.abs(w.x-p.x)<130&&Math.abs(w.y-p.y)<130)obs.push(w);if(c.crushers)for(const cr of c.crushers)if(cr.ph>2.8&&Math.abs(cr.x-p.x)<130&&Math.abs(cr.y-p.y)<130)obs.push({x:cr.x,y:cr.y,r:cr.r+4});});
+  const obs=[];nearChunks(p.y,c=>{for(const h of c.holes)if(Math.abs(h.x-p.x)<160&&Math.abs(h.y-p.y)<160)for(let q=-1;q<=1;q++)obs.push({x:h.x+q*h.w/3,y:h.y,r:Math.max(h.w/6,h.h/2)+2});for(const w of c.wrecks.concat(c.posts))if(Math.abs(w.x-p.x)<130&&Math.abs(w.y-p.y)<130)obs.push(w);if(c.crushers)for(const cr of c.crushers)if(cr.ph>2.8&&Math.abs(cr.x-p.x)<130&&Math.abs(cr.y-p.y)<130)obs.push({x:cr.x,y:cr.y,r:cr.r+4});});
   for(let k=0;k<16;k++){const a=k*TAU/16,cx=Math.cos(a),cy=Math.sin(a);let sc=Math.abs(angDiff(a,p.h))*0.6;
-    for(const dd of [18,40,70]){const x=p.x+cx*dd,y=p.y+cy*dd;{const rd=road(y);if(Math.abs(x-rd[0])>rd[1]-8)sc+=edge==='fall'&&!guardAt(y)?20:edge==='wall'?6:1.5;}
+    for(const dd of [18,40,70]){const x=p.x+cx*dd,y=p.y+cy*dd;{const rd=road(y);if(G.collapseY!==undefined&&y>G.collapseY-30)sc+=20;if(Math.abs(x-rd[0])>rd[1]-8)sc+=edge==='fall'&&!guardAt(y)?20:edge==='wall'?6:1.5;}
       for(const e of near){const q=Math.hypot(e.x-x,e.y-y)-e.r;if(q<26)sc+=(26-q)/26*(e.big||e.boss?4:1.5)*(dd===18?2:1);}
       for(const sh of G.eshots){if(Math.hypot(sh.x-x,sh.y-y)<12)sc+=2;}
       for(const w of obs){const q=Math.hypot(w.x-x,w.y-y)-(w.r||7)-p.r;if(q<14)sc+=(14-q)/14*(dd===18?8:dd===40?4:1.5);}}
@@ -899,7 +1003,7 @@ function autoSteer(){const p=G.p,edge=STAGES[G.stage].edge;let best=null,bs=1e9;
     if(sc<bs){bs=sc;best=a;}}
   return [Math.cos(best)*0.9,Math.sin(best)*0.9];}
 function speedFrac(){return Math.hypot(G.p.vx,G.p.vy)/MAXS;}
-function damagePlayer(amt,shake){const p=G.p;if(p.iframe>0||p.boostT>0||p.air>0)return false;amt=Math.max(1,amt-armor());p.hp-=amt;p.iframe=0.7;SFX.play('hurt');G.dents=(G.dents||0)+1;G.hits++;p.hitT=0.25;try{navigator.vibrate&&navigator.vibrate(amt>=15?70:35)}catch(_){}G.shake=Math.max(G.shake,shake||3);return true;}
+function damagePlayer(amt,shake){const p=G.p;if(p.iframe>0||p.boostT>0||p.air>0)return false;amt=Math.max(1,amt-armor());if(H('cape')&&p.hp-amt<=0&&G.capeT<=0){G.capeT=60;p.boostT=3;p.iframe=0.5;SFX.play('evo');toast('Checkered Cape!','That wreck became 3 seconds of Boost');return false;}p.hp-=amt;p.iframe=0.7;SFX.play('hurt');G.dents=(G.dents||0)+1;G.hits++;p.hitT=0.25;try{navigator.vibrate&&navigator.vibrate(amt>=15?70:35)}catch(_){}G.shake=Math.max(G.shake,shake||3);return true;}
 
 function fireHub(s,x,y,a,gen){
   const sp=170*projSpd();G.proj.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:3*area(),dmg:s.dmg,b:s.b+bonusBounce(),life:s.storm?4:2.5,hit:new Set(),spin:0,gen:gen||0,storm:!!s.storm});
@@ -1039,27 +1143,28 @@ function update(dt){
   if(p.boostT>0){p.boostT-=dt;if(Math.random()<0.8)G.parts.push({x:p.x-Math.cos(p.h)*8,y:p.y-Math.sin(p.h)*8,vx:-p.vx*0.2+rand(-10,10),vy:-p.vy*0.2+rand(-10,10),life:.3,max:.3,c:Math.random()<.5?'#3d6fb6':'#f2eee4',s:2});}
   p.iframe-=dt;p.hitT-=dt;p.hp=Math.min(maxHp(),p.hp+regen()*dt);
   {const STG=STAGES[G.stage],[rcx,rh]=road(p.y),off=p.x-rcx,sgn=Math.sign(off)||1;p.offroad=false;
-    const wall=(lim)=>{p.x=rcx+sgn*lim;if(p.vx*sgn>0){p.vx*=-0.3;p.s*=0.6;G.shake=Math.max(G.shake,2);}};
+    const wall=(lim)=>{G.washD=0;G.washLap=1;p.x=rcx+sgn*lim;if(p.vx*sgn>0){p.vx*=-0.3;p.s*=0.6;G.shake=Math.max(G.shake,2);}};
     if(STG.edge==='wall'){if(Math.abs(off)>rh-p.r)wall(rh-p.r);}
     else if(STG.edge==='fall'){if(guardAt(p.y)){if(Math.abs(off)>rh-p.r)wall(rh-p.r);}
       else if(Math.abs(off)>rh+4&&!(p.air>0)){const dmg=G.relics.chains?0:15;burst(p.x,p.y,['#ff4fa3','#3ee0c8','#f2eee4'],14,90);p.x=rcx;p.vx*=0.2;p.vy*=0.2;p.s*=0.2;G.falls++;
         if(dmg&&p.iframe<=0){p.hp-=dmg;p.hitT=0.3;SFX.play('hurt');G.dents=(G.dents||0)+1;}p.iframe=Math.max(p.iframe,1.2);G.shake=5;toast('Over the edge!',dmg?'-15 chassis. A DTP tow drone dropped you back on the road.':'Snow Chains: no damage');}}
     else{if(Math.abs(off)>rh)p.offroad=true;if(Math.abs(off)>rh+430)wall(rh+430);}
     p.bank=!!STG.bank&&Math.abs(off)>rh-40&&speedFrac()>0.3;}
-  if(p.air>0){p.air-=dt;if(p.air<=0){G.fx.push({type:'ring',x:p.x,y:p.y,r:34,life:.3,max:.3,c:'#d8d3c8'});G.shake=Math.max(G.shake,4);query(p.x,p.y,34,(e,dx,dy)=>{const d=Math.hypot(dx,dy)||1;hurt(e,30,dx/d,dy/d,180,'landing');});}}
+  if(p.air>0){p.air-=dt;if(p.air<=0){p.airMax=0;G.fx.push({type:'ring',x:p.x,y:p.y,r:34,life:.3,max:.3,c:'#d8d3c8'});G.shake=Math.max(G.shake,4);query(p.x,p.y,34,(e,dx,dy)=>{const d=Math.hypot(dx,dy)||1;hurt(e,30,dx/d,dy/d,180,'landing');});}}
   p.mud=false;
   nearChunks(p.y,c=>{
     for(const m of c.mud)if(Math.hypot(p.x-m.x,(p.y-m.y)*1.3)<m.r)p.mud=true;
     for(const rp of c.ramps)if(!(p.air>0)&&Math.abs(p.x-rp.x)<7&&Math.abs(p.y-rp.y)<6&&speedFrac()>0.45){p.air=0.75;p.iframe=Math.max(p.iframe,0.1);if(!G.taught.air){G.taught.air=1;toast('Airborne!','Nothing can touch you in the air. Landing hits everything nearby.');}}
     if(!(p.air>0))for(const w of c.wrecks.concat(c.posts)){const wr=w.r||7,dx=p.x-w.x,dy=p.y-w.y,d=Math.hypot(dx,dy),rr=p.r+(DM('split')?Math.max(1,wr-4):wr);if(d<rr&&d>0){const nx=dx/d,ny=dy/d;p.x=w.x+nx*rr;p.y=w.y+ny*rr;const vn=p.vx*nx+p.vy*ny;if(vn<0){p.vx-=1.4*vn*nx;p.vy-=1.4*vn*ny;p.s*=0.55;if(-vn>60)G.shake=Math.max(G.shake,2);}}}
-    for(const cn of c.cones){if(cn.dead)continue;const dx=p.x-cn.x,dy=p.y-cn.y,d=Math.hypot(dx,dy);if(d<p.r+3){
-      if(sf>=0.3||p.boostT>0){cn.dead=true;burst(cn.x,cn.y,['#ff7a1a','#f2eee4'],6,60);coneDrop(cn.x,cn.y);p.s*=0.92;}
+    for(const cn of c.cones){if(cn.dead)continue;const dx=p.x-cn.x,dy=p.y-cn.y,d=Math.hypot(dx,dy);if(d<p.r+(sf>=0.3||p.boostT>0?8:3)){
+      if(sf>=0.3||p.boostT>0){cn.dead=true;burst(cn.x,cn.y,['#ff7a1a','#f2eee4'],6,60);coneDrop(cn.x,cn.y);p.s*=0.92;if(!G.taught.cone2){G.taught.cone2=1;toast('Cone smashed','Traffic cones hide pickups. Smash them above 30% speed.');}}
       else{const nx=dx/(d||1),ny=dy/(d||1);p.x=cn.x+nx*(p.r+3);p.y=cn.y+ny*(p.r+3);p.s*=0.5;
         if(!G.taught.cone){G.taught.cone=1;toast('Too slow to break it','Cones break above 30% speed');}}}}
   });
 
   spawnLogic(dt);buildGrid();
   for(const w of G.weapons)updateWeapon(w,dt);
+  heirUpdate(dt);
 
   for(const b of G.proj){if(b.dead)continue;b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;b.spin+=dt*20;if(b.life<=0){b.dead=true;continue}
     query(b.x,b.y,b.r,(e)=>{if(b.dead||b.hit.has(e))return;b.hit.add(e);const sp=Math.hypot(b.vx,b.vy);hurt(e,b.dmg,b.vx/sp,b.vy/sp,40,'hub');
@@ -1106,7 +1211,7 @@ function update(dt){
       if(e.st===1){s=0;if(e.stT<=0){e.st=2;e.stT=0.5;e.vx=mx;e.vy=my;}}
       else if(e.st===2){mx=e.vx;my=e.vy;s=210*(e.slow>0?0.5:1);if(e.stT<=0){e.st=0;e.stT=1.8;}}}
     else if(ai==='camera'){s=0;e.stT-=dt;e.warn=sf>0.8&&d<230;
-      if(e.warn&&e.stT<=0&&!ignoredBy(e)){e.stT=1.1;e.flash=0.1;const a=Math.atan2(dy,dx);G.eshots.push({x:e.x,y:e.y,vx:Math.cos(a)*130,vy:Math.sin(a)*130,life:2.5,dmg:8});
+      if(e.warn&&e.stT<=0&&!ignoredBy(e)){e.stT=1.1;e.flash=0.1;const a=Math.atan2(dy,dx);G.eshots.push({x:e.x,y:e.y,vx:Math.cos(a)*130,vy:Math.sin(a)*130,life:2.5,dmg:8,cam:1});
         if(!G.taught.cam){G.taught.cam=1;toast('Flashed by a Speed Camera','It only fires while you are above 80%');}}}
     else if(ai==='tow'){e.stT-=dt;
       if(e.st===0&&d<150&&e.stT<=0){e.st=1;e.stT=0.7;e.tx=p.x;e.ty=p.y;}
@@ -1127,6 +1232,7 @@ function update(dt){
         if(B.shots)for(let i=0;i<B.shots;i++){const a=i*TAU/B.shots+G.t;G.eshots.push({x:e.x,y:e.y,vx:Math.cos(a)*B.shotSpd,vy:Math.sin(a)*B.shotSpd,life:3,dmg:10});}
         if(B.slam&&d<B.slam*2.5)e.slamT=1.0;
         if(B.summon&&G.enemies.length<380)for(let i=0;i<(B.n||3);i++)spawn(B.summon,e.x+rand(-20,20),e.y+rand(-20,20));}}
+    else if(ai==='flee'){e.life=(e.life===undefined?30:e.life)-dt;mx=-mx;my=-my;if(e.life<=0){e.dead=true;toast('The Getaway Car escaped','It shows up once a run at Heat 6 and up, after 15:00');}}
     else if(ai==='clamp'){if(e.att){if(p.boostT>0||(e.shk||0)>0.7){e.att=false;e.shk=0;e.kx=rand(-220,220);e.ky=rand(-220,220);e.stT=2;}
         else{e.x=p.x+e.ox;e.y=p.y+e.oy;e.kx=e.ky=0;s=0;G.clampN++;if(p.drifting&&sf>0.3)e.shk=(e.shk||0)+dt;}}
       else{e.stT-=dt;if(d<e.r+p.r+1&&e.stT<=0&&!(p.air>0)){e.att=true;e.ox=(e.x-p.x)*0.7;e.oy=(e.y-p.y)*0.7;e.shk=0;if(!G.taught.clamp){G.taught.clamp=1;toast('Clamped!','Drift hard or Boost to shake clampers off');}}}}
@@ -1152,7 +1258,7 @@ function update(dt){
   for(const e of G.enemies){if(e.dead||e.type==='camera')continue;
     query(e.x,e.y,e.r,(o)=>{if(o===e||o.type==='camera')return;let dx=e.x-o.x,dy=e.y-o.y,d=Math.hypot(dx,dy);if(d<0.01){dx=rand(-1,1);dy=rand(-1,1);d=1}
       const ov=e.r+o.r-d;if(ov>0){const w=e.boss?0.02:o.boss?0.6:0.3;e.x+=dx/d*ov*w;e.y+=dy/d*ov*w;}});}
-  for(const sh of G.eshots){sh.x+=sh.vx*dt;sh.y+=sh.vy*dt;sh.life-=dt;if(sh.life<=0)sh.dead=true;else if(Math.hypot(sh.x-p.x,sh.y-p.y)<p.r+2){sh.dead=true;damagePlayer(sh.dmg,3);}}
+  for(const sh of G.eshots){sh.x+=sh.vx*dt;sh.y+=sh.vy*dt;sh.life-=dt;if(sh.life<=0)sh.dead=true;else if(Math.hypot(sh.x-p.x,sh.y-p.y)<p.r+2){sh.dead=true;if(damagePlayer(sh.dmg,3)&&sh.cam)G.trapN=0;}}
   for(const h of G.hooks){h.x+=h.vx*dt;h.y+=h.vy*dt;h.life-=dt;if(h.life<=0||h.by.dead)h.dead=true;
     else if(Math.hypot(h.x-p.x,h.y-p.y)<p.r+3&&p.boostT<=0&&!(G.driver==='tina'&&G.t<120)){h.dead=true;p.towT=1.4;p.towBy=h.by;toast('Hooked!','Boost to break free');}}
   const mr=magR();
@@ -1175,7 +1281,7 @@ function update(dt){
   G.parts=G.parts.filter(q=>q.life>0);G.nums=G.nums.filter(n=>n.life>0);G.fx=G.fx.filter(f=>f.life>0);G.skids=G.skids.filter(s=>s.life>0);
   if(p.hp<=0&&G.revives>0){G.revives--;p.hp=maxHp()*0.5;p.iframe=3;G.fx.push({type:'ring',x:p.x,y:p.y,r:70,life:.5,max:.5,c:'#5bd16a'});for(const e of G.enemies){const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy)||1;if(d<70&&!e.boss){e.kx+=dx/d*300;e.ky+=dy/d*300;}}toast('Spare Wheel!','Back on the road with half chassis');}
   if(p.hp<=0){p.hp=0;endGame(false);return;}
-  if(G.t>=WIN_T&&!G.endless){endGame(true);return;}
+  if(G.t>=winT()&&!G.endless){endGame(true);return;}
   if(G.state==='play'&&G.pending>0)openLevelUp();
 }
 function coneDrop(x,y){const r=Math.random();
@@ -1183,14 +1289,17 @@ function coneDrop(x,y){const r=Math.random();
   if(k)G.pickups.push({kind:k,x,y,t:0});else if(r<0.45)G.pickups.push({kind:'cash',x,y,t:0});else if(r<0.7)dropBolt(x,y,1);}
 function collect(k){
   const p=G.p;SFX.play(k.kind==='cash'?'pick':k.kind==='toolbox'?'tap':'power');
-  if(k.kind==='spare'){p.hp=Math.min(maxHp(),p.hp+30);toast('Spare Parts','+30 chassis'+(DM('dent')&&G.dents?'. Dents hammered out.':''));G.dents=0;}
+  if(k.kind==='spare'&&G.rule==='wallet'){G.cash+=10;toast('Open Wallet','Spare Parts sold for $10');}
+  else if(k.kind==='spare'){p.hp=Math.min(maxHp(),p.hp+30);toast('Spare Parts','+30 chassis'+(DM('dent')&&G.dents?'. Dents hammered out.':''));G.dents=0;}
   else if(k.kind==='fuel'){p.boost=100;toast('Fuel Can','Boost meter full');}
-  else if(k.kind==='magnet'){for(const g of G.gems)g.pull=true;for(const o of G.pickups)if(o.kind!=='toolbox')o.pull=true;toast('Junkyard Magnet','All Scrap pulled in');}
+  else if(k.kind==='magnet'){nearChunks(p.y,c=>{for(const cn of c.cones)if(!cn.dead&&Math.abs(cn.x-p.x)<LW/2+30&&Math.abs(cn.y-p.y)<LH/2+30){cn.dead=true;burst(cn.x,cn.y,['#ff7a1a','#f2eee4'],4,50);coneDrop(cn.x,cn.y);}});
+    for(const g of G.gems)g.pull=true;for(const o of G.pickups)if(o.kind!=='toolbox')o.pull=true;toast('Junkyard Magnet','All Scrap and pickups pulled in. Cones on screen smashed.');}
   else if(k.kind==='redlight'){for(const e of G.enemies)e.frz=8;toast('Red Light','Everything stops for 8 seconds');}
   else if(k.kind==='emp'){const hw=LW/2+20,hh=LH/2+20;for(const e of G.enemies)if(!e.dead&&!e.boss&&!e.elite&&Math.abs(e.x-p.x)<hw&&Math.abs(e.y-p.y)<hh)hurt(e,99999,0,0,0,'emp');
     G.fx.push({type:'ring',x:p.x,y:p.y,r:Math.hypot(LW,LH)/2,life:.5,max:.5,c:'#3d6fb6'});toast('EMP Pulse','Every normal enemy on screen wrecked');}
   else if(k.kind==='cash'){G.cash+=Math.round(5*goldMul());}
   else if(k.kind==='toolbox')openChest();
+  else if(k.kind==='heir')gainHeir(k.id);
 }
 
 /* ---------- drafting ---------- */
@@ -1211,6 +1320,7 @@ function applyChoice(c){
   else if(c.kind==='pnew'||c.kind==='pup'){G.tuning[c.id]=T(c.id)+1;manualSee('tuning',c.id);if(c.id==='battery')G.p.hp+=24;if(c.id==='sparewheel'&&(T(c.id)===1||T(c.id)===5))G.revives++;}
   else if(c.kind==='heal'){G.p.hp=Math.min(maxHp(),G.p.hp+30);G.dents=0;}
   else if(c.kind==='fuelc')G.p.boost=100;
+  else if(c.kind==='rule'){G.rule=c.id;toast('Rule: '+RULES[c.id].name,RULES[c.id].txt);}
   G.loadoutDirty=true;
 }
 function cardHTML(c,i){
@@ -1229,7 +1339,7 @@ function cardHTML(c,i){
   return `<${btn?'button type="button"':'div'} class="card ${cls}" data-i="${i}">${btn?`<span class="k">${i+1}</span>`:''}<span class="tag">${tag}</span><span class="nm">${nm}</span><span class="ds">${ds}</span>${pair?`<span class="pair">${pair}</span>`:''}</${btn?'button':'div'}>`;
 }
 function renderDraft(){
-  const n=DM('offers')>=4||(T('dice')>0&&Math.random()<0.25+0.15*T('dice'))?4:3;
+  const n=DM('offers')>=4||(H('goldnut')&&H('silvernut'))||(T('dice')>0&&Math.random()<0.25+0.15*T('dice'))?4:3;
   let ch=draw3(buildPool(),n);if(!ch.length)ch=[{kind:'heal'},{kind:'fuelc'}];
   G.choices=ch;G.sel=null;$('#luEyebrow').textContent='Level '+G.p.level+(n===4?(DM('offers')>=4?' · Commuter: 4 offers':' · Fuzzy Dice: 4 offers'):'');
   $('#cards').innerHTML=ch.map((c,i)=>cardHTML(c,i)).join('');
@@ -1245,13 +1355,13 @@ function openLevelUp(){SFX.play('lvl');G.pending--;G.state='levelup';freeze();re
 function autoPick(){let best=0,bs=-1;G.choices.forEach((c,i)=>{let sc=c.kind==='wup'?3:c.kind==='pup'?2:c.kind==='wnew'?2.5:c.kind==='pnew'?1.5:0;
   if(c.kind==='pnew'||c.kind==='pup'){const wid=evoOf(c.id);if(wid&&G.weapons.find(w=>w.id===wid))sc+=1.5;}if(c.kind==='wup'){const w=G.weapons.find(x=>x.id===c.id);if(w&&w.lv>=6)sc+=1;}
   if(sc>bs){bs=sc;best=i;}});return best;}
-$('#banish').addEventListener('click',()=>{if(!G||G.state!=='levelup'||G.banishes<=0||G.sel==null||$('#cards').classList.contains('locked'))return;const c=G.choices[G.sel];if(!c||!c.id)return;
+$('#banish').addEventListener('click',()=>{if(!G||G.state!=='levelup'||G.banishes<=0||G.sel==null||$('#cards').classList.contains('locked'))return;const c=G.choices[G.sel];if(!c||!c.id||c.kind==='rule')return;
   G.banishes--;G.usedPit=true;G.banished.add(c.id);const pool=buildPool().filter(x=>!G.choices.some(y=>y.kind===x.kind&&y.id===x.id));const nc=draw3(pool,1)[0];
   if(nc)G.choices[G.sel]=nc;else G.choices.splice(G.sel,1);if(!G.choices.length)G.choices=[{kind:'heal'}];G.sel=null;
   $('#cards').innerHTML=G.choices.map((c2,i)=>cardHTML(c2,i)).join('');$('#install').disabled=true;$('#install').textContent='Install';syncBanish();toast('Black Flag',(c.kind[0]==='w'?WEAPONS[c.id].name:TUNING[c.id].name)+' is out of the draft for this run');});
 $('#cards').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||$('#cards').classList.contains('locked'))return;selectChoice(+b.dataset.i);});
 $('#install').addEventListener('click',()=>{if(G&&G.sel!=null)pickChoice(G.sel,true);});
-function syncBanish(){const b=$('#banish');b.textContent=`Black Flag: banish (${G.banishes})`;b.disabled=G.banishes<=0||G.sel==null||!(G.choices[G.sel]&&G.choices[G.sel].id);}
+function syncBanish(){const b=$('#banish');b.textContent=`Black Flag: banish (${G.banishes})`;b.disabled=G.banishes<=0||G.sel==null||!(G.choices[G.sel]&&G.choices[G.sel].id)||G.choices[G.sel].kind==='rule';}
 function selectChoice(i){if(!G||G.state!=='levelup'||!G.choices[i])return;SFX.play('tap');G.sel=i;setTimeout(syncBanish,0);$('#cards').querySelectorAll('.card').forEach((c,j)=>c.classList.toggle('sel',j===i));$('#install').disabled=false;$('#install').textContent='Install '+($('#cards').querySelectorAll('.card .nm')[i]||{}).textContent;}
 $('#reroll').addEventListener('click',()=>{if(G.state==='levelup'&&G.rerolls>0){G.rerolls--;G.usedPit=true;renderDraft();}});
 $('#skip').addEventListener('click',()=>{if(G.state==='levelup'&&G.skips>0&&!$('#cards').classList.contains('locked')){G.skips--;G.usedPit=true;closeDraft();}});
@@ -1259,10 +1369,12 @@ function pickChoice(i,confirm){if(!G||G.state!=='levelup'||!G.choices[i])return;
 function closeDraft(){G.choices=null;$('#levelup').hidden=true;G.state='play';last=performance.now();if(G.pending>0)openLevelUp();}
 function openChest(){
   G.state='chest';freeze();
-  const elig=G.t>=480?G.weapons.filter(w=>!w.union&&!w.evo&&w.lv>=8&&T(WEAPONS[w.id].evo.pair)>0).map(w=>({w})):[];
-  if(G.t>=480)for(const k in UNIONS){const U=UNIONS[k],wa=G.weapons.find(w=>w.id===U.a),wb=G.weapons.find(w=>w.id===U.b);if(wa&&wb&&wa.lv>=8&&wb.lv>=8)elig.push({u:k});}
+  const elig=G.t>=480?G.weapons.filter(w=>!w.union&&!w.evo&&(w.lv>=8||H('goldwheel'))&&T(WEAPONS[w.id].evo.pair)>0).map(w=>({w})):[];
+  if(G.t>=480)for(const k in UNIONS){const U=UNIONS[k],wa=G.weapons.find(w=>w.id===U.a),wb=G.weapons.find(w=>w.id===U.b);if(wa&&wb&&(wa.lv>=8||H('goldwheel'))&&(wb.lv>=8||H('goldwheel')))elig.push({u:k});}
   let html='';SFX.play('chest');
-  if(elig.length){const pick=elig[(Math.random()*elig.length)|0];SFX.play('evo');G.loadoutDirty=true;G.evoCount++;
+  const gold=goldenPick();
+  if(gold){SFX.play('evo');gainHeir(gold);$('#chestTitle').textContent='Golden Toolbox';html=cardHTML({kind:'evo',tag:'Heirloom',name:HEIR[gold].name,txt:HEIR[gold].txt});}
+  else if(elig.length){const pick=elig[(Math.random()*elig.length)|0];SFX.play('evo');G.loadoutDirty=true;G.evoCount++;
     if(pick.u){const U=UNIONS[pick.u],i=G.weapons.findIndex(w=>w.id===U.a);G.weapons=G.weapons.filter(w=>w.id!==U.a&&w.id!==U.b);G.weapons.splice(Math.min(i,G.weapons.length),0,{id:'u_'+pick.u,union:pick.u,lv:8,evo:false,cd:0.3});
       G.merged[U.a]=G.merged[U.b]=1;manualSee('unions',pick.u);
       $('#chestTitle').textContent='Union: '+U.name;html=cardHTML({kind:'evo',tag:'Union',name:U.name,txt:WEAPONS[U.a].name+' + '+WEAPONS[U.b].name+'. '+U.txt+' Frees a Part slot.'});}
@@ -1279,7 +1391,7 @@ function closeChest(){if(G.state!=='chest'||$('#chestOk').disabled)return;$('#ch
 $('#chestOk').addEventListener('click',closeChest);
 
 /* ---------- manual ---------- */
-let MAN={parts:{},tuning:{},maxed:{},evos:{},unions:{},clues:{},relics:{},trophies:{},enemies:{}};
+let MAN={parts:{},tuning:{},maxed:{},evos:{},unions:{},clues:{},relics:{},trophies:{},enemies:{},heir:{},secrets:{}};
 try{const m=JSON.parse(localStorage.getItem('eotr-manual')||'null');if(m)MAN=Object.assign(MAN,m);}catch(_){}
 function findClue(cl){cl.found=true;const [k,h]=cl.key.split(':'),U=UNIONS[k],part=WEAPONS[U[h]].name;const had=MAN.clues[k+':a']&&MAN.clues[k+':b'];manualSee('clues',cl.key);SFX.play('clue');
   const both=MAN.clues[k+':a']&&MAN.clues[k+':b'];toast('Graffiti Clue: '+part+' + ?',both&&!had?'Both halves found: a Union is revealed in the Manual':'"'+U.clue[h]+'"');}
@@ -1302,6 +1414,10 @@ function renderManual(){
     else if(ca||cb){const h2=ca?'a':'b';h+=`<div class="mrow"><b>${esc(WEAPONS[U[h2]].name)} + ???</b><em>Half a clue</em><span>Graffiti: "${esc(U.clue[h2])}"</span></div>`;}
     else h+='<div class="mrow unk"><b>???</b><em>Union</em><span>Look for pink Graffiti Clues sprayed on wrecks and walls.</span></div>';}
   h+='<h3>Relics</h3>';for(const k in RELICS){const st=Object.keys(STAGES).find(s2=>STAGES[s2].relic===k);h+=MAN.relics[k]?`<div class="mrow"><b>${esc(RELICS[k].name)}</b><em>${esc(STAGES[st].name)}</em><span>${esc(RELICS[k].txt)}</span></div>`:`<div class="mrow unk"><b>???</b><em>${esc(STAGES[st].name)}</em><span>A relic is hidden somewhere on this stage, usually ahead of the start.</span></div>`;}
+  h+='<h3>Heirlooms</h3>';for(const k in HEIR)h+=PROF.heir[k]?`<div class="mrow"><b>${esc(HEIR[k].name)}</b><em>${esc(HEIR[k].where)}</em><span>${esc(HEIR[k].txt)}</span></div>`:`<div class="mrow unk"><b>???</b><em>${esc(HEIR[k].where)}</em><span>Not found yet.</span></div>`;
+  for(const k in FUSE){const F=FUSE[k];h+=MAN.heir['f_'+k]?`<div class="mrow"><b>${esc(F.name)}</b><em>Fusion</em><span>${esc(HEIR[F.a].name)} + ${esc(HEIR[F.b].name)}. ${esc(F.txt)}</span></div>`:`<div class="mrow unk"><b>??? (fusion)</b><em>Hold both halves</em><span>Two Heirlooms belong together.</span></div>`;}
+  h+='<h3>Secret areas</h3>';for(const k in SECRETS){const S2=SECRETS[k];h+=MAN.secrets[k]?`<div class="mrow"><b>${esc(S2.name)}</b><em>${esc(S2.where)}</em><span>${esc(S2.hint)}</span></div>`:`<div class="mrow unk"><b>???</b><em>${esc(S2.where)}</em><span>${esc(S2.hint)}</span></div>`;}
+  h+='<h3>Collections</h3>';for(const c of COLL)h+=`<div class="mrow${PROF.coll[c.id]?'':' unk'}"><b>${esc(c.name)}</b><em>${c.have()} of ${c.need()}</em><span>${PROF.coll[c.id]?'Complete. Paid $'+c.reward+'.':'Reward: $'+c.reward+' Sponsor Cash.'}</span></div>`;
   h+='<h3>Racing Trophies</h3>';for(const k in STAGES)h+=MAN.trophies[k]?`<div class="mrow"><b>${esc(STAGES[k].name)}</b><em>Found</em><span>Trophy collected.</span></div>`:`<div class="mrow unk"><b>${STAGES[k].secret&&!MAN.trophies.paradise?'???':esc(STAGES[k].name)}</b><em>Hidden</em><span>Somewhere far up or down the road.</span></div>`;
   h+='<h3>Tuning</h3>';
   for(const k of found(MAN.tuning,tk)){const P=TUNING[k];h+=MAN.tuning[k]?`<div class="mrow"><b>${esc(P.name)}</b><em>Tuning</em><span>${esc(P.txt)}</span></div>`:'<div class="mrow unk"><b>???</b><em>Tuning</em><span>Not found yet.</span></div>';}
@@ -1328,7 +1444,8 @@ function renderGarage(){
   for(const k in DRIVERS){const D3=DRIVERS[k];row(D3.name,'drivers',k,D3.unlock||(k==='rin'?'Drift for 60 seconds in total':'Starter driver'));}
   for(const k in STAGES)row(STAGES[k].name,'stages',k,STAGES[k].unlock);
   for(const k in REGS)row(REGS[k].name,'regs',k,REGS[k].unlock);
-  row('Endless mode','modes','endless','Beat the Final Recall once');
+  row('Endless mode','modes','endless','Beat the Final Recall once');row('Hyper Heat 6 to 10','modes','hyper','Win at Heat 5');row('Inverted stages','modes','inverted','Win a stage at Heat 3 or higher (opens that stage)');
+  for(const c of COLL)rows.push(`<div class="grow"><div><b>Collection: ${c.name}</b><small>${c.have()} of ${c.need()} · reward $${c.reward}</small></div><small class="${PROF.coll[c.id]?'ok':'no'}">${PROF.coll[c.id]?'Paid':'Open'}</small></div>`);
   $('#gUnl').innerHTML=rows.join('');}
 $('#gUp').addEventListener('click',e=>{const b=e.target.closest('[data-up]');if(!b)return;const u=UPG.find(x=>x.id===b.dataset.up),c=upCost(u);if((PROF.ranks[u.id]||0)>=u.max||PROF.cash<c)return;
   PROF.cash-=c;PROF.spent+=c;PROF.ranks[u.id]=(PROF.ranks[u.id]||0)+1;saveProf();SFX.resume();SFX.play('power');renderGarage();});
@@ -1340,10 +1457,11 @@ function renderRegs(){const box=$('#regs');box.textContent='';CFG.regs=(CFG.regs
   for(const k in REGS){const R0=REGS[k],on=CFG.regs.includes(k),ok=isUnl('regs',k);const b=document.createElement('button');b.type='button';b.className='reg';b.setAttribute('aria-pressed',String(on));
     b.innerHTML=`${R0.name} +${Math.round(R0.bonus*100)}%<small>${ok?R0.txt:'Locked: '+R0.unlock}</small>`;b.disabled=!ok||(!on&&CFG.regs.length>=3);
     b.addEventListener('click',()=>{CFG.regs=on?CFG.regs.filter(x=>x!==k):CFG.regs.concat(k).slice(0,3);saveCfg();renderRegs();});box.append(b);}
-  const hs=$('#optHeat');hs.value=String(CFG.heat||0);const ms=$('#optMode');ms.value=CFG.endless&&isUnl('modes','endless')?'1':'0';ms.querySelector('option[value="1"]').disabled=!isUnl('modes','endless');
+  const hs=$('#optHeat');hs.value=String(CFG.heat||0);const ms=$('#optMode');ms.value=CFG.inverted&&isUnl('modes','inverted')?'2':CFG.endless&&isUnl('modes','endless')?'1':'0';ms.querySelector('option[value="1"]').disabled=!isUnl('modes','endless');ms.querySelector('option[value="2"]').disabled=!isUnl('modes','inverted');
+  for(let h=6;h<=10;h++)hs.querySelector('option[value="'+h+'"]').disabled=!isUnl('modes','hyper');if(CFG.heat>5&&!isUnl('modes','hyper')){CFG.heat=5;hs.value='5';}
   ms.querySelector('option[value="1"]').textContent=isUnl('modes','endless')?'Endless: no time limit':'Endless: beat the Final Recall first';}
 $('#optHeat').addEventListener('change',e=>{CFG.heat=+e.target.value;saveCfg();});
-$('#optMode').addEventListener('change',e=>{CFG.endless=e.target.value==='1';saveCfg();});
+$('#optMode').addEventListener('change',e=>{CFG.endless=e.target.value==='1';CFG.inverted=e.target.value==='2';saveCfg();});
 function renderMenuAll(){renderDrivers();renderStages();renderRegs();$('#best').textContent=PROF.cash?'Bank: $'+PROF.cash:'';}
 let manualFrom=null;
 function openManual(from){manualFrom=from;renderManual();$(from).hidden=true;$('#manualOv').hidden=false;$('#manualClose').focus({preventScroll:true});}
@@ -1364,12 +1482,12 @@ $('#quit').addEventListener('click',()=>newGame(+$('#optStart').value));
 $('#quitMenu').addEventListener('click',()=>{SFX.engine(false,0);hideAll();for(const id of ['#hud','#loadout','#dash','#driftbtn'])$(id).hidden=true;G=null;$('#menu').hidden=false;renderMenuAll();window.scrollTo(0,0);});
 function commitRun(win){const S=PROF.stats,st=G.stage;S.kmh=Math.max(S.kmh,Math.round(G.maxKmh));S.drift+=G.driftT;S.kills+=G.kills;S.hits+=G.hits;S.scooters+=G.scooterK;
   if(G.t>=600)S.surv10[st]=1;if(G.crackClean)S.crackClean=1;S.best[st]=Math.max(S.best[st]||0,Math.floor(G.t));
-  if(win){S.wins++;S.cleared[st]=1;if(!G.evoCount)S.noEvoWins++;if(st==='paradise')S.paraDrivers[G.driver]=1;if(G.heat>=2)S.heat2Win=1;if(!G.usedPit)S.noPitWin=1;}
-  const mult=(1+0.2*G.heat+G.regs.reduce((a,k)=>a+REGS[k].bonus,0))*goldMul();
-  const earnedCash=Math.round((G.cash+G.kills/8+Math.floor(G.t/60)*15+(win?400:0))*mult);PROF.cash+=earnedCash;saveProf();
+  if(win){S.wins++;S.cleared[st]=1;if(!G.evoCount)S.noEvoWins++;if(st==='paradise')S.paraDrivers[G.driver]=1;if(G.heat>=2)S.heat2Win=1;if(!G.usedPit)S.noPitWin=1;if(G.heat>=5){S.heat5Win=1;S.goldDrv[G.driver]=1;}if(G.heat>=3)S.heat3Cleared[st]=1;if(G.inv){S.invWins++;PROF.heir.pinkslip=1;}}
+  const mult=(1+0.2*G.heat+G.regs.reduce((a,k)=>a+REGS[k].bonus,0))*goldMul()*(G.inv?2:1)*(H('pinkslip')?2:1)*(G.rule==='wallet'?1.5:1)*(G.relics.rulebook?1.2:1);
+  const earnedCash=Math.round((G.cash+G.kills/8+Math.floor(G.t/60)*15+(win?400:0))*mult);PROF.cash+=earnedCash;const collNew=checkColl();saveProf();
   const after=unlockKeys(),fresh=after.filter(k=>!G.unlBefore.includes(k));
-  const nm=k=>{const [c,id]=k.split(':');return c==='drivers'?'Driver: '+DRIVERS[id].name:c==='stages'?'Stage: '+STAGES[id].name:c==='regs'?'Regulation: '+REGS[id].name:'Endless mode';};
-  $('#overUnl').innerHTML=fresh.map(k=>`<div class="grow"><div><b>Unlocked</b><small>${nm(k)}</small></div></div>`).join('');
+  const nm=k=>{const [c,id]=k.split(':');return c==='drivers'?'Driver: '+DRIVERS[id].name:c==='stages'?'Stage: '+STAGES[id].name:c==='regs'?'Regulation: '+REGS[id].name:id==='hyper'?'Hyper Heat 6 to 10':id==='inverted'?'Inverted stages':'Endless mode';};
+  $('#overUnl').innerHTML=fresh.map(k=>`<div class="grow"><div><b>Unlocked</b><small>${nm(k)}</small></div></div>`).join('')+collNew.map(c=>`<div class="grow"><div><b>Collection complete</b><small>${c.name}: +$${c.reward}</small></div></div>`).join('');
   return {earned:earnedCash,fresh};}
 function endGame(win){
   SFX.play(win?'win':'lose');SFX.engine(false,0);
@@ -1398,7 +1516,7 @@ function updateHud(dt){
   G.hudT-=dt;if(G.hudT>0&&!G.loadoutDirty)return;G.hudT=0.08;const p=G.p;
   $('#hp').textContent=Math.ceil(p.hp);$('#hpfill').style.width=(p.hp/maxHp()*100)+'%';$('#hpfill').style.background=p.hp>35?'var(--scrap)':'var(--rust)';
   $('#lv').textContent=p.level;$('#kills').textContent=G.kills;
-  const t=G.t;$('#time').textContent=t>=FINAL_T&&!G.endless?fmt(WIN_T-t):fmt(t);$('#stageLbl').textContent=t>=FINAL_T&&!G.endless?'Survive the Final Recall':(G.endless?'Endless · ':'')+STAGES[G.stage].name+(G.heat?' · Heat '+G.heat:'');
+  const t=G.t;$('#time').textContent=t>=FINAL_T&&!G.endless?fmt(winT()-t):fmt(t);$('#stageLbl').textContent=t>=FINAL_T&&!G.endless?'Survive the Final Recall':(G.endless?'Endless · ':'')+(G.inv?'Inverted · ':'')+STAGES[G.stage].name+(G.heat?' · Heat '+G.heat:'');
   $('#xpfill').style.width=Math.min(100,p.xp/xpNeed(p.level)*100)+'%';
   const sf=speedFrac();$('#spd').textContent=Math.round(sf*100)+'%';$('#spdfill').style.width=Math.min(100,sf*100)+'%';
   $('#spdfill').style.background=sf>0.8?'var(--rust)':sf>0.5?'var(--car)':'var(--dim)';
@@ -1406,7 +1524,7 @@ function updateHud(dt){
   $('#boostTxt').textContent=p.boostT>0?'Boosting':p.boost>=100?'Release drift to boost':'Drift to charge';
   if(G.loadoutDirty){G.loadoutDirty=false;
     $('#loadout').innerHTML=G.weapons.map(w=>{if(w.union){const U=UNIONS[w.union];return `<span class="chip evo"><span class="full">${U.name}</span><span class="ab">${U.ab}</span><em>UN</em></span>`;}const W=WEAPONS[w.id];return w.evo?`<span class="chip evo"><span class="full">${W.evo.name}</span><span class="ab">${W.ab}</span><em>EV</em></span>`:`<span class="chip"><span class="full">${W.name}</span><span class="ab">${W.ab}</span><em>${w.lv}</em></span>`;}).join('')+
-      Object.keys(G.tuning).map(id=>`<span class="chip p"><span class="full">${TUNING[id].name}</span><span class="ab">${TUNING[id].ab}</span><em>${G.tuning[id]}</em></span>`).join('');}
+      Object.keys(G.tuning).map(id=>`<span class="chip p"><span class="full">${TUNING[id].name}</span><span class="ab">${TUNING[id].ab}</span><em>${G.tuning[id]}</em></span>`).join('')+heirChips();}
 }
 
 /* ---------- drawing ---------- */
@@ -1471,6 +1589,8 @@ function drawWorld(camX,camY){
     for(let y=Math.floor(camY/12)*12;y<camY+LH;y+=12){ctx.fillStyle=(Math.floor(y/12)%2)?'#ff8a1f':'#f2eee4';ctx.fillRect(sx>0?rh:-rh-3,y,3,12);}
     if(w>10)for(let y=Math.floor(camY/96)*96;y<camY+LH;y+=96){const cx=sx*(rh+8);ctx.drawImage(SP.cone,Math.round(cx-2),y+40);}}}
   }else drawGround(camX,camY);
+  if(G.stage==='lastgarage'&&G.collapseY!==undefined&&G.collapseY<camY+LH){const cy=Math.round(G.collapseY);ctx.fillStyle='#07060a';ctx.fillRect(camX,cy,LW,camY+LH-cy+2);
+    ctx.fillStyle=Math.floor(G.t*6)%2?'#e8402a':'#ff8a1f';for(let x=Math.floor(camX/6)*6;x<camX+LW;x+=6)ctx.fillRect(x,cy-((x/6)%2?2:0),6,2);}
   for(let j=Math.floor((camY-40)/CH);j<=Math.floor((camY+LH+40)/CH);j++)for(const m of chunk(j).mud){if(m.y<camY-40||m.y>camY+LH+40)continue;ctx.fillStyle='#3a2c1c';ctx.beginPath();ctx.ellipse(Math.round(m.x),Math.round(m.y),m.r,m.r/1.3,0,0,TAU);ctx.fill();ctx.fillStyle='#4d3a22';const rr=seeded(Math.floor(m.seed*1e6));for(let i=0;i<14;i++){const a=rr()*TAU,d=rr()*m.r*0.8;ctx.fillRect(Math.round(m.x+Math.cos(a)*d),Math.round(m.y+Math.sin(a)*d/1.3),2,1);}}
   ctx.fillStyle='rgba(8,8,10,0.55)';for(const s of G.skids)ctx.fillRect(Math.round(s.x),Math.round(s.y),1,1);
   for(const tr of G.trams){const blink=tr.warn>0&&Math.floor(tr.warn*6)%2===0;ctx.fillStyle=blink?'rgba(232,64,42,0.35)':'rgba(255,210,63,0.12)';ctx.fillRect(camX,tr.y-12,LW,24);
@@ -1478,11 +1598,12 @@ function drawWorld(camX,camY){
   const j0=Math.floor((camY-20)/CH),j1=Math.floor((camY+LH+20)/CH);
   for(let j=j0;j<=j1;j++){const c=chunk(j);
     const inV=(o,m)=>o.y>camY-m&&o.y<camY+LH+m&&o.x>camX-m&&o.x<camX+LW+m;
+    for(const h of c.holes)if(inV(h,h.w)){const x0=Math.round(h.x-h.w/2),y0=Math.round(h.y-h.h/2),w0=Math.round(h.w);ctx.fillStyle='#07060a';ctx.fillRect(x0,y0,w0,h.h);ctx.fillStyle='#ffd23f';ctx.fillRect(x0,y0,w0,1);ctx.fillRect(x0,y0+h.h-1,w0,1);}
     for(const rp of c.ramps)if(inV(rp,10))spr('ramp',rp.x,rp.y);
     for(const cr of c.crushers)if(inV(cr,30)){const x=Math.round(cr.x-cr.r),y=Math.round(cr.y-cr.r),w2=cr.r*2,warn=cr.ph>3.0&&cr.ph<4.0,sl=cr.ph>=4.0&&cr.ph<4.25;
       ctx.fillStyle=sl?'#e8402a':'#3a3740';ctx.fillRect(x,y,w2,w2);ctx.fillStyle=warn&&Math.floor(G.t*10)%2?'#e8402a':'#ffd23f';for(let q=0;q<w2;q+=6){ctx.fillRect(x+q,y,3,2);ctx.fillRect(x+q,y+w2-2,3,2);ctx.fillRect(x,y+q,2,3);ctx.fillRect(x+w2-2,y+q,2,3);}
       if(!sl){ctx.fillStyle='#24222a';ctx.fillRect(x+6,y+6,w2-12,w2-12);}}
-    for(const m of c.magnets)if(inV(m,20)){spr('magnet',m.x,m.y);ctx.strokeStyle='rgba(232,64,42,0.35)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(m.x,m.y,20+((G.t*40)%130),0,TAU);ctx.stroke();}
+    for(const m of c.magnets)if(inV(m,20)){spr('bigmagnet',m.x,m.y);ctx.strokeStyle='rgba(232,64,42,0.35)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(m.x,m.y,20+((G.t*40)%130),0,TAU);ctx.stroke();}
     for(const w of c.decor)if(inV(w,14))drawObst(w);
     for(const w of c.posts)if(inV(w,8))drawObst(w);
     for(const w of c.wrecks)if(inV(w,16))drawObst(w);
@@ -1497,8 +1618,10 @@ function drawWorld(camX,camY){
     else{const fl=Math.floor(G.t*12+z.seed*10)%2;ctx.fillStyle=`rgba(255,${fl?120:90},30,${0.55*a})`;ctx.beginPath();ctx.ellipse(Math.round(z.x),Math.round(z.y),z.r,z.r*0.75,0,0,TAU);ctx.fill();
       ctx.fillStyle=`rgba(255,220,120,${0.6*a})`;ctx.beginPath();ctx.ellipse(Math.round(z.x),Math.round(z.y),z.r*0.45,z.r*0.3,0,0,TAU);ctx.fill();}}
   for(const g of G.gems)if(vis(g.x,g.y,5))spr(g.v>=50?'block':g.v>=10?'gear':'bolt',g.x,g.y);
+  for(const k of G.pickups)if(vis(k.x,k.y,10)&&PCOL[k.kind]){const pu=Math.sin(G.t*6);ctx.globalAlpha=0.55+0.45*pu;ctx.strokeStyle=PCOL[k.kind];ctx.lineWidth=1;ctx.beginPath();ctx.arc(k.x,k.y,7.5+pu,0,TAU);ctx.stroke();ctx.globalAlpha=1;}
   for(const k of G.pickups)if(vis(k.x,k.y,8)){const bob=Math.floor(k.t*4)%2;if(k.kind==='toolbox'){ctx.fillStyle='rgba(255,210,63,0.25)';ctx.fillRect(Math.round(k.x-8),Math.round(k.y-7),16,14);}spr(k.kind,k.x,k.y-bob);}
   for(const it of G.items)if(!it.found&&vis(it.x,it.y,8)){const bob=Math.floor(G.t*3)%2;if(it.kind==='relic'){ctx.fillStyle='rgba(176,108,255,0.25)';ctx.fillRect(Math.round(it.x-7),Math.round(it.y-6),14,12);}spr(it.kind,it.x,it.y-bob);}
+  for(const e of G.enemies)if(e.shield&&!e.dead){ctx.strokeStyle='#3ee0c8';ctx.lineWidth=1;ctx.beginPath();ctx.arc(e.x,e.y,e.r+3,0,TAU);ctx.stroke();}
   for(const e of G.enemies)if(e.slamT>0&&e.d.b){ctx.strokeStyle=Math.floor(G.t*10)%2?'#e8402a':'#ffd23f';ctx.lineWidth=1;ctx.beginPath();ctx.arc(e.x,e.y,e.d.b.slam,0,TAU);ctx.stroke();}
   for(const e of G.enemies){if(e.type==='recall')continue;if(!vis(e.x,e.y,30))continue;
     let a=e.d.norot?0:e.a;if(e.type==='roller')a=G.t*8;
@@ -1518,7 +1641,8 @@ function drawWorld(camX,camY){
   if(p.boostT>0){ctx.globalAlpha=0.35;spr('car_'+G.driver,p.x-p.vx*0.04,p.y-p.vy*0.04,p.h||0.0001,true);ctx.globalAlpha=1;}
   const blink=p.iframe>0&&p.boostT<=0&&Math.floor(G.t*20)%2===0;
   ctx.fillStyle='rgba(0,0,0,0.4)';ctx.fillRect(Math.round(p.x-6),Math.round(p.y+3),12,3);
-  spr('car_'+G.driver,p.x,p.y-(p.air>0?Math.sin(p.air/0.75*Math.PI)*9:0),p.h||0.0001,blink);
+  spr('car_'+G.driver,p.x,p.y-(p.air>0?Math.sin(p.air/(p.airMax||0.75)*Math.PI)*9:0),p.h||0.0001,blink);
+  if(H('goldnut')&&H('silvernut')){const R2=30*area();ctx.fillStyle='#ffd23f';for(let i=0;i<6;i++){const a=G.wheelA+i*TAU/6;ctx.fillRect(Math.round(p.x+Math.cos(a)*R2)-2,Math.round(p.y+Math.sin(a)*R2)-2,4,4);}}
   {const ww=G.weapons.find(w=>w.id==='wrench');if(ww){const st=wstat(ww);for(const o of wrenchPos(st))spr('wrench',o.x,o.y,G.t*12);}}
   {const tw=G.weapons.find(w=>w.union==='tirechanger');if(tw){for(const o of tctPos(wstat(tw)))spr('hubcap',o.x,o.y,G.t*14);}}
   {const dw=G.weapons.find(w=>w.id==='drone');if(dw){const ch=wstat(dw).chopper;for(const dr of G.drones)spr(ch?'chopper':'drone',dr.x,dr.y,ch?G.t*20:0);}}
@@ -1551,14 +1675,15 @@ function draw(){
   const camX=Math.round(p.x-LW/2)+sx,camY=Math.round(p.y-LH/2)+sy;
   ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;
   drawWorld(camX,camY);
-  if(STAGES[G.stage].dark||REG('night')||G.storm>0)drawDark(camX,camY);
+  if(STAGES[G.stage].dark||REG('night')||G.inv||G.storm>0)drawDark(camX,camY);
   if(p.hitT>0){ctx.fillStyle=`rgba(232,64,42,${p.hitT})`;ctx.fillRect(0,0,LW,LH);}
   const bosses=G.enemies.filter(e=>e.boss&&e.type!=='recall');
   if(bosses.length){const b=bosses[0],w=Math.min(200,LW-40),x=Math.round((LW-w)/2),y=Math.round(($('#hud').getBoundingClientRect().bottom||40)/S+16);
     ctx.fillStyle='#000';ctx.fillRect(x-1,y-1,w+2,6);ctx.fillStyle='#e8402a';ctx.fillRect(x,y,Math.round(w*Math.max(0,b.hp/b.maxHp)),4);
     ctx.fillStyle='#f2eee4';ctx.font='8px Silkscreen, monospace';ctx.textAlign='center';ctx.fillText(b.d.name.toUpperCase(),Math.round(LW/2),y-3);}
   for(const e of G.enemies)if(e.boss||e.elite)edgeArrow(e.x-camX,e.y-camY,'#e8402a');
-  for(const k of G.pickups)if(k.kind==='toolbox')edgeArrow(k.x-camX,k.y-camY,'#ffd23f');
+  for(const k of G.pickups)if(k.kind==='toolbox'||k.kind==='heir')edgeArrow(k.x-camX,k.y-camY,'#ffd23f');else if(PCOL[k.kind]&&Math.hypot(k.x-p.x,k.y-p.y)<LH*1.6)edgeArrow(k.x-camX,k.y-camY,PCOL[k.kind]);
+  for(const it of G.items)if(!it.found&&it.kind==='offramp')edgeArrow(it.x-camX,it.y-camY,'#3ee0c8');
   for(const it of G.items)if(!it.found&&(it.kind==='relic'?Math.hypot(it.x-p.x,it.y-p.y)<LH*2.5||G.relics.gps:G.relics.gps))edgeArrow(it.x-camX,it.y-camY,it.kind==='relic'?'#b06cff':'#ffd23f');
   for(const cl of G.clues.values())if(cl&&!cl.found&&(G.relics.gps||Math.hypot(cl.x-G.p.x,cl.y-G.p.y)<LH*1.2))edgeArrow(cl.x-camX,cl.y-camY,'#ff4fa3');
   for(const tr of G.trams)if(tr.warn>0){const y=tr.y-camY;if(y<0||y>LH)edgeArrow(LW/2,y,'#ffd23f');}
@@ -1581,6 +1706,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__bac={spawn:(...a)=>spawn(...a),chunk:j=>chunk(j),get G(){return G},WEAPONS,TUNING,UNIONS,openChest,findClue,get MAN(){return MAN},selectChoice,newGame,update:dt=>update(dt),pickChoice,closeChest,closeDraft,keys,CFG,get PROF(){return PROF},UPG,commitRun,isUnl,earned,M:k=>M(k),REG:k=>REG(k),renderMenuAll};
+window.__bac={spawn:(...a)=>spawn(...a),chunk:j=>chunk(j),get G(){return G},WEAPONS,TUNING,UNIONS,openChest,findClue,get MAN(){return MAN},selectChoice,newGame,update:dt=>update(dt),pickChoice,closeChest,closeDraft,keys,CFG,get PROF(){return PROF},hurt:(...a)=>hurt(...a),HEIR,gainHeir,openRulebook,RULES,secretFound,stageBoss,UPG,commitRun,isUnl,earned,M:k=>M(k),REG:k=>REG(k),renderMenuAll};
 })();
 </script>
+</body></html>
