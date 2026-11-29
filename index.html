@@ -1554,7 +1554,7 @@ function draw(){
   if(STAGES[G.stage].dark||REG('night')||G.storm>0)drawDark(camX,camY);
   if(p.hitT>0){ctx.fillStyle=`rgba(232,64,42,${p.hitT})`;ctx.fillRect(0,0,LW,LH);}
   const bosses=G.enemies.filter(e=>e.boss&&e.type!=='recall');
-  if(bosses.length){const b=bosses[0],w=Math.min(200,LW-40),x=Math.round((LW-w)/2),y=Math.round(LH*0.78);
+  if(bosses.length){const b=bosses[0],w=Math.min(200,LW-40),x=Math.round((LW-w)/2),y=Math.round(($('#hud').getBoundingClientRect().bottom||40)/S+16);
     ctx.fillStyle='#000';ctx.fillRect(x-1,y-1,w+2,6);ctx.fillStyle='#e8402a';ctx.fillRect(x,y,Math.round(w*Math.max(0,b.hp/b.maxHp)),4);
     ctx.fillStyle='#f2eee4';ctx.font='8px Silkscreen, monospace';ctx.textAlign='center';ctx.fillText(b.d.name.toUpperCase(),Math.round(LW/2),y-3);}
   for(const e of G.enemies)if(e.boss||e.elite)edgeArrow(e.x-camX,e.y-camY,'#e8402a');
