@@ -573,15 +573,15 @@ try{const s=JSON.parse(localStorage.getItem('bac2-cfg')||'null');if(s)CFG=Object
 const saveCfg=()=>{try{localStorage.setItem('bac2-cfg',JSON.stringify(CFG))}catch(_){}};
 /* ---------- profile: Hideout Garage, unlocks ---------- */
 const PROF_DEF={cash:0,spent:0,ranks:{},testAll:true,heir:{},rulebook:0,coll:{},trophies:{},liv:{},livOwned:{},stats:{kmh:0,drift:0,kills:0,hits:0,scooters:0,wins:0,noEvoWins:0,surv10:{},cleared:{},paraDrivers:{},crackClean:0,heat2Win:0,noPitWin:0,best:{},heat5Win:0,heat3Cleared:{},goldDrv:{},invWins:0}};
+/* Test build: always off the public site; on the public site only when the link has ?test=1. Test runs use their own save. */
+const TESTMODE=(()=>{let q='',pub=false;try{q=location.search||'';pub=/github\.io$/i.test(location.hostname)}catch(_){}
+  try{localStorage.removeItem('eotr-test')}catch(_){}
+  return !pub||/[?&]test=1(&|$)/.test(q);})();
+const PKEY=TESTMODE?'eotr-profile-test':'eotr-profile';
 let PROF=JSON.parse(JSON.stringify(PROF_DEF));
-try{const m=JSON.parse(localStorage.getItem('eotr-profile')||'null');if(m){PROF=Object.assign(PROF,m);PROF.stats=Object.assign(JSON.parse(JSON.stringify(PROF_DEF.stats)),m.stats||{});}}catch(_){}
-const saveProf=()=>{try{localStorage.setItem('eotr-profile',JSON.stringify(PROF))}catch(_){}};
-/* Test build: on off the public site, or on the public site with ?test=1 (remembered; ?test=0 turns it off). */
-const TESTMODE=(()=>{let q='';try{q=location.search||''}catch(_){}
-  try{if(/[?&]test=1/.test(q))localStorage.setItem('eotr-test','1');if(/[?&]test=0/.test(q))localStorage.removeItem('eotr-test');}catch(_){}
-  let pub=false;try{pub=/github\.io$/i.test(location.hostname)}catch(_){}
-  let rem=false;try{rem=localStorage.getItem('eotr-test')==='1'}catch(_){}
-  return !pub||rem;})();
+try{const m=JSON.parse(localStorage.getItem(PKEY)||'null');if(m){PROF=Object.assign(PROF,m);PROF.stats=Object.assign(JSON.parse(JSON.stringify(PROF_DEF.stats)),m.stats||{});}}catch(_){}
+const saveProf=()=>{try{localStorage.setItem(PKEY,JSON.stringify(PROF))}catch(_){}};
+
 if(!TESTMODE){PROF.testAll=false;const st=document.createElement('style');st.textContent='.testonly{display:none!important}';document.head.appendChild(st);}
 const UPG=[
   {id:'might',name:'Engine Tune',txt:'+5% damage',max:5,cost:250},{id:'area',name:'Wider Exhausts',txt:'+5% area',max:3,cost:300},
