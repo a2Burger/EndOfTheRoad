@@ -240,7 +240,7 @@ details ul{margin:8px 0 0;padding-left:18px;display:grid;gap:5px;line-height:1.4
       <label class="opt"><span>Grip <b id="gripV"></b></span><input type="range" id="pGrip" min="3" max="22" step="1"></label>
     </div>
     <div class="cards" id="pauseBody"></div>
-    <div class="row"><button class="btn" id="resume" type="button">Resume</button><button class="ghost" id="defaults" type="button">Reset handling</button><button class="ghost" id="manualBtn2" type="button">Manual</button><button class="ghost" id="quit" type="button">Restart run</button></div>
+    <div class="row"><button class="btn" id="resume" type="button">Resume</button><button class="ghost" id="defaults" type="button">Reset handling</button><button class="ghost" id="manualBtn2" type="button">Manual</button><button class="ghost" id="quit" type="button">Restart run</button><button class="ghost" id="quitMenu" type="button">Quit to menu</button></div>
   </div>
 </div>
 
@@ -889,10 +889,12 @@ function terrainMul(boosting){const p=G.p;let m=G.relics.airfilter?1.1:1;if(p.ba
   if(p.mud&&!all)m*=0.6;if(p.offroad&&!all)m*=STAGES[G.stage].edge==='sand'?0.6:0.7;if(G.storm>0&&!all&&!G.relics.airfilter)m*=0.75;if(G.clampPrev)m*=Math.max(0.4,1-0.2*G.clampPrev);return m;}
 function autoSteer(){const p=G.p,edge=STAGES[G.stage].edge;let best=null,bs=1e9;
   const near=G.enemies.filter(e=>!e.dead&&Math.abs(e.x-p.x)<130&&Math.abs(e.y-p.y)<130);
+  const obs=[];nearChunks(p.y,c=>{for(const w of c.wrecks.concat(c.posts))if(Math.abs(w.x-p.x)<130&&Math.abs(w.y-p.y)<130)obs.push(w);if(c.crushers)for(const cr of c.crushers)if(cr.ph>2.8&&Math.abs(cr.x-p.x)<130&&Math.abs(cr.y-p.y)<130)obs.push({x:cr.x,y:cr.y,r:cr.r+4});});
   for(let k=0;k<16;k++){const a=k*TAU/16,cx=Math.cos(a),cy=Math.sin(a);let sc=Math.abs(angDiff(a,p.h))*0.6;
     for(const dd of [18,40,70]){const x=p.x+cx*dd,y=p.y+cy*dd;{const rd=road(y);if(Math.abs(x-rd[0])>rd[1]-8)sc+=edge==='fall'&&!guardAt(y)?20:edge==='wall'?6:1.5;}
       for(const e of near){const q=Math.hypot(e.x-x,e.y-y)-e.r;if(q<26)sc+=(26-q)/26*(e.big||e.boss?4:1.5)*(dd===18?2:1);}
-      for(const sh of G.eshots){if(Math.hypot(sh.x-x,sh.y-y)<12)sc+=2;}}
+      for(const sh of G.eshots){if(Math.hypot(sh.x-x,sh.y-y)<12)sc+=2;}
+      for(const w of obs){const q=Math.hypot(w.x-x,w.y-y)-(w.r||7)-p.r;if(q<14)sc+=(14-q)/14*(dd===18?8:dd===40?4:1.5);}}
     let g=0;for(const k2 of G.gems){const q=Math.hypot(k2.x-(p.x+cx*50),k2.y-(p.y+cy*50));if(q<40)g+=0.3;}sc-=Math.min(1.2,g);
     if(sc<bs){bs=sc;best=a;}}
   return [Math.cos(best)*0.9,Math.sin(best)*0.9];}
@@ -1359,6 +1361,7 @@ function togglePause(){
 $('#pausebtn').addEventListener('click',()=>{if(G&&(G.state==='play'||G.state==='paused'))togglePause();});
 $('#resume').addEventListener('click',togglePause);
 $('#quit').addEventListener('click',()=>newGame(+$('#optStart').value));
+$('#quitMenu').addEventListener('click',()=>{SFX.engine(false,0);hideAll();for(const id of ['#hud','#loadout','#dash','#driftbtn'])$(id).hidden=true;G=null;$('#menu').hidden=false;renderMenuAll();window.scrollTo(0,0);});
 function commitRun(win){const S=PROF.stats,st=G.stage;S.kmh=Math.max(S.kmh,Math.round(G.maxKmh));S.drift+=G.driftT;S.kills+=G.kills;S.hits+=G.hits;S.scooters+=G.scooterK;
   if(G.t>=600)S.surv10[st]=1;if(G.crackClean)S.crackClean=1;S.best[st]=Math.max(S.best[st]||0,Math.floor(G.t));
   if(win){S.wins++;S.cleared[st]=1;if(!G.evoCount)S.noEvoWins++;if(st==='paradise')S.paraDrivers[G.driver]=1;if(G.heat>=2)S.heat2Win=1;if(!G.usedPit)S.noPitWin=1;}
