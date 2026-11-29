@@ -158,6 +158,8 @@ details ul{margin:8px 0 0;padding-left:18px;display:grid;gap:5px;line-height:1.4
     <div class="opts">
       <label class="opt">Steering
         <select id="optSteer"><option value="hybrid">Hybrid momentum (doc)</option><option value="classic">Classic 8-way (for comparison)</option></select></label>
+      <label class="opt">Sound
+        <select id="optSound"><option value="1">On</option><option value="0">Off</option></select></label>
       <label class="opt">Start at (for testing)
         <select id="optStart"><option value="0">0:00, a normal run</option><option value="300">5:00, road closures on</option><option value="600">10:00, Replacement Bus</option><option value="900">15:00, The Tram</option><option value="1140">19:00, stage boss</option></select></label>
     </div>
@@ -167,9 +169,9 @@ details ul{margin:8px 0 0;padding-left:18px;display:grid;gap:5px;line-height:1.4
         <li><b>Main question:</b> does steering a car feel good inside a swarm? Momentum steering is the default. Classic 8-way and the Turn and Grip sliders are still in the pause menu for players who want them.</li>
         <li>Is drifting worth it? Drift builds Boost, Boost makes you invulnerable for about a second.</li>
         <li>Speed rules from the doc: 30% breaks traffic cones, 50% lets you ram small enemies, and above 80% Speed Cameras shoot at you.</li>
-        <li>The full garage from the design doc: 14 Parts (8 levels) and 16 Tuning upgrades (5 levels), with 6 slots of each. Every Part evolves from a Toolbox after 8:00 once it is level 8 and you own its Tuning partner. Unions are not in yet.</li>
+        <li>The full garage from the design doc: 14 Parts (8 levels) and 16 Tuning upgrades (5 levels), with 6 slots of each. Every Part evolves from a Toolbox after 8:00 once it is level 8 and you own its Tuning partner. Two Lv 8 Parts that belong together can merge into a Union from a Toolbox, freeing a slot. Pink Graffiti Clues on wrecks and walls each show half of a Union recipe.</li>
         <li>Interactions: fire ignites oil, lightning on oil stuns, enemies knocked into wrecks take crash damage, ramming scales with speed, and frozen enemies shatter for extra Scrap.</li>
-        <li>Guesses: every number, the Interstate stage boss (a Jackknifed Semi), and the pixel art. All four drivers are unlocked for testing. No sound yet.</li>
+        <li>Guesses: every number, the Interstate stage boss (a Jackknifed Semi), and the pixel art. All four drivers are unlocked for testing. Sound is on by default; switch it off here or in Pause.</li>
       </ul>
     </details>
   </div>
@@ -200,6 +202,8 @@ details ul{margin:8px 0 0;padding-left:18px;display:grid;gap:5px;line-height:1.4
     <div class="opts">
       <label class="opt">Steering
         <select id="pSteer"><option value="hybrid">Hybrid momentum</option><option value="classic">Classic 8-way</option></select></label>
+      <label class="opt">Sound
+        <select id="pSound"><option value="1">On</option><option value="0">Off</option></select></label>
       <label class="opt"><span>Turn speed <b id="turnV"></b></span><input type="range" id="pTurn" min="2" max="8" step="0.2"></label>
       <label class="opt"><span>Grip <b id="gripV"></b></span><input type="range" id="pGrip" min="3" max="22" step="1"></label>
     </div>
@@ -374,6 +378,18 @@ const DRIVERS={
 for(const id in DRIVERS){const D=DRIVERS[id];
   SP['car_'+id]=D.open?proc(16,12,R=>{const k='#0c0b0e';R(k,2,0,4,3);R(k,2,9,4,3);R(k,10,0,3,3);R(k,10,9,3,3);R(D.stripe,0,1,2,10);R(D.body,2,4,12,4);R(D.body,13,5,2,2);R(D.stripe,14,1,2,10);R(k,6,4,3,4);R('#ffd23f',7,5,1,2);})
     :mk(CAR,{o:D.body,W:D.stripe});SP['car_'+id+'_w']=whiteOf(SP['car_'+id]);}
+const UNIONS={
+  burnout:{a:'flame',b:'oil',name:'Burnout',ab:'BRN',txt:'Hold still or drift and spin your wheels: a huge fire tornado around the car. Driving leaves a trail of burning oil.',st:{dmg:26,r:70,cd:0.25},
+    clue:{a:'This flame wants a puddle to stand in.',b:'This puddle wants a match. Stand still and spin.'}},
+  launch:{a:'nitro',b:'ram',name:'Launch Control',ab:'LCH',txt:'Every ram fires a nitro burst forward and dashes you on, chaining through the crowd. Rams anything, even elites.',st:{dmg:80,kb:2,min:.3,all:true,len:90,cd:0.35},
+    clue:{a:'Hit them hard and the bottle opens.',b:'Every bump deserves a blue flame.'}},
+  tirechanger:{a:'hub',b:'wrench',name:'Tire Changer Tornado',ab:'TCT',txt:'Six orbiting tyres fling outward and boomerang back to the car.',st:{dmg:30,n:6,cd:2.4},
+    clue:{a:'Hubcaps that always come home to the pit.',b:'The pit crew throws what it spins.'}},
+  roadrage:{a:'horn',b:'beam',name:'Road Rage',ab:'RGE',txt:'Flash and honk at once: stuns and blasts everything in front of you and shoves back anything close.',st:{dmg:45,len:130,half:0.75,r:55,cd:2.2},
+    clue:{a:'Honk AND flash. Nobody moves.',b:'Lights are louder with a horn behind them.'}},
+};
+const unionOf=id=>Object.keys(UNIONS).find(k=>UNIONS[k].a===id||UNIONS[k].b===id);
+SP.tag=mk(["p.pp.tt.p.p","pp..ptt.ppp","p.ppp.t.p.p","pp.p.tt.p.p","..ppp..ppp."],{p:'#ff4fa3',t:'#3ee0c8'});
 const evoOf=pid=>Object.keys(WEAPONS).find(k=>WEAPONS[k].evo.pair===pid);
 const ET={
   rustling:{name:'Rustling',hp:7,spd:30,r:3.5,dmg:4,xp:1,spr:'rustling'},
@@ -390,12 +406,46 @@ const ET={
 };
 const SRC={beam:'Headlight Beam',flame:'Exhaust Flame',hub:'Hubcap Launcher',oil:'Oil Slick',spikes:'Tire Spikes',nitro:'Nitro Burst',horn:'Horn Blast',laser:'Wing Mirror Laser',wrench:'Pit Wrench',hook:'Tow Hook',zap:'Spark Plug Zapper',drone:'Drone Pit Crew',gat:'Wheel Nut Gatling',fire:'Burning oil',ram:'Ramming',crash:'Wreck crashes',emp:'EMP Pulse',tram:'The Tram'};
 
+Object.assign(SRC,{burnout:'Burnout',launch:'Launch Control',tirechanger:'Tire Changer Tornado',roadrage:'Road Rage'});
 /* ---------- settings ---------- */
-const DEF={steer:'hybrid',turn:4.2,grip:11,driver:'rin'};
+const DEF={steer:'hybrid',turn:4.2,grip:11,driver:'rin',sound:true};
 let CFG=Object.assign({},DEF);
 try{const s=JSON.parse(localStorage.getItem('bac2-cfg')||'null');if(s)CFG=Object.assign(CFG,s);}catch(_){}
 const saveCfg=()=>{try{localStorage.setItem('bac2-cfg',JSON.stringify(CFG))}catch(_){}};
-function syncCfgUI(){$('#optSteer').value=CFG.steer;$('#pSteer').value=CFG.steer;$('#pTurn').value=CFG.turn;$('#pGrip').value=CFG.grip;$('#turnV').textContent=(+CFG.turn).toFixed(1);$('#gripV').textContent=CFG.grip;}
+/* ---------- sound: tiny Web Audio synth, no files ---------- */
+const SFX=(()=>{let ac=null,master=null,eng=null,engG=null,nb=null;const lastT={};
+  function init(){if(ac)return;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();master=ac.createGain();master.gain.value=0.5;master.connect(ac.destination);}catch(_){ac=null;}}
+  function resume(){init();if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});}
+  function tone(f,f2,dur,type,vol,delay){const t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+0.02);}
+  function noise(dur,vol,fc,delay){if(!nb){nb=ac.createBuffer(1,Math.floor(ac.sampleRate*0.5),ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+    const t=ac.currentTime+(delay||0),src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=nb;f.type='lowpass';f.frequency.value=fc;
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);src.connect(f);f.connect(g);g.connect(master);src.start(t);src.stop(t+dur+0.02);}
+  const seq=(fs,step,dur,type,vol)=>fs.forEach((f,i)=>tone(f,0,dur,type,vol,i*step));
+  const defs={
+    hit:[0.05,()=>noise(0.05,0.1,1800)],
+    pop:[0.05,()=>{tone(320,110,0.08,'square',0.05);noise(0.08,0.08,900);}],
+    pick:[0.045,()=>tone(880+Math.random()*240,1500,0.05,'square',0.03)],
+    hurt:[0.15,()=>{tone(150,50,0.22,'sawtooth',0.16);noise(0.2,0.22,500);}],
+    lvl:[0.3,()=>seq([523,659,784,1047],0.07,0.12,'square',0.06)],
+    chest:[0.3,()=>{tone(392,784,0.25,'triangle',0.12);noise(0.15,0.08,3000);}],
+    evo:[0.5,()=>seq([392,523,659,784,1047,1319],0.08,0.18,'square',0.06)],
+    power:[0.2,()=>tone(600,1200,0.15,'triangle',0.1)],
+    boost:[0.3,()=>{noise(0.4,0.18,2500);tone(200,600,0.35,'sawtooth',0.05);}],
+    horn:[0.3,()=>{tone(330,0,0.25,'square',0.05);tone(415,0,0.25,'square',0.05);}],
+    zap:[0.12,()=>tone(1800,300,0.08,'sawtooth',0.035)],
+    clue:[0.3,()=>seq([784,988,1175,1568],0.06,0.1,'triangle',0.09)],
+    tap:[0.05,()=>tone(660,0,0.04,'square',0.035)],
+    win:[1,()=>seq([523,659,784,1047,784,1047],0.12,0.2,'square',0.07)],
+    lose:[1,()=>seq([392,330,262,196],0.15,0.25,'sawtooth',0.07)]};
+  function play(n){if(!CFG.sound||!ac||ac.state!=='running')return;const d=defs[n];if(!d)return;const now=ac.currentTime;if(now-(lastT[n]||-9)<d[0])return;lastT[n]=now;try{d[1]();}catch(_){}}
+  function engine(on,sf){if(!ac||ac.state!=='running')return;
+    if(!eng){eng=ac.createOscillator();eng.type='sawtooth';engG=ac.createGain();engG.gain.value=0;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=380;eng.connect(f);f.connect(engG);engG.connect(master);eng.start();}
+    const t=ac.currentTime;engG.gain.setTargetAtTime(on&&CFG.sound?0.03:0,t,0.08);eng.frequency.setTargetAtTime(42+sf*95,t,0.1);}
+  return {resume,play,engine};})();
+addEventListener('pointerdown',()=>SFX.resume(),{passive:true});addEventListener('keydown',()=>SFX.resume());
+function syncCfgUI(){$('#optSound').value=CFG.sound?'1':'0';$('#pSound').value=CFG.sound?'1':'0';$('#optSteer').value=CFG.steer;$('#pSteer').value=CFG.steer;$('#pTurn').value=CFG.turn;$('#pGrip').value=CFG.grip;$('#turnV').textContent=(+CFG.turn).toFixed(1);$('#gripV').textContent=CFG.grip;}
+for(const id of ['#optSound','#pSound'])$(id).addEventListener('change',e=>{CFG.sound=e.target.value==='1';saveCfg();syncCfgUI();SFX.resume();SFX.play('tap');});
 $('#optSteer').addEventListener('change',e=>{CFG.steer=e.target.value;saveCfg();syncCfgUI();});
 $('#pSteer').addEventListener('change',e=>{CFG.steer=e.target.value;saveCfg();syncCfgUI();});
 $('#pTurn').addEventListener('input',e=>{CFG.turn=+e.target.value;saveCfg();syncCfgUI();});
@@ -449,7 +499,7 @@ const maxHp=()=>Math.round(120*(1+0.2*T('battery'))), xpMul=()=>1+0.08*T('dashca
 const magR=()=>38*(1+0.25*T('towmag')), goldMul=()=>(1+0.1*T('decals'))*(G.weapons.some(w=>w.id==='drone'&&w.evo)?1.5:1);
 const chargeMul=()=>(G.driver==='rin'?2:1)*(1+0.15*T('susp')), topMul=()=>1+0.07*T('spoiler'), gripMul=()=>1+0.05*T('spoiler');
 const xpNeed=l=>l<20?5+(l-1)*10:5+19*10+(l-20)*13;
-const wstat=w=>w.evo?WEAPONS[w.id].evo.st:WEAPONS[w.id].lv[w.lv-1];
+const wstat=w=>w.union?UNIONS[w.union].st:w.evo?WEAPONS[w.id].evo.st:WEAPONS[w.id].lv[w.lv-1];
 const roadHalf=()=>{const t=G.t;return 320-(t<300?0:Math.min(160,(t-300)/600*160));};
 
 function newGame(startAt){
@@ -459,7 +509,7 @@ function newGame(startAt){
     weapons:[{id:DRIVERS[drv].start,lv:1,evo:false,cd:0.5}],tuning:{},
     enemies:[],proj:[],eshots:[],zones:[],gems:[],pickups:[],parts:[],nums:[],fx:[],skids:[],trams:[],hooks:[],
     chunks:new Map(),spawnAcc:0,events:{},dmgBy:{},nextElite:180,eliteFlip:0,nextRoller:30,nextCam:240,
-    rerolls:2,skips:2,pending:0,choices:null,shake:0,hudT:0,loadoutDirty:true,taught:{}};
+    rerolls:2,skips:2,pending:0,choices:null,shake:0,hudT:0,loadoutDirty:true,taught:{},merged:{},clues:new Map(),clueCount:0,tcPh:0,tcAng:0,lcT:0};
   manualSee('parts',DRIVERS[drv].start);
   hideAll();$('#hud').hidden=false;$('#loadout').hidden=false;$('#dash').hidden=false;$('#driftbtn').hidden=false;
   if(startAt>0)practiceJump(startAt);
@@ -491,6 +541,12 @@ function chunk(j){
   const n=3+Math.floor(r()*5);for(let k=0;k<n;k++)c.cones.push({x:-300+r()*600,y:j*CH+r()*CH,dead:false});
   if(j!==0){const m=Math.floor(r()*3);for(let k=0;k<m;k++)c.mud.push({x:-280+r()*560,y:j*CH+r()*CH,r:16+r()*18,seed:r()});}
   G.chunks.set(j,c);
+  if(!G.clues.has(j)){let cl=null;
+    if(j!==0&&G.clueCount<4&&Math.random()<(G.clueCount===0?0.5:0.2)){
+      const all=[];for(const k in UNIONS)for(const h of ['a','b'])all.push(k+':'+h);const fresh=all.filter(k=>!MAN.clues[k]);const pool=fresh.length?fresh:all;const key=pool[(Math.random()*pool.length)|0];
+      let x,y;if(c.wrecks.length){const w=c.wrecks[(Math.random()*c.wrecks.length)|0];x=w.x;y=w.y-7;}else{x=(Math.random()<.5?-1:1)*(roadHalf()-14);y=j*CH+40+Math.random()*(CH-80);}
+      cl={x,y,key,found:false};G.clueCount++;}
+    G.clues.set(j,cl);}
   if(G.chunks.size>14){const pj=Math.floor(G.p.y/CH);for(const k of G.chunks.keys())if(Math.abs(k-pj)>5)G.chunks.delete(k);}
   return c;
 }
@@ -563,13 +619,13 @@ function hurt(e,amt,nx,ny,kb,src){
   let crit=false;
   if(src!=='tram'&&src!=='emp'){amt*=might();if(G.driver==='pole'&&speedFrac()>0.8)amt*=1+0.02*G.p.level;if(e.mark>0)amt*=2;if(amt>=1&&Math.random()<luck()){amt*=2;crit=true;}}
   if(crit&&src==='beam'&&G.weapons.some(w=>w.id==='beam'&&w.evo))e.frz=Math.max(e.frz,1.5);
-  const real=Math.min(amt,e.hp);e.hp-=amt;G.dmgBy[src]=(G.dmgBy[src]||0)+real;
+  const real=Math.min(amt,e.hp);e.hp-=amt;G.dmgBy[src]=(G.dmgBy[src]||0)+real;SFX.play('hit');
   if(kb){const res=e.boss?0.05:e.big?0.3:1;e.kx+=nx*kb*res;e.ky+=ny*kb*res;e.flash=0.08;}
   if(amt>=1&&G.nums.length<70)G.nums.push({x:e.x+rand(-3,3),y:e.y-e.r-2,v:Math.round(amt),life:0.5});
   if(e.hp<=0)kill(e);
 }
 function kill(e){
-  e.dead=true;G.kills++;burst(e.x,e.y,e.boss?['#ffd23f','#e8402a','#8e8894']:['#a8653a','#7a4a2e','#8e8894'],e.boss?40:e.big?12:5,e.boss?140:70);
+  e.dead=true;G.kills++;SFX.play('pop');burst(e.x,e.y,e.boss?['#ffd23f','#e8402a','#8e8894']:['#a8653a','#7a4a2e','#8e8894'],e.boss?40:e.big?12:5,e.boss?140:70);
   let xp=e.xp;if(e.mark>0)xp*=2;if(e.frz>0&&!e.boss){xp*=2;if(!G.taught.shatter){G.taught.shatter=1;toast('Shatter!','Frozen enemies drop extra Scrap');}}
   if(Math.random()<0.03)G.pickups.push({kind:'cash',x:e.x+3,y:e.y,t:0});
   if(xp>=50)G.gems.push({x:e.x,y:e.y,v:50,pull:false,sp:0});else if(xp>=10)G.gems.push({x:e.x,y:e.y,v:10,pull:false,sp:0});else dropBolt(e.x,e.y,xp);
@@ -586,7 +642,7 @@ function igniteOil(o){if(o.burning)return;o.burning=true;o.life=3.5;o.max=3.5;
 function igniteArea(x,y,r){for(const z of G.zones)if(z.kind==='oil'&&!z.burning&&!z.dead&&Math.hypot(z.x-x,z.y-y)<r+z.r*0.8)igniteOil(z);}
 function nearest(x,y,maxD,excl){let best=null,bd=maxD*maxD;for(const e of G.enemies){if(e.dead||e.d.unkillable||(excl&&excl.has(e)))continue;const d=(e.x-x)**2+(e.y-y)**2;if(d<bd){bd=d;best=e}}return best;}
 function speedFrac(){return Math.hypot(G.p.vx,G.p.vy)/MAXS;}
-function damagePlayer(amt,shake){const p=G.p;if(p.iframe>0||p.boostT>0)return false;amt=Math.max(1,amt-armor());p.hp-=amt;p.iframe=0.7;p.hitT=0.25;try{navigator.vibrate&&navigator.vibrate(amt>=15?70:35)}catch(_){}G.shake=Math.max(G.shake,shake||3);return true;}
+function damagePlayer(amt,shake){const p=G.p;if(p.iframe>0||p.boostT>0)return false;amt=Math.max(1,amt-armor());p.hp-=amt;p.iframe=0.7;SFX.play('hurt');p.hitT=0.25;try{navigator.vibrate&&navigator.vibrate(amt>=15?70:35)}catch(_){}G.shake=Math.max(G.shake,shake||3);return true;}
 
 function fireHub(s,x,y,a,gen){
   const sp=170*projSpd();G.proj.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:3*area(),dmg:s.dmg,b:s.b+bonusBounce(),life:s.storm?4:2.5,hit:new Set(),spin:0,gen:gen||0,storm:!!s.storm});
@@ -595,7 +651,30 @@ function wrenchPos(s){const p=G.p,out=[];const n=s.twin?3:s.n+amount();
   for(let i=0;i<n;i++){const a=G.wAng+i*TAU/n;out.push({x:p.x+Math.cos(a)*s.rad*area(),y:p.y+Math.sin(a)*s.rad*area()});}
   if(s.twin)for(let i=0;i<3;i++){const a=-G.wAng*1.2+i*TAU/3+0.5;out.push({x:p.x+Math.cos(a)*s.rad*1.7*area(),y:p.y+Math.sin(a)*s.rad*1.7*area()});}
   return out;}
+function tctPos(s){const p=G.p,out=[],n=s.n+amount(),f=(G.tcPh%s.cd)/s.cd,rad=(20+110*Math.sin(Math.PI*f))*area();
+  for(let i=0;i<n;i++){const a=G.tcAng+i*TAU/n;out.push({x:p.x+Math.cos(a)*rad,y:p.y+Math.sin(a)*rad});}return out;}
+function launchBurst(s){const p=G.p;if(G.lcT>G.t)return;G.lcT=G.t+s.cd*cdm();const sf=speedFrac(),L=s.len*area(),half=0.6,fa=p.h,ox=p.x+Math.cos(fa)*6,oy=p.y+Math.sin(fa)*6;
+  const inCone=(x,y,r)=>{const dx=x-ox,dy=y-oy,d=Math.hypot(dx,dy);if(d>L+r)return false;return Math.abs(angDiff(Math.atan2(dy,dx),fa))<half+r/Math.max(12,d);};
+  query(ox,oy,L,(e)=>{if(inCone(e.x,e.y,e.r))hurt(e,s.dmg*(0.6+Math.min(1.2,sf)),Math.cos(fa),Math.sin(fa),280,'launch');});
+  for(const z of G.zones)if(z.kind==='oil'&&!z.burning&&inCone(z.x,z.y,z.r))igniteOil(z);
+  p.boostT=Math.max(p.boostT,0.35);p.s=Math.max(p.s,MAXS*1.4);G.fx.push({type:'beam',x:ox,y:oy,a:fa,len:L,half,life:.22,max:.22,c:'61,111,182'});SFX.play('boost');}
+function updUnion(w,dt){const s=wstat(w),p=G.p,u=w.union;
+  if(u==='launch')return;
+  if(u==='tirechanger'){G.tcPh+=dt;G.tcAng+=4.5*dt;for(const o of tctPos(s)){query(o.x,o.y,5*area(),(e)=>{if((e.hc.tc||0)>G.t)return;e.hc.tc=G.t+0.3;const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy)||1;hurt(e,s.dmg,dx/d,dy/d,140,'tirechanger');});}return;}
+  w.cd-=dt;if(w.cd>0)return;w.cd=s.cd*cdm();
+  if(u==='burnout'){const still=speedFrac()<0.3||p.drifting,R=s.r*area()*(still?1:0.5),dm=s.dmg*(still?1:0.6);
+    query(p.x,p.y,R,(e,dx,dy)=>{const d=Math.hypot(dx,dy)||1;hurt(e,dm,-dx/d,-dy/d,still?35:0,'burnout');});igniteArea(p.x,p.y,R);
+    if(!still&&Math.random()<0.6){const z={kind:'oil',x:p.x-Math.cos(p.h)*9,y:p.y-Math.sin(p.h)*9,r:12*area(),life:3*dur(),max:3*dur(),dps:12,burning:false,seed:rand()};G.zones.push(z);igniteOil(z);}
+    const n=still?26:10;for(let i=0;i<n&&G.parts.length<500;i++){const a=rand(TAU),d=rand(R*0.3,R);G.parts.push({x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d,vx:-Math.sin(a)*90,vy:Math.cos(a)*90,life:.3,max:.3,c:Math.random()<.5?'#ffd23f':'#ff7a1a',s:2});}
+    if(still)G.fx.push({type:'ring',x:p.x,y:p.y,r:R,life:.2,max:.2,c:'#ff7a1a'});}
+  else if(u==='roadrage'){const L=s.len*area(),half=s.half,fa=p.h,ox=p.x+Math.cos(fa)*8,oy=p.y+Math.sin(fa)*8,Rr=s.r*area();
+    const inCone=(x,y,r)=>{const dx=x-ox,dy=y-oy,d=Math.hypot(dx,dy);if(d>L+r)return false;return Math.abs(angDiff(Math.atan2(dy,dx),fa))<half+r/Math.max(12,d);};
+    query(ox,oy,L,(e)=>{if(inCone(e.x,e.y,e.r)){if(!e.boss)e.frz=Math.max(e.frz,1.5);hurt(e,s.dmg,Math.cos(fa),Math.sin(fa),60,'roadrage');}});
+    query(p.x,p.y,Rr,(e,dx,dy)=>{const d=Math.hypot(dx,dy)||1;hurt(e,s.dmg*0.5,dx/d,dy/d,300,'roadrage');});
+    G.fx.push({type:'beam',x:ox,y:oy,a:fa,len:L,half,life:.3,max:.3});G.fx.push({type:'ring',x:p.x,y:p.y,r:Rr,life:.3,max:.3,c:'#ffd23f'});SFX.play('horn');}
+}
 function updateWeapon(w,dt){
+  if(w.union){updUnion(w,dt);return;}
   const s=wstat(w),p=G.p,sfw=speedFrac();
   if(w.lv>=8)manualSee('maxed',w.id);
   if(w.id==='ram')return;
@@ -637,12 +716,12 @@ function updateWeapon(w,dt){
     G.zones.push({kind:'fire',x:ox+Math.cos(fa)*L*0.6,y:oy+Math.sin(fa)*L*0.6,r:12*area(),life:1.5*dur(),max:1.5*dur(),dps:14,seed:rand()});
     G.fx.push({type:'beam',x:ox,y:oy,a:fa,len:L,half,life:.25,max:.25,c:'61,111,182'});
     if(s.dash){p.boostT=Math.max(p.boostT,0.45);p.s=Math.max(p.s,MAXS*1.5);G.fx.push({type:'ring',x:p.x,y:p.y,r:50*area(),life:.3,max:.3,c:'#3d6fb6'});query(p.x,p.y,50*area(),(e,dx,dy)=>{const d=Math.hypot(dx,dy)||1;hurt(e,30,dx/d,dy/d,200,'nitro');});}
-  }else if(w.id==='horn'){const R=s.r*area();let heals=0;G.fx.push({type:'ring',x:p.x,y:p.y,r:R,life:.35,max:.35,c:s.heal?'#f2eee4':'#ffd23f'});
+  }else if(w.id==='horn'){SFX.play('horn');const R=s.r*area();let heals=0;G.fx.push({type:'ring',x:p.x,y:p.y,r:R,life:.35,max:.35,c:s.heal?'#f2eee4':'#ffd23f'});
     query(p.x,p.y,R,(e,dx,dy)=>{const d=Math.hypot(dx,dy)||1;hurt(e,s.dmg,dx/d,dy/d,300,'horn');if(s.heal&&heals<8){heals++;p.hp=Math.min(maxHp(),p.hp+s.heal);}});
   }else if(w.id==='laser'){for(let k=0;k<s.n+amount();k++){const hit=new Set();let cx=p.x,cy=p.y,e=nearest(p.x,p.y,170,hit);const pts=[[p.x,p.y]];
       for(let j=0;j<=s.b&&e;j++){hit.add(e);pts.push([e.x,e.y]);if(s.mark)e.mark=4;hurt(e,s.dmg,0,0,0,'laser');cx=e.x;cy=e.y;e=nearest(cx,cy,90,hit);}
       if(pts.length>1)G.fx.push({type:'line',pts,life:.18,max:.18,c:s.mark?'#ffd23f':'#ff5a3c'});}
-  }else if(w.id==='zap'){const jumps=s.storm?4+Math.floor(maxHp()/20):s.j;for(let k=0;k<1+amount();k++){const cands=G.enemies.filter(e=>!e.dead&&!e.d.unkillable&&Math.hypot(e.x-p.x,e.y-p.y)<140);if(!cands.length)break;
+  }else if(w.id==='zap'){SFX.play('zap');const jumps=s.storm?4+Math.floor(maxHp()/20):s.j;for(let k=0;k<1+amount();k++){const cands=G.enemies.filter(e=>!e.dead&&!e.d.unkillable&&Math.hypot(e.x-p.x,e.y-p.y)<140);if(!cands.length)break;
       let e=cands[(Math.random()*cands.length)|0];const hit=new Set(),pts=[[p.x,p.y]];
       for(let j=0;j<jumps&&e;j++){hit.add(e);pts.push([e.x,e.y]);hurt(e,s.dmg,0,0,0,'zap');if(e.oilT>0){e.frz=Math.max(e.frz,1.2);if(!G.taught.elec){G.taught.elec=1;toast('Lightning + Oil','Electrified puddles stun');}}e=nearest(e.x,e.y,64,hit);}
       G.fx.push({type:'zap',pts,life:.16,max:.16});}
@@ -692,7 +771,7 @@ function update(dt){
     p.boost=Math.min(100,p.boost+14*Math.min(1,sf)*(0.4+slip)*chargeMul()*dt);
     if(G.skids.length<500&&sf>0.2){for(const sd of [-1,1])G.skids.push({x:p.x-Math.cos(p.h)*5+Math.cos(p.h+Math.PI/2)*sd*4,y:p.y-Math.sin(p.h)*5+Math.sin(p.h+Math.PI/2)*sd*4,life:6});}
   }
-  if(p.wasDrift&&!drift&&p.boost>=100){p.boost=0;p.boostT=1.1;p.s=MAXS*1.6;toast('Boost!','Invulnerable for a second');
+  if(p.wasDrift&&!drift&&p.boost>=100){p.boost=0;p.boostT=1.1;SFX.play('boost');p.s=MAXS*1.6;toast('Boost!','Invulnerable for a second');
     burst(p.x,p.y,['#ffd23f','#3d6fb6','#f2eee4'],18,120);
     if(G.weapons.find(w=>w.id==='oil'&&w.evo))igniteArea(p.x,p.y,140);}
   p.wasDrift=drift;
@@ -778,10 +857,10 @@ function update(dt){
     if(!e.boss&&ai!=='line'){nearChunks(e.y,c=>{for(const w of c.wrecks){const wx=e.x-w.x,wy=e.y-w.y,wd=Math.hypot(wx,wy),rr=e.r+7;if(wd<rr&&wd>0){e.x=w.x+wx/wd*rr;e.y=w.y+wy/wd*rr;
       if(kspd>70){hurt(e,12+kspd*0.1,0,0,0,'crash');e.kx*=-0.3;e.ky*=-0.3;if(!G.taught.crash){G.taught.crash=1;toast('Crash damage','Knock enemies into wrecks');}}}}});}
     if(d<e.r+p.r){
-      const rw=G.weapons.find(w=>w.id==='ram'),rs=rw?wstat(rw):null;
+      const rw=G.weapons.find(w=>w.id==='ram'||w.union==='launch'),rs=rw?wstat(rw):null;
       const canRam=(!e.big||(rs&&rs.all))&&!e.d.unkillable&&(sf>(rs?rs.min:0.5)||(p.drifting&&G.driver==='rin')||p.boostT>0);
       if(p.boostT>0&&!e.d.unkillable){if((e.hc.ram||0)<=G.t){e.hc.ram=G.t+0.3;hurt(e,30+20*sf,-mx,-my,e.big?60:220,'ram');}}
-      else if(canRam){if((e.hc.ram||0)<=G.t){e.hc.ram=G.t+0.25;hurt(e,10+14*Math.min(1.3,sf)+(rs?rs.dmg*Math.min(1.3,sf)*1.5:0),-mx,-my,200*(rs?rs.kb:1),'ram');p.s*=e.big?0.8:0.96;if(!G.taught.ram){G.taught.ram=1;toast('Ram!','Small enemies break when you hit them fast');}}}
+      else if(canRam){if((e.hc.ram||0)<=G.t){e.hc.ram=G.t+0.25;hurt(e,10+14*Math.min(1.3,sf)+(rs?rs.dmg*Math.min(1.3,sf)*1.5:0),-mx,-my,200*(rs?rs.kb:1),'ram');if(rw&&rw.union)launchBurst(rs);p.s*=e.big?0.8:0.96;if(!G.taught.ram){G.taught.ram=1;toast('Ram!','Small enemies break when you hit them fast');}}}
       else if(damagePlayer(e.dmg,e.big?5:3)){p.s*=0.55;p.vx*=0.5;p.vy*=0.5;if(e.big&&!G.taught.big){G.taught.big=1;toast('Too big to ram','Zombie Sedans and DTP heavies hurt you back');}}
     }
   }
@@ -794,12 +873,13 @@ function update(dt){
   const mr=magR();
   for(const g of G.gems){const dx=p.x-g.x,dy=p.y-g.y,d=Math.hypot(dx,dy)||1;
     if(g.pull||d<mr){g.pull=true;g.sp=Math.max(g.sp,90)+500*dt;g.x+=dx/d*g.sp*dt;g.y+=dy/d*g.sp*dt;}
-    if(d<p.r+4){g.dead=true;p.xp+=g.v*xpMul();}}
+    if(d<p.r+4){g.dead=true;p.xp+=g.v*xpMul();SFX.play('pick');}}
   while(p.xp>=xpNeed(p.level)){p.xp-=xpNeed(p.level);p.level++;G.pending++;}
   for(const k of G.pickups){k.t+=dt;if(k.kind!=='toolbox'&&k.t>40)k.dead=true;
     if(k.kind!=='toolbox'){const dx=p.x-k.x,dy=p.y-k.y,d=Math.hypot(dx,dy)||1;if(k.pull||d<mr*0.7){k.pull=true;k.sp=Math.max(k.sp||0,70)+300*dt;k.x+=dx/d*k.sp*dt;k.y+=dy/d*k.sp*dt;}}
     if(k.kind==='toolbox'){const dx=p.x-k.x,dy=p.y-k.y,d=Math.hypot(dx,dy)||1;if(d<60){k.x+=dx/d*120*dt;k.y+=dy/d*120*dt;}}
     if(!k.dead&&Math.hypot(p.x-k.x,p.y-k.y)<p.r+8){k.dead=true;collect(k);}}
+  {const pj=Math.floor(p.y/CH);for(let j=pj-1;j<=pj+1;j++){const cl=G.clues.get(j);if(cl&&!cl.found&&Math.hypot(p.x-cl.x,p.y-cl.y)<22)findClue(cl);}}
   for(const q of G.parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=0.92;q.vy*=0.92;q.life-=dt;}
   for(const n of G.nums){n.y-=25*dt;n.life-=dt;}
   for(const f of G.fx)f.life-=dt;
@@ -817,7 +897,7 @@ function coneDrop(x,y){const r=Math.random();
   const k=r<0.16?'spare':r<0.24?'fuel':r<0.26?'emp':r<0.28?'magnet':r<0.30?'redlight':null;
   if(k)G.pickups.push({kind:k,x,y,t:0});else if(r<0.45)G.pickups.push({kind:'cash',x,y,t:0});else if(r<0.7)dropBolt(x,y,1);}
 function collect(k){
-  const p=G.p;
+  const p=G.p;SFX.play(k.kind==='cash'?'pick':k.kind==='toolbox'?'tap':'power');
   if(k.kind==='spare'){p.hp=Math.min(maxHp(),p.hp+30);toast('Spare Parts','+30 chassis');}
   else if(k.kind==='fuel'){p.boost=100;toast('Fuel Can','Boost meter full');}
   else if(k.kind==='magnet'){for(const g of G.gems)g.pull=true;for(const o of G.pickups)if(o.kind!=='toolbox')o.pull=true;toast('Junkyard Magnet','All Scrap pulled in');}
@@ -832,7 +912,7 @@ function collect(k){
 function buildPool(){
   const pool=[];
   for(const w of G.weapons)if(!w.evo&&w.lv<8)pool.push({kind:'wup',id:w.id,wt:1.3});
-  if(G.weapons.length<6)for(const id in WEAPONS)if(!G.weapons.find(w=>w.id===id))pool.push({kind:'wnew',id,wt:0.45});
+  if(G.weapons.length<6)for(const id in WEAPONS)if(!G.weapons.find(w=>w.id===id)&&!G.merged[id])pool.push({kind:'wnew',id,wt:0.45});
   const nt=Object.keys(G.tuning).length;
   for(const id in TUNING){const l=T(id);if(l>0&&l<5)pool.push({kind:'pup',id,wt:1});else if(l===0&&nt<6)pool.push({kind:'pnew',id,wt:0.4});}
   return pool;
@@ -858,7 +938,7 @@ function cardHTML(c,i){
     if(wid)pair=`Evolution key for <b>${WEAPONS[wid].name}</b>${G.weapons.find(w=>w.id===wid)?' (you have it)':''}`;else pair='Pure utility: evolves nothing.';}
   else if(c.kind==='heal'){tag='Repair';nm='Spare Parts';ds='Repairs 30 chassis.';}
   else if(c.kind==='fuelc'){tag='Refuel';nm='Fuel Can';ds='Fills the Boost meter.';}
-  else if(c.kind==='evo'){cls='evo';tag='Fully Tuned';nm=c.name;ds=c.txt;}
+  else if(c.kind==='evo'){cls='evo';tag=c.tag||'Fully Tuned';nm=c.name;ds=c.txt;}
   else{tag=c.tag||'Upgrade';nm=c.nm;ds=c.ds;}
   const btn=i!==undefined;
   return `<${btn?'button type="button"':'div'} class="card ${cls}" data-i="${i}">${btn?`<span class="k">${i+1}</span>`:''}<span class="tag">${tag}</span><span class="nm">${nm}</span><span class="ds">${ds}</span>${pair?`<span class="pair">${pair}</span>`:''}</${btn?'button':'div'}>`;
@@ -874,24 +954,29 @@ function renderDraft(){
   const cards=$('#cards');cards.classList.add('locked');clearTimeout(G.lockT);G.lockT=setTimeout(()=>{cards.classList.remove('locked');},600);
 }
 function freeze(){keys.clear();joy.on=false;joy.dx=joy.dy=0;driftTouch=false;db.classList.remove('on');}
-function openLevelUp(){G.pending--;G.state='levelup';freeze();renderDraft();$('#levelup').hidden=false;}
+function openLevelUp(){SFX.play('lvl');G.pending--;G.state='levelup';freeze();renderDraft();$('#levelup').hidden=false;}
 $('#cards').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||$('#cards').classList.contains('locked'))return;selectChoice(+b.dataset.i);});
 $('#install').addEventListener('click',()=>{if(G&&G.sel!=null)pickChoice(G.sel,true);});
-function selectChoice(i){if(!G||G.state!=='levelup'||!G.choices[i])return;G.sel=i;$('#cards').querySelectorAll('.card').forEach((c,j)=>c.classList.toggle('sel',j===i));$('#install').disabled=false;$('#install').textContent='Install '+($('#cards').querySelectorAll('.card .nm')[i]||{}).textContent;}
+function selectChoice(i){if(!G||G.state!=='levelup'||!G.choices[i])return;SFX.play('tap');G.sel=i;$('#cards').querySelectorAll('.card').forEach((c,j)=>c.classList.toggle('sel',j===i));$('#install').disabled=false;$('#install').textContent='Install '+($('#cards').querySelectorAll('.card .nm')[i]||{}).textContent;}
 $('#reroll').addEventListener('click',()=>{if(G.state==='levelup'&&G.rerolls>0){G.rerolls--;renderDraft();}});
 $('#skip').addEventListener('click',()=>{if(G.state==='levelup'&&G.skips>0&&!$('#cards').classList.contains('locked')){G.skips--;closeDraft();}});
 function pickChoice(i,confirm){if(!G||G.state!=='levelup'||!G.choices[i])return;if(!confirm){selectChoice(i);return;}applyChoice(G.choices[i]);closeDraft();}
 function closeDraft(){G.choices=null;$('#levelup').hidden=true;G.state='play';last=performance.now();if(G.pending>0)openLevelUp();}
 function openChest(){
   G.state='chest';freeze();
-  const elig=G.t>=480?G.weapons.filter(w=>!w.evo&&w.lv>=8&&T(WEAPONS[w.id].evo.pair)>0):[];
-  let html='';
-  if(elig.length){const w=elig[(Math.random()*elig.length)|0];w.evo=true;G.loadoutDirty=true;manualSee('evos',w.id);const E=WEAPONS[w.id].evo;
-    $('#chestTitle').textContent=WEAPONS[w.id].name+' is Fully Tuned';html=cardHTML({kind:'evo',name:E.name,txt:E.txt});}
+  const elig=G.t>=480?G.weapons.filter(w=>!w.union&&!w.evo&&w.lv>=8&&T(WEAPONS[w.id].evo.pair)>0).map(w=>({w})):[];
+  if(G.t>=480)for(const k in UNIONS){const U=UNIONS[k],wa=G.weapons.find(w=>w.id===U.a),wb=G.weapons.find(w=>w.id===U.b);if(wa&&wb&&wa.lv>=8&&wb.lv>=8)elig.push({u:k});}
+  let html='';SFX.play('chest');
+  if(elig.length){const pick=elig[(Math.random()*elig.length)|0];SFX.play('evo');G.loadoutDirty=true;
+    if(pick.u){const U=UNIONS[pick.u],i=G.weapons.findIndex(w=>w.id===U.a);G.weapons=G.weapons.filter(w=>w.id!==U.a&&w.id!==U.b);G.weapons.splice(Math.min(i,G.weapons.length),0,{id:'u_'+pick.u,union:pick.u,lv:8,evo:false,cd:0.3});
+      G.merged[U.a]=G.merged[U.b]=1;manualSee('unions',pick.u);
+      $('#chestTitle').textContent='Union: '+U.name;html=cardHTML({kind:'evo',tag:'Union',name:U.name,txt:WEAPONS[U.a].name+' + '+WEAPONS[U.b].name+'. '+U.txt+' Frees a Part slot.'});}
+    else{const w=pick.w;w.evo=true;manualSee('evos',w.id);const E=WEAPONS[w.id].evo;
+      $('#chestTitle').textContent=WEAPONS[w.id].name+' is Fully Tuned';html=cardHTML({kind:'evo',name:E.name,txt:E.txt});}}
   else{const r=Math.random(),n=r<0.05?5:r<0.3?3:1;const got=draw3(buildPool(),n);got.forEach(applyChoice);
     $('#chestTitle').textContent=got.length?(got.length===1?'1 upgrade':got.length+' upgrades'):'Spare parts';
     if(!got.length)applyChoice({kind:'heal'});
-    const hint=G.t<480?'Evolutions unlock from Toolboxes after 8:00.':'A Part needs Lv 8 and its Tuning to evolve.';
+    const hint=G.t<480?'Evolutions and Unions unlock from Toolboxes after 8:00.':'A Part needs Lv 8 and its Tuning to evolve. Two Lv 8 Parts that belong together form a Union.';
     html=(got.length?got.map(c=>cardHTML(c)).join(''):cardHTML({kind:'heal'}))+cardHTML({kind:'x',tag:'Note',nm:'No evolution this time',ds:hint});}
   $('#chestBody').innerHTML=html;$('#chest').hidden=false;const ok=$('#chestOk');ok.disabled=true;setTimeout(()=>{ok.disabled=false;ok.focus({preventScroll:true});},600);
 }
@@ -899,14 +984,16 @@ function closeChest(){if(G.state!=='chest'||$('#chestOk').disabled)return;$('#ch
 $('#chestOk').addEventListener('click',closeChest);
 
 /* ---------- manual ---------- */
-let MAN={parts:{},tuning:{},maxed:{},evos:{}};
+let MAN={parts:{},tuning:{},maxed:{},evos:{},unions:{},clues:{}};
 try{const m=JSON.parse(localStorage.getItem('eotr-manual')||'null');if(m)MAN=Object.assign(MAN,m);}catch(_){}
+function findClue(cl){cl.found=true;const [k,h]=cl.key.split(':'),U=UNIONS[k],part=WEAPONS[U[h]].name;const had=MAN.clues[k+':a']&&MAN.clues[k+':b'];manualSee('clues',cl.key);SFX.play('clue');
+  const both=MAN.clues[k+':a']&&MAN.clues[k+':b'];toast('Graffiti Clue: '+part+' + ?',both&&!had?'Both halves found: a Union is revealed in the Manual':'"'+U.clue[h]+'"');}
 function manualSee(kind,id){if(MAN[kind][id])return;MAN[kind][id]=1;try{localStorage.setItem('eotr-manual',JSON.stringify(MAN))}catch(_){}
   if(kind==='maxed'&&G&&G.state==='play'){const W=WEAPONS[id];toast('Manual: '+W.name+' maxed','Its evolution partner is now in the Manual');}}
 function renderManual(){
   const pk=Object.keys(WEAPONS),tk=Object.keys(TUNING);
-  const nP=pk.filter(k=>MAN.parts[k]).length,nT=tk.filter(k=>MAN.tuning[k]).length,nE=pk.filter(k=>MAN.evos[k]).length;
-  $('#manualSum').textContent=`Found ${nP} of ${pk.length} Parts, ${nT} of ${tk.length} Tuning, and ${nE} of ${pk.length} evolutions. Max a Part to reveal its Tuning partner. Saved in this browser.`;
+  const nP=pk.filter(k=>MAN.parts[k]).length,nT=tk.filter(k=>MAN.tuning[k]).length,nE=pk.filter(k=>MAN.evos[k]).length,uk=Object.keys(UNIONS),nU=uk.filter(k=>MAN.unions[k]||(MAN.clues[k+':a']&&MAN.clues[k+':b'])).length;
+  $('#manualSum').textContent=`Found ${nP} of ${pk.length} Parts, ${nT} of ${tk.length} Tuning, ${nE} of ${pk.length} evolutions, and ${nU} of ${uk.length} Unions. Max a Part to reveal its Tuning partner. Find both Graffiti Clues for a Union to reveal its recipe. Saved in this browser.`;
   const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
   let h='<h3>Parts</h3>';
   const found=(o,a)=>a.slice().sort((x,y)=>(o[y]?1:0)-(o[x]?1:0));
@@ -914,6 +1001,11 @@ function renderManual(){
     const pair=MAN.maxed[k]?`Partner: ${esc(TUNING[W.evo.pair].name)}`:'Partner: max it to find out';
     const evo=MAN.evos[k]?`<span class="evo">Evolves into ${esc(W.evo.name)}: ${esc(W.evo.txt)}</span>`:`<span>Evolution: ???</span>`;
     h+=`<div class="mrow"><b>${esc(W.name)}</b><em>${pair}</em><span>${esc(W.blurb)}</span>${evo}</div>`;}
+  h+='<h3>Unions</h3>';
+  for(const k of uk){const U=UNIONS[k],ca=MAN.clues[k+':a'],cb=MAN.clues[k+':b'],made=MAN.unions[k];
+    if(made||(ca&&cb))h+=`<div class="mrow"><b>${esc(U.name)}</b><em>${made?'Union made':'Recipe found'}</em><span>${esc(WEAPONS[U.a].name)} + ${esc(WEAPONS[U.b].name)}, both at Lv 8, from a Toolbox after 8:00.</span>${made?`<span class="evo">${esc(U.txt)}</span>`:'<span>Make it to learn what it does.</span>'}</div>`;
+    else if(ca||cb){const h2=ca?'a':'b';h+=`<div class="mrow"><b>${esc(WEAPONS[U[h2]].name)} + ???</b><em>Half a clue</em><span>Graffiti: "${esc(U.clue[h2])}"</span></div>`;}
+    else h+='<div class="mrow unk"><b>???</b><em>Union</em><span>Look for pink Graffiti Clues sprayed on wrecks and walls.</span></div>';}
   h+='<h3>Tuning</h3>';
   for(const k of found(MAN.tuning,tk)){const P=TUNING[k];h+=MAN.tuning[k]?`<div class="mrow"><b>${esc(P.name)}</b><em>Tuning</em><span>${esc(P.txt)}</span></div>`:'<div class="mrow unk"><b>???</b><em>Tuning</em><span>Not found yet.</span></div>';}
   h+='<h3>Road notes</h3><div class="mrow"><b>Interactions</b><em>Always on</em><span>Fire ignites oil. Lightning on oil stuns. Enemies knocked into wrecks take crash damage. Ramming scales with speed. Frozen enemies shatter for extra Scrap.</span></div>';
@@ -926,7 +1018,7 @@ $('#manualBtn2').addEventListener('click',()=>openManual('#pause'));
 $('#manualClose').addEventListener('click',()=>{$('#manualOv').hidden=true;if(manualFrom)$(manualFrom).hidden=false;});
 
 /* ---------- pause / end ---------- */
-function loadoutList(){return G.weapons.map(w=>cardHTML({kind:'x',tag:w.evo?'Fully Tuned':'Part · Lv '+w.lv,nm:w.evo?WEAPONS[w.id].evo.name:WEAPONS[w.id].name,ds:w.evo?WEAPONS[w.id].evo.txt:WEAPONS[w.id].blurb})).join('')+
+function loadoutList(){return G.weapons.map(w=>w.union?cardHTML({kind:'x',tag:'Union',nm:UNIONS[w.union].name,ds:UNIONS[w.union].txt}):cardHTML({kind:'x',tag:w.evo?'Fully Tuned':'Part · Lv '+w.lv,nm:w.evo?WEAPONS[w.id].evo.name:WEAPONS[w.id].name,ds:w.evo?WEAPONS[w.id].evo.txt:WEAPONS[w.id].blurb})).join('')+
   Object.keys(G.tuning).map(id=>cardHTML({kind:'x',tag:'Tuning · Lv '+G.tuning[id],nm:TUNING[id].name,ds:TUNING[id].txt})).join('');}
 function togglePause(){
   if(G.state==='play'){G.state='paused';freeze();syncCfgUI();$('#pauseBody').innerHTML=loadoutList();$('#pause').hidden=false;$('#resume').focus({preventScroll:true});}
@@ -936,6 +1028,7 @@ $('#pausebtn').addEventListener('click',()=>{if(G&&(G.state==='play'||G.state===
 $('#resume').addEventListener('click',togglePause);
 $('#quit').addEventListener('click',()=>newGame(+$('#optStart').value));
 function endGame(win){
+  SFX.play(win?'win':'lose');SFX.engine(false,0);
   G.state='over';freeze();for(const id of ['#hud','#loadout','#dash','#driftbtn'])$(id).hidden=true;
   let best=0;try{best=+localStorage.getItem('bac2-best')||0;if(G.t>best)localStorage.setItem('bac2-best',String(Math.floor(G.t)));}catch(_){}
   $('#overEyebrow').textContent=win?'Run complete':'Wrecked at '+fmt(G.t);
@@ -966,7 +1059,7 @@ function updateHud(dt){
   $('#boostfill').style.width=p.boost+'%';$('#boostbar').classList.toggle('full',p.boost>=100);
   $('#boostTxt').textContent=p.boostT>0?'Boosting':p.boost>=100?'Release drift to boost':'Drift to charge';
   if(G.loadoutDirty){G.loadoutDirty=false;
-    $('#loadout').innerHTML=G.weapons.map(w=>{const W=WEAPONS[w.id];return w.evo?`<span class="chip evo"><span class="full">${W.evo.name}</span><span class="ab">${W.ab}</span><em>EV</em></span>`:`<span class="chip"><span class="full">${W.name}</span><span class="ab">${W.ab}</span><em>${w.lv}</em></span>`;}).join('')+
+    $('#loadout').innerHTML=G.weapons.map(w=>{if(w.union){const U=UNIONS[w.union];return `<span class="chip evo"><span class="full">${U.name}</span><span class="ab">${U.ab}</span><em>UN</em></span>`;}const W=WEAPONS[w.id];return w.evo?`<span class="chip evo"><span class="full">${W.evo.name}</span><span class="ab">${W.ab}</span><em>EV</em></span>`:`<span class="chip"><span class="full">${W.name}</span><span class="ab">${W.ab}</span><em>${w.lv}</em></span>`;}).join('')+
       Object.keys(G.tuning).map(id=>`<span class="chip p"><span class="full">${TUNING[id].name}</span><span class="ab">${TUNING[id].ab}</span><em>${G.tuning[id]}</em></span>`).join('');}
 }
 
@@ -1002,6 +1095,8 @@ function drawWorld(camX,camY){
   for(let j=j0;j<=j1;j++){const c=chunk(j);
     for(const w of c.wrecks){if(w.y<camY-12||w.y>camY+LH+12||w.x<camX-12||w.x>camX+LW+12)continue;const q=Math.round(w.a/(TAU/16))*(TAU/16);
       ctx.save();ctx.translate(Math.round(w.x),Math.round(w.y));ctx.rotate(q);ctx.drawImage(WRECKS[w.spr],-8,-5);ctx.restore();}
+    {const cl=G.clues.get(j);if(cl){ctx.globalAlpha=cl.found?0.35:1;ctx.drawImage(SP.tag,Math.round(cl.x-5),Math.round(cl.y-2));ctx.globalAlpha=1;
+      if(!cl.found&&Math.floor(G.t*3)%2){ctx.strokeStyle='#ff4fa3';ctx.lineWidth=1;ctx.strokeRect(Math.round(cl.x-8)+0.5,Math.round(cl.y-5)+0.5,16,11);}}}
     for(const cn of c.cones)if(!cn.dead)ctx.drawImage(SP.cone,Math.round(cn.x-2),Math.round(cn.y-2));}
   const vis=(x,y,r)=>x+r>camX&&x-r<camX+LW&&y+r>camY&&y-r<camY+LH;
   for(const z of G.zones){if(!vis(z.x,z.y,z.r))continue;const a=Math.min(1,z.life/0.5);
@@ -1032,6 +1127,7 @@ function drawWorld(camX,camY){
   ctx.fillStyle='rgba(0,0,0,0.4)';ctx.fillRect(Math.round(p.x-6),Math.round(p.y+3),12,3);
   spr('car_'+G.driver,p.x,p.y,p.h||0.0001,blink);
   {const ww=G.weapons.find(w=>w.id==='wrench');if(ww){const st=wstat(ww);for(const o of wrenchPos(st))spr('wrench',o.x,o.y,G.t*12);}}
+  {const tw=G.weapons.find(w=>w.union==='tirechanger');if(tw){for(const o of tctPos(wstat(tw)))spr('hubcap',o.x,o.y,G.t*14);}}
   {const dw=G.weapons.find(w=>w.id==='drone');if(dw){const ch=wstat(dw).chopper;for(const dr of G.drones)spr(ch?'chopper':'drone',dr.x,dr.y,ch?G.t*20:0);}}
   for(const tr of G.trams){if(tr.warn>0||tr.x===null)continue;const x0=Math.round(tr.x-(tr.dir>0?160:0)),y=Math.round(tr.y);
     ctx.fillStyle='#1f3a68';ctx.fillRect(x0,y-11,160,22);ctx.fillStyle='#ffd23f';ctx.fillRect(x0,y-11,160,2);ctx.fillRect(x0,y+9,160,2);
@@ -1069,6 +1165,7 @@ function draw(){
     ctx.fillStyle='#f2eee4';ctx.font='8px Silkscreen, monospace';ctx.textAlign='center';ctx.fillText(b.d.name.toUpperCase(),Math.round(LW/2),y-3);}
   for(const e of G.enemies)if(e.boss||e.elite)edgeArrow(e.x-camX,e.y-camY,'#e8402a');
   for(const k of G.pickups)if(k.kind==='toolbox')edgeArrow(k.x-camX,k.y-camY,'#ffd23f');
+  for(const cl of G.clues.values())if(cl&&!cl.found&&Math.hypot(cl.x-G.p.x,cl.y-G.p.y)<LH*1.2)edgeArrow(cl.x-camX,cl.y-camY,'#ff4fa3');
   for(const tr of G.trams)if(tr.warn>0){const y=tr.y-camY;if(y<0||y>LH)edgeArrow(LW/2,y,'#ffd23f');}
   if(joy.on){ctx.strokeStyle='rgba(242,238,228,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(joy.sx/S,joy.sy/S,55/S,0,TAU);ctx.stroke();ctx.fillStyle='rgba(255,138,31,.6)';ctx.fillRect(Math.round((joy.sx+joy.dx*55)/S)-3,Math.round((joy.sy+joy.dy*55)/S)-3,6,6);}
 }
@@ -1083,11 +1180,12 @@ function drawMenu(dt){menuG.t+=dt;ctx.setTransform(1,0,0,1,0,0);
 let last=performance.now();
 function frame(now){
   const dt=Math.max(0,Math.min(0.05,(now-last)/1000));last=now;
+  SFX.engine(!!G&&G.state==='play',G?Math.min(1.5,speedFrac()):0);
   if(!G)drawMenu(dt);
   else{if(G.state==='play'){update(dt);updateHud(dt);}draw();}
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__bac={get G(){return G},WEAPONS,TUNING,selectChoice,newGame,update:dt=>update(dt),pickChoice,closeChest,closeDraft,keys,CFG};
+window.__bac={get G(){return G},WEAPONS,TUNING,UNIONS,openChest,findClue,get MAN(){return MAN},selectChoice,newGame,update:dt=>update(dt),pickChoice,closeChest,closeDraft,keys,CFG};
 })();
 </script>
