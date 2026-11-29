@@ -167,7 +167,7 @@ details ul{margin:8px 0 0;padding-left:18px;display:grid;gap:5px;line-height:1.4
 <div class="overlay" id="menu">
   <div class="panel">
     <div class="eyebrow">DTP notice 00-1 · All cars are banned</div>
-    <h1>End of <span>the Road</span></h1>
+    <h1>End of <span>the Road</span></h1><p class="eyebrow testonly" id="testBadge">Test build: everything can be unlocked, and runs can start late</p>
     <p class="lede">The Department of Total Pedestrianization has outlawed driving and turned every abandoned car into scrap with a grudge. You are the last car on the road. Keep moving for 20 minutes, then outlast the Final Recall.</p>
     <div class="eyebrow">Driver</div>
     <div class="drivers" id="drivers" role="group" aria-label="Choose a driver"></div>
@@ -191,10 +191,10 @@ details ul{margin:8px 0 0;padding-left:18px;display:grid;gap:5px;line-height:1.4
         <select id="optSteer"><option value="hybrid">Hybrid momentum (doc)</option><option value="classic">Classic 8-way (for comparison)</option></select></label>
       <label class="opt">Sound
         <select id="optSound"><option value="1">On</option><option value="0">Off</option></select></label>
-      <label class="opt">Start at (for testing)
+      <label class="opt testonly">Start at (for testing)
         <select id="optStart"><option value="0">0:00, a normal run</option><option value="300">5:00, road closures on</option><option value="600">10:00, Replacement Bus</option><option value="900">15:00, The Tram</option><option value="1140">19:00, stage boss</option></select></label>
     </div>
-    <details>
+    <details class="testonly">
       <summary>What to test, and my guesses</summary>
       <ul>
         <li><b>Main question:</b> does steering a car feel good inside a swarm? Momentum steering is the default. Classic 8-way and the Turn and Grip sliders are still in the pause menu for players who want them.</li>
@@ -267,7 +267,7 @@ details ul{margin:8px 0 0;padding-left:18px;display:grid;gap:5px;line-height:1.4
     <p class="controls" id="gLivInfo"></p>
     <div class="livs" id="gLiv"></div>
     <div class="gh">Unlocks</div>
-    <label class="opt"><span><input type="checkbox" id="gTest"> Unlock everything for testing</span></label>
+    <label class="opt testonly"><span><input type="checkbox" id="gTest"> Unlock everything for testing</span></label>
     <div class="glist" id="gUnl"></div>
     <div class="row" id="gRow"><button class="btn" id="gClose" type="button">Back</button></div>
   </div>
@@ -576,6 +576,13 @@ const PROF_DEF={cash:0,spent:0,ranks:{},testAll:true,heir:{},rulebook:0,coll:{},
 let PROF=JSON.parse(JSON.stringify(PROF_DEF));
 try{const m=JSON.parse(localStorage.getItem('eotr-profile')||'null');if(m){PROF=Object.assign(PROF,m);PROF.stats=Object.assign(JSON.parse(JSON.stringify(PROF_DEF.stats)),m.stats||{});}}catch(_){}
 const saveProf=()=>{try{localStorage.setItem('eotr-profile',JSON.stringify(PROF))}catch(_){}};
+/* Test build: on off the public site, or on the public site with ?test=1 (remembered; ?test=0 turns it off). */
+const TESTMODE=(()=>{let q='';try{q=location.search||''}catch(_){}
+  try{if(/[?&]test=1/.test(q))localStorage.setItem('eotr-test','1');if(/[?&]test=0/.test(q))localStorage.removeItem('eotr-test');}catch(_){}
+  let pub=false;try{pub=/github\.io$/i.test(location.hostname)}catch(_){}
+  let rem=false;try{rem=localStorage.getItem('eotr-test')==='1'}catch(_){}
+  return !pub||rem;})();
+if(!TESTMODE){PROF.testAll=false;const st=document.createElement('style');st.textContent='.testonly{display:none!important}';document.head.appendChild(st);}
 const UPG=[
   {id:'might',name:'Engine Tune',txt:'+5% damage',max:5,cost:250},{id:'area',name:'Wider Exhausts',txt:'+5% area',max:3,cost:300},
   {id:'cd',name:'Quick Fuses',txt:'-3% cooldowns',max:3,cost:350},{id:'hp',name:'Reinforced Frame',txt:'+10% chassis',max:5,cost:200},
@@ -1508,7 +1515,7 @@ function togglePause(){
 }
 $('#pausebtn').addEventListener('click',()=>{if(G&&(G.state==='play'||G.state==='paused'))togglePause();});
 $('#resume').addEventListener('click',togglePause);
-$('#quit').addEventListener('click',()=>newGame(+$('#optStart').value));
+$('#quit').addEventListener('click',()=>newGame(TESTMODE?+$('#optStart').value:0));
 $('#quitMenu').addEventListener('click',()=>{SFX.engine(false,0);hideAll();for(const id of ['#hud','#loadout','#dash','#driftbtn'])$(id).hidden=true;G=null;$('#menu').hidden=false;renderMenuAll();window.scrollTo(0,0);});
 function commitRun(win){const S=PROF.stats,st=G.stage;S.kmh=Math.max(S.kmh,Math.round(G.maxKmh));S.drift+=G.driftT;S.kills+=G.kills;S.hits+=G.hits;S.scooters+=G.scooterK;
   if(G.t>=600)S.surv10[st]=1;if(G.crackClean)S.crackClean=1;S.best[st]=Math.max(S.best[st]||0,Math.floor(G.t));
@@ -1532,10 +1539,10 @@ function endGame(win){
   $('#overDmg').innerHTML=rows.length?'<div><span><b>Damage by source</b></span><span></span></div>'+rows.map(([k,v])=>`<div><span>${SRC[k]||k}</span><span>${Math.round(v).toLocaleString()}</span></div>`).join(''):'';
   $('#over').hidden=false;$('#again').focus({preventScroll:true});
 }
-$('#again').addEventListener('click',()=>newGame(+$('#optStart').value));
+$('#again').addEventListener('click',()=>newGame(TESTMODE?+$('#optStart').value:0));
 $('#toMenu').addEventListener('click',()=>{hideAll();$('#menu').hidden=false;G=null;renderMenuAll();});
 $('#toGarage').addEventListener('click',()=>{hideAll();G=null;openGarage('#menu');});
-$('#start').addEventListener('click',()=>newGame(+$('#optStart').value));
+$('#start').addEventListener('click',()=>newGame(TESTMODE?+$('#optStart').value:0));
 function hideAll(){for(const id of ['#menu','#levelup','#chest','#pause','#over','#manualOv','#garage'])$(id).hidden=true;}
 try{const b=+localStorage.getItem('bac2-best')||0;if(b)$('#best').textContent='Best run: '+fmt(b);}catch(_){}
 let toastT=null;
