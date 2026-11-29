@@ -695,11 +695,41 @@ const SFX=(()=>{let ac=null,master=null,eng=null,engG=null,nb=null;const lastT={
     clue:[0.3,()=>seq([784,988,1175,1568],0.06,0.1,'triangle',0.09)],
     tap:[0.05,()=>tone(660,0,0.04,'square',0.035)],
     win:[1,()=>seq([523,659,784,1047,784,1047],0.12,0.2,'square',0.07)],
-    lose:[1,()=>seq([392,330,262,196],0.15,0.25,'sawtooth',0.07)]};
+    lose:[1,()=>seq([392,330,262,196],0.15,0.25,'sawtooth',0.07)],
+    bus:[2,()=>{tone(147,0,0.45,'sawtooth',0.06);tone(185,0,0.45,'sawtooth',0.05);tone(147,0,0.5,'sawtooth',0.06,0.55);tone(185,0,0.5,'sawtooth',0.05,0.55);}],
+    bossin:[2,()=>{tone(45,30,1.2,'sawtooth',0.14);noise(1.0,0.12,300);tone(110,0,0.6,'square',0.04,0.3);tone(87,0,0.7,'square',0.04,0.3);}],
+    tow:[1.5,()=>seq([1000,0,1000,0,1000],0.18,0.12,'square',0.035)],
+    steam:[1.5,()=>{tone(38,32,1.1,'sawtooth',0.1);noise(0.9,0.08,200);}],
+    getaway:[2,()=>{noise(0.5,0.12,3500);tone(180,900,0.7,'sawtooth',0.05,0.1);}],
+    pacer:[2,()=>{tone(260,620,0.5,'sawtooth',0.04);tone(620,180,0.6,'sawtooth',0.04,0.5);}],
+    scoot:[1.2,()=>{tone(700,1100,0.35,'triangle',0.02);tone(760,1150,0.35,'triangle',0.015,0.12);}],
+    sedan:[2.5,()=>{tone(55,40,0.6,'sawtooth',0.05);noise(0.4,0.05,400);}],
+    tram:[1.5,()=>{tone(1318,0,0.35,'triangle',0.08);tone(1318,0,0.35,'triangle',0.08,0.4);}],
+    slam:[0.4,()=>{tone(70,30,0.3,'square',0.12);noise(0.3,0.2,700);}],
+    flash:[0.5,()=>{tone(2400,0,0.03,'square',0.04);noise(0.08,0.06,6000);}]};
   function play(n){if(!CFG.sound||!ac||ac.state!=='running')return;const d=defs[n];if(!d)return;const now=ac.currentTime;if(now-(lastT[n]||-9)<d[0])return;lastT[n]=now;try{d[1]();}catch(_){}}
-  function engine(on,sf){if(!ac||ac.state!=='running')return;
-    if(!eng){eng=ac.createOscillator();eng.type='sawtooth';engG=ac.createGain();engG.gain.value=0;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=380;eng.connect(f);f.connect(engG);engG.connect(master);eng.start();}
-    const t=ac.currentTime;engG.gain.setTargetAtTime(on&&CFG.sound?0.03:0,t,0.08);eng.frequency.setTargetAtTime(42+sf*95,t,0.1);}
+  /* engine voices: w wave, b idle Hz, r Hz added at top speed, lp filter, v volume, m pulse rate per Hz, d pulse depth, h second voice ratio */
+  const ENG={
+    rin:{w:'sawtooth',b:55,r:125,lp:750,v:.03,m:.5,d:.3},bubba:{w:'sawtooth',b:36,r:70,lp:330,v:.045,m:.5,d:.65},gertie:{w:'square',b:50,r:110,lp:600,v:.022,m:.5,d:.45},
+    pole:{w:'sawtooth',b:95,r:270,lp:1600,v:.024,m:1,d:.15,h:2},quincy:{w:'sawtooth',b:34,r:95,lp:420,v:.045,m:.5,d:.75},dusty:{w:'square',b:44,r:90,lp:520,v:.024,m:.5,d:.5},
+    kid:{w:'square',b:85,r:170,lp:1300,v:.018,m:1,d:.55},marcel:{w:'sawtooth',b:62,r:175,lp:1100,v:.026,m:.5,d:.2,h:1.5},carl:{w:'sawtooth',b:28,r:55,lp:260,v:.055,m:.5,d:.6},
+    doreen:{w:'sawtooth',b:40,r:80,lp:480,v:.04,m:.5,d:.8,rough:1},commuter:{w:'triangle',b:46,r:70,lp:320,v:.03,m:.5,d:.2},wanda:{w:'square',b:70,r:210,lp:1500,v:.02,m:.5,d:.55},
+    unit0:{w:'sine',b:280,r:560,lp:3000,v:.014,m:0,d:0,h:1.5},pat:{w:'sine',b:480,r:700,lp:3000,v:.012,m:0,d:0,h:2},tina:{w:'triangle',b:620,r:900,lp:3000,v:.011,m:0,d:0}};
+  let engId=null,eng2=null,lfo=null,lfoG=null,am=null;
+  function buildEngine(id){
+    for(const n of [eng,eng2,lfo])if(n){try{n.stop();}catch(_){}}
+    if(engG)try{engG.disconnect();}catch(_){}
+    const P=ENG[id]||ENG.rin;engId=id;
+    engG=ac.createGain();engG.gain.value=0;am=ac.createGain();am.gain.value=1-P.d/2;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=P.lp;
+    eng=ac.createOscillator();eng.type=P.w;eng.connect(f);
+    eng2=null;if(P.h){eng2=ac.createOscillator();eng2.type=P.w;const g2=ac.createGain();g2.gain.value=0.35;eng2.connect(g2);g2.connect(f);eng2.start();}
+    f.connect(am);am.connect(engG);engG.connect(master);
+    lfo=null;if(P.d>0){lfo=ac.createOscillator();lfo.type=P.rough?'square':'sine';lfoG=ac.createGain();lfoG.gain.value=P.d/2;lfo.connect(lfoG);lfoG.connect(am.gain);lfo.start();}
+    eng.start();}
+  function engine(on,sf,id){if(!ac||ac.state!=='running')return;
+    id=ENG[id]?id:'rin';if(!eng||engId!==id)buildEngine(id);
+    const P=ENG[id],t=ac.currentTime,fq=P.b+sf*P.r;engG.gain.setTargetAtTime(on&&CFG.sound?P.v:0,t,0.08);eng.frequency.setTargetAtTime(fq,t,0.1);
+    if(eng2)eng2.frequency.setTargetAtTime(fq*P.h,t,0.1);if(lfo)lfo.frequency.setTargetAtTime(Math.max(4,fq*P.m)*(P.rough?0.25+Math.random()*0.1:1),t,0.1);}
   return {resume,play,engine};})();
 addEventListener('pointerdown',()=>SFX.resume(),{passive:true});addEventListener('keydown',()=>SFX.resume());
 function syncCfgUI(){$('#optSound').value=CFG.sound?'1':'0';$('#pSound').value=CFG.sound?'1':'0';$('#optSteer').value=CFG.steer;$('#pSteer').value=CFG.steer;$('#pTurn').value=CFG.turn;$('#pGrip').value=CFG.grip;$('#turnV').textContent=(+CFG.turn).toFixed(1);$('#gripV').textContent=CFG.grip;}
@@ -891,7 +921,7 @@ function spawn(type,x,y,o={}){
   if(x===undefined)[x,y]=edgePos();
   const e={type,d,x,y,hp:d.hp*hs,r:d.r,spd:d.spd*(1+0.06*(G.heat||0))*(REG('wet')?0.85:1),dmg:d.unkillable?d.dmg:d.dmg*(1+G.t/1500),xp:d.xp,big:!!d.big,boss:!!d.boss,elite:!!d.elite,
     a:Math.atan2(G.p.y-y,G.p.x-x),kx:0,ky:0,flash:0,slow:0,frz:0,st:0,stT:1+rand(),hc:{},vx:0,vy:0,sweep:0,mark:0,oilT:0,swing:null};
-  e.maxHp=e.hp;if(e.elite&&G.heat>=7&&type!=='getaway')e.shield=true;Object.assign(e,o);G.enemies.push(e);return e;
+  e.maxHp=e.hp;{const snd=type==='bus'?'bus':type==='tow'?'tow':type==='steam'?'steam':type==='getaway'?'getaway':type==='pacer'?'pacer':type==='scooter'?'scoot':type==='sedan'?'sedan':d.boss&&type!=='recall'?'bossin':null;if(snd)SFX.play(snd);}if(e.elite&&G.heat>=7&&type!=='getaway')e.shield=true;Object.assign(e,o);G.enemies.push(e);return e;
 }
 function spawnAt(type){const [x,y]=edgePos();return spawn(type,x,y);}
 function spawnLogic(dt){
@@ -935,7 +965,7 @@ function stageUpdate(dt){const st=G.stage,p=G.p,t=G.t;
   if(st==='carpark'&&t>=G.nextTicket&&(t<FINAL_T||G.endless)){G.nextTicket=t+22;if(G.enemies.filter(e=>e.type==='ticket').length<4){const a=rand(TAU),R2=Math.min(LW,LH)/2+20;spawn('ticket',p.x+Math.cos(a)*R2,p.y+Math.sin(a)*R2);}}
   if(st==='scrapyard')nearChunks(p.y,c=>{for(const cr of c.crushers){cr.ph=(cr.ph+dt)%4.5;
       if(!G.sec.under&&cr.ph>0.2&&cr.ph<0.8&&Math.abs(p.x-cr.x)<cr.r*0.6&&Math.abs(p.y-cr.y)<cr.r*0.6&&speedFrac()>0.5){G.sec.under=1;secretFound('under','The Junk Golem climbs out of the crusher pit. It guards the Gold Lug Nut.');spawn('golem',p.x+rand(-50,50),p.y-90);}
-      if(cr.ph>=4.0&&!cr.hit){cr.hit=true;G.fx.push({type:'ring',x:cr.x,y:cr.y,r:cr.r*1.3,life:.3,max:.3,c:'#e8402a'});if(Math.abs(p.x-cr.x)<cr.r&&Math.abs(p.y-cr.y)<cr.r)damagePlayer(25,6);
+      if(cr.ph>=4.0&&!cr.hit){cr.hit=true;if(Math.abs(p.x-cr.x)<200&&Math.abs(p.y-cr.y)<200)SFX.play('slam');G.fx.push({type:'ring',x:cr.x,y:cr.y,r:cr.r*1.3,life:.3,max:.3,c:'#e8402a'});if(Math.abs(p.x-cr.x)<cr.r&&Math.abs(p.y-cr.y)<cr.r)damagePlayer(25,6);
         query(cr.x,cr.y,cr.r,(e)=>hurt(e,250,0,0,0,'crusher'));}
       if(cr.ph<4.0)cr.hit=false;}
     for(const m of c.magnets){const dx=m.x-p.x,dy=m.y-p.y,d=Math.hypot(dx,dy);if(d<150&&d>6&&p.boostT<=0){const f=220*(1-d/150)*dt;p.vx+=dx/d*f;p.vy+=dy/d*f;if(!G.taught.mag){G.taught.mag=1;toast('Giant magnet','It pulls your car. Boost to break away.');}}}});
@@ -949,7 +979,7 @@ function crackdown(){
   for(let x=rc-rh+6;x<rc+rh;x+=10)spawn(Math.random()<.7?'scooter':'courier',x,y,{sweep:22,ai:'sweep'});
   toast('Crackdown!','A wall of DTP units is sweeping the road. Punch through.');
 }
-function tram(){G.trams.push({y:G.p.y+rand(-LH*0.3,LH*0.3),warn:2.5,x:null,dir:Math.random()<.5?1:-1,hit:false});}
+function tram(){SFX.play('tram');G.trams.push({y:G.p.y+rand(-LH*0.3,LH*0.3),warn:2.5,x:null,dir:Math.random()<.5?1:-1,hit:false});}
 
 /* ---------- combat ---------- */
 function hurt(e,amt,nx,ny,kb,src){
@@ -1211,7 +1241,7 @@ function update(dt){
       if(e.st===1){s=0;if(e.stT<=0){e.st=2;e.stT=0.5;e.vx=mx;e.vy=my;}}
       else if(e.st===2){mx=e.vx;my=e.vy;s=210*(e.slow>0?0.5:1);if(e.stT<=0){e.st=0;e.stT=1.8;}}}
     else if(ai==='camera'){s=0;e.stT-=dt;e.warn=sf>0.8&&d<230;
-      if(e.warn&&e.stT<=0&&!ignoredBy(e)){e.stT=1.1;e.flash=0.1;const a=Math.atan2(dy,dx);G.eshots.push({x:e.x,y:e.y,vx:Math.cos(a)*130,vy:Math.sin(a)*130,life:2.5,dmg:8,cam:1});
+      if(e.warn&&e.stT<=0&&!ignoredBy(e)){e.stT=1.1;e.flash=0.1;SFX.play('flash');const a=Math.atan2(dy,dx);G.eshots.push({x:e.x,y:e.y,vx:Math.cos(a)*130,vy:Math.sin(a)*130,life:2.5,dmg:8,cam:1});
         if(!G.taught.cam){G.taught.cam=1;toast('Flashed by a Speed Camera','It only fires while you are above 80%');}}}
     else if(ai==='tow'){e.stT-=dt;
       if(e.st===0&&d<150&&e.stT<=0){e.st=1;e.stT=0.7;e.tx=p.x;e.ty=p.y;}
@@ -1227,7 +1257,7 @@ function update(dt){
       if(B.charge){if(e.st===0&&e.stT<=0&&d<260){e.st=1;e.stT=0.8;}
         if(e.st===1){s=0;if(e.stT<=0){e.st=2;e.stT=B.longCharge?2.2:1.1;e.vx=mx;e.vy=my;}}
         else if(e.st===2){mx=e.vx;my=e.vy;s=B.charge;if(e.stT<=0){e.st=0;e.stT=B.chargeCd||3.5;}}}
-      if(e.slamT>0){s=0;e.slamT-=dt;if(e.slamT<=0){G.fx.push({type:'ring',x:e.x,y:e.y,r:B.slam,life:.4,max:.4,c:'#e8402a'});G.shake=Math.max(G.shake,6);if(d<B.slam+p.r)damagePlayer(e.dmg,6);}}
+      if(e.slamT>0){s=0;e.slamT-=dt;if(e.slamT<=0){SFX.play('slam');G.fx.push({type:'ring',x:e.x,y:e.y,r:B.slam,life:.4,max:.4,c:'#e8402a'});G.shake=Math.max(G.shake,6);if(d<B.slam+p.r)damagePlayer(e.dmg,6);}}
       if(e.t2<=0&&e.st!==2){e.t2=B.every;
         if(B.shots)for(let i=0;i<B.shots;i++){const a=i*TAU/B.shots+G.t;G.eshots.push({x:e.x,y:e.y,vx:Math.cos(a)*B.shotSpd,vy:Math.sin(a)*B.shotSpd,life:3,dmg:10});}
         if(B.slam&&d<B.slam*2.5)e.slamT=1.0;
@@ -1700,7 +1730,7 @@ function drawMenu(dt){menuG.t+=dt;ctx.setTransform(1,0,0,1,0,0);
 let last=performance.now();
 function frame(now){
   const dt=Math.max(0,Math.min(0.05,(now-last)/1000));last=now;
-  SFX.engine(!!G&&G.state==='play',G?Math.min(1.5,speedFrac()):0);
+  SFX.engine(!!G&&G.state==='play',G?Math.min(1.5,speedFrac()):0,G?G.driver:null);
   if(!G)drawMenu(dt);
   else{if(G.state==='play'){update(dt);updateHud(dt);}draw();}
   requestAnimationFrame(frame);
