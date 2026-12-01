@@ -1300,7 +1300,8 @@ function update(dt){
     if(!(p.air>0))for(const w of c.wrecks.concat(c.posts)){const wr=w.r||7,dx=p.x-w.x,dy=p.y-w.y,d=Math.hypot(dx,dy),rr=p.r+(DM('split')?Math.max(1,wr-4):wr);if(d<rr&&d>0){const nx=dx/d,ny=dy/d;p.x=w.x+nx*rr;p.y=w.y+ny*rr;const vn=p.vx*nx+p.vy*ny;if(vn<0){p.vx-=1.4*vn*nx;p.vy-=1.4*vn*ny;p.s*=0.55;if(-vn>60)G.shake=Math.max(G.shake,2);}}}
     for(const cn of c.cones){if(cn.dead)continue;const dx=p.x-cn.x,dy=p.y-cn.y,d=Math.hypot(dx,dy);if(d<p.r+(sf>=0.3||p.boostT>0?9:4)){
       if(sf>=0.3||p.boostT>0){cn.dead=true;burst(cn.x,cn.y,['#ff7a1a','#f2eee4'],6,60);coneDrop(cn.x,cn.y);p.s*=0.92;if(!G.taught.cone2){G.taught.cone2=1;toast('Cone smashed','Traffic cones hide pickups. Smash them above 30% speed.');}}
-      else{const nx=dx/(d||1),ny=dy/(d||1);p.x=cn.x+nx*(p.r+3);p.y=cn.y+ny*(p.r+3);p.s*=0.5;
+      else{const nx=dx/(d||1),ny=dy/(d||1);p.x=cn.x+nx*(p.r+4.5);p.y=cn.y+ny*(p.r+4.5);const vn=p.vx*nx+p.vy*ny;if(vn<0){p.vx-=vn*nx;p.vy-=vn*ny;}
+        cn.push=(cn.push||0)+dt;if(cn.push>0.5){cn.dead=true;burst(cn.x,cn.y,['#ff7a1a','#f2eee4'],4,40);}
         if(!G.taught.cone){G.taught.cone=1;toast('Too slow to break it','Cones break above 30% speed');}}}}
   });
 
