@@ -1188,6 +1188,7 @@ function kill(e){
   if(e.type==='camera'&&!G.sec.trap){if(e.lastSrc==='ram'&&speedFrac()>0.8){G.trapN++;if(G.trapN>=4){G.sec.trap=1;secretFound('trap','Four cameras rammed at full speed. The last one drops the Right Driving Glove.');dropHeir('rglove',e.x,e.y);}else if(G.trapN>=2)toast('Speed Trap '+G.trapN+' of 4','Keep ramming cameras above 80%. Do not get flashed.');}}manualSee('enemies',e.type);burst(e.x,e.y,e.boss?['#ffd23f','#e8402a','#8e8894']:['#a8653a','#7a4a2e','#8e8894'],e.boss?40:e.big?12:5,e.boss?140:70);
   let xp=e.xp;if(e.mark>0)xp*=2;if(e.frz>0&&!e.boss){xp*=2;if(!G.taught.shatter){G.taught.shatter=1;toast('Shatter!','Frozen enemies drop extra Scrap');}}
   if(Math.random()<0.03)G.pickups.push({kind:'cash',x:e.x+3,y:e.y,t:0});
+  if((X('pursuit')||X('damage'))&&Math.random()<(e.big?0.12:0.006))G.pickups.push({kind:'spare',x:e.x-3,y:e.y,t:0});
   if(xp>=50)G.gems.push({x:e.x,y:e.y,v:50,pull:false,sp:0});else if(xp>=10)G.gems.push({x:e.x,y:e.y,v:10,pull:false,sp:0});else dropBolt(e.x,e.y,xp);
   if(e.elite||e.boss){const kd=REG('safety')&&G.t<300?'spare':'toolbox';if(kd==='toolbox'&&X('strip'))G.strips.push({x:e.x,y:e.y,a:e.a,spr:e.d.spr,r:e.r,prog:0});else G.pickups.push({kind:kd,x:e.x,y:e.y,t:0});if(e.boss)G.shake=6;}
 }
@@ -1596,7 +1597,7 @@ function drawStrips(){for(const w of G.strips){spr(w.spr+'',w.x,w.y,w.a||0.0001)
 /* ---------- 5. damage model ---------- */
 const dmgF=()=>X('damage')?clamp(1-G.p.hp/maxHp(),0,1):0;
 const dmgTop=()=>1-0.3*Math.max(0,dmgF()-0.2)/0.8;
-function coneDrop(x,y){const r=Math.random();
+function coneDrop(x,y){if((X('pursuit')||X('damage'))&&Math.random()<0.2){G.pickups.push({kind:'spare',x,y,t:0});return;}const r=Math.random();
   const k=r<0.14?'spare':r<0.22?'fuel':r<0.24?'emp':r<0.26?'magnet':r<0.28?'redlight':r<0.295?'rush':r<0.31?'overdrive':null;
   if(k)G.pickups.push({kind:k,x,y,t:0});else if(r<0.45)G.pickups.push({kind:'cash',x,y,t:0});else if(r<0.7)dropBolt(x,y,1);}
 function collect(k){
