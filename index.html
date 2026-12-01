@@ -1012,7 +1012,7 @@ function pickType(t){
   if(t>=90)w.scooter=t<360?2:3;
   if(t>=180)w.sedan=0.5+t/900;
   if(t>=270)w.courier=1+t/1200;
-  if(t>=240&&G.enemies.reduce((n,e)=>n+(e.type==='conelayer'&&!e.dead),0)<2)w.conelayer=0.35;
+  if(t>=240)w.conelayer=0.35;
   if(t>=360)w.clamper=0.5+t/1500;
   let s=0;for(const k in w)s+=w[k];let r=rand(s);for(const k in w){r-=w[k];if(r<=0)return k}return 'rustling';
 }
@@ -1367,7 +1367,7 @@ function update(dt){
     else if(ai==='clamp'){if(e.att){if(p.boostT>0||(e.shk||0)>0.7){e.att=false;e.shk=0;e.kx=rand(-220,220);e.ky=rand(-220,220);e.stT=2;}
         else{e.x=p.x+e.ox;e.y=p.y+e.oy;e.kx=e.ky=0;s=0;G.clampN++;if(p.drifting&&sf>0.3)e.shk=(e.shk||0)+dt;}}
       else{e.stT-=dt;if(d<e.r+p.r+1&&e.stT<=0&&!(p.air>0)){e.att=true;e.ox=(e.x-p.x)*0.7;e.oy=(e.y-p.y)*0.7;e.shk=0;if(!G.taught.clamp){G.taught.clamp=1;toast('Clamped!','Drift hard or Boost to shake clampers off');}}}}
-    else if(ai==='cones'){e.stT-=dt;if(e.stT<=0&&d<220){e.stT=6;const cx=e.x+dx*0.45,cy=e.y+dy*0.45,c=chunk(Math.floor(cy/CH));if(c.cones.reduce((n,q)=>n+!q.dead,0)<24)for(let i=-3;i<=3;i++)c.cones.push({x:cx-my*i*7,y:cy+mx*i*7,dead:false});}}
+    else if(ai==='cones'){e.stT-=dt;if(e.stT<=0&&d<220){e.stT=4.5;const cx=e.x+dx*0.45,cy=e.y+dy*0.45,c=chunk(Math.floor(cy/CH));for(let i=-3;i<=3;i++)c.cones.push({x:cx-my*i*7,y:cy+mx*i*7,dead:false});}}
     else if(ai==='ticket'){s=0;e.stT-=dt;if(e.stT<=0&&d<280){e.stT=7;spawn('clamper',e.x,e.y);}}
     else if(ai==='pacer'){const rd=road(e.y-20);mx=(rd[0]-e.x)*0.03;my=-1;const m=Math.hypot(mx,my);mx/=m;my/=m;s=230;if(e.y<p.y-LH)e.dead=true;}
     else if(ai==='recall'){e.r=Math.min(Math.min(LW,LH)*0.55,26+(G.t-FINAL_T)*2.2);s=Math.max(e.spd,sf*MAXS*0.55);
