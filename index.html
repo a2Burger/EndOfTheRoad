@@ -1102,7 +1102,7 @@ function stageUpdate(dt){const st=G.stage,p=G.p,t=G.t;
   if(t>=600&&!G.events.rule&&(PROF.rulebook||PROF.testAll)&&G.state==='play'){G.events.rule=1;openRulebook();return;}
   if(G.heat>=8&&t>=180&&t>=(G.nextBox||180)&&(t<FINAL_T||G.endless)){G.nextBox=t+40;const a=Math.hypot(p.vx,p.vy)>10?Math.atan2(p.vy,p.vx):-Math.PI/2,nx=-Math.sin(a),ny=Math.cos(a);
     for(const sd of [-1,1])for(let i=0;i<2;i++)spawn('sedan',p.x+nx*sd*70+Math.cos(a)*(i*24-12),p.y+ny*sd*70+Math.sin(a)*(i*24-12));toast('Boxed in','Heat 8: Zombie Sedans close in from both sides');}
-  if(G.heat>=6&&t>=900&&!G.sec.getaway&&(t<FINAL_T||G.endless)){G.sec.getaway=1;const a=Math.hypot(p.vx,p.vy)>10?Math.atan2(p.vy,p.vx):-Math.PI/2;spawn('getaway',p.x+Math.cos(a)*120,p.y+Math.sin(a)*120);toast('Getaway Car spotted!','Wreck it within 30 seconds');}
+  if(G.heat>=6&&t>=900&&!G.sec.getaway&&(t<FINAL_T||G.endless)){G.sec.getaway=1;const a=Math.hypot(p.vx,p.vy)>10?Math.atan2(p.vy,p.vx):-Math.PI/2;{const fd=Math.sin(a)>0?1:-1,gy=p.y+fd*120;spawn('getaway',road(gy)[0],gy,{fd});}toast('Getaway Car spotted!','Wreck it within 30 seconds');}
   if(st==='interstate'&&(REG('night')||G.inv)&&t>=480&&!G.sec.ramp){G.sec.ramp=1;const y=p.y-260,rd=road(y);G.items.push({kind:'offramp',x:rd[0]+(G.inv?-1:1)*(rd[1]-16),y,found:false});toast('Something glints at the edge','A broken off-ramp. Follow the arrow and hit it.');}
   if(st==='oval'&&!G.sec.wash){if(p.vy<0&&speedFrac()>0.3)G.washD+=-p.vy*dt;
     if(G.washD>=7200){G.sec.wash=1;secretFound('wash','Three clean laps. The foam parts to reveal the Left Driving Glove.');dropHeir('lglove',p.x+Math.cos(p.h)*60,p.y+Math.sin(p.h)*60);}
@@ -1431,7 +1431,7 @@ function update(dt){
         if(B.shots)for(let i=0;i<B.shots;i++){const a=i*TAU/B.shots+G.t;G.eshots.push({x:e.x,y:e.y,vx:Math.cos(a)*B.shotSpd,vy:Math.sin(a)*B.shotSpd,life:3,dmg:10});}
         if(B.slam&&d<B.slam*2.5)e.slamT=1.0;
         if(B.summon&&G.enemies.length<380)for(let i=0;i<(B.n||3);i++)spawn(B.summon,e.x+rand(-20,20),e.y+rand(-20,20));}}
-    else if(ai==='flee'){e.life=(e.life===undefined?30:e.life)-dt;mx=-mx;my=-my;if(e.life<=0){e.dead=true;toast('The Getaway Car escaped','It shows up once a run at Heat 6 and up, after 15:00');}}
+    else if(ai==='flee'){e.life=(e.life===undefined?30:e.life)-dt;{const fd=e.fd||(e.fd=(e.y<p.y?-1:1)),rd=road(e.y+fd*30);mx=clamp((rd[0]-e.x)/60,-0.6,0.6);my=fd;const m=Math.hypot(mx,my)||1;mx/=m;my/=m;}if(e.life<=0){e.dead=true;toast('The Getaway Car escaped','It shows up once a run at Heat 6 and up, after 15:00');}}
     else if(ai==='clamp'){if(e.att){if(p.boostT>0||(e.shk||0)>0.7){e.att=false;e.shk=0;e.kx=rand(-220,220);e.ky=rand(-220,220);e.stT=2;}
         else{e.x=p.x+e.ox;e.y=p.y+e.oy;e.kx=e.ky=0;s=0;G.clampN++;if(p.drifting&&sf>0.3)e.shk=(e.shk||0)+dt;}}
       else{e.stT-=dt;if(d<e.r+p.r+1&&e.stT<=0&&!(p.air>0)){e.att=true;e.ox=(e.x-p.x)*0.7;e.oy=(e.y-p.y)*0.7;e.shk=0;if(!G.taught.clamp){G.taught.clamp=1;toast('Clamped!','Drift hard or Boost to shake clampers off');}}}}
@@ -1493,7 +1493,7 @@ function armoredSpill(e){const p=G.p;let n=0;const hw=LW/2+20,hh=LH/2+20;screenF
   for(let i=0;i<5;i++){const a=rand(TAU),d=rand(6,30);G.pickups.push({kind:'cash',x:e.x+Math.cos(a)*d,y:e.y+Math.sin(a)*d,t:0,pull:true});}
   for(const o of G.enemies)if(!o.dead&&!o.boss&&!o.elite&&!o.d.unkillable&&Math.abs(o.x-p.x)<hw&&Math.abs(o.y-p.y)<hh){n++;const x=o.x,y=o.y;kill(o);dropBolt(x,y,3);burst(x,y,['#ffd23f','#fff2a8'],4,60);}
   for(const g of G.gems)g.pull=true;toast('Armored Truck cracked open!','Cash everywhere, and '+n+' enemies turned to scrap');}
-function startTow(){const p=G.p;G.esc={t:0,a:(p.h||0)+Math.PI+rand(-0.5,0.5),d:90,pull:0,failT:5.5};p.s=0;p.vx=p.vy=0;p.boostT=0;p.towT=0;
+function startTow(){const p=G.p;G.esc={t:0,a:Math.sin(p.h||0)<0?Math.PI/2:-Math.PI/2,d:90,pull:0,failT:5.5};p.s=0;p.vx=p.vy=0;p.boostT=0;p.towT=0;
   SFX.play('tow');screenFx('#e8402a',0.5,0.5);G.shake=5;toast('Wrecked! The DTP tow truck has you','Steer hard away from the truck to snap the chain');}
 function towUpdate(dt){const p=G.p,E=G.esc;E.t+=dt;
   for(const q of G.parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=0.92;q.vy*=0.92;q.life-=dt;}G.parts=G.parts.filter(q=>q.life>0);
@@ -1544,7 +1544,7 @@ function collect(k){
   if(k.kind==='spare'&&G.rule==='wallet'){G.cash+=10;toast('Open Wallet','Spare Parts sold for $10');}
   else if(k.kind==='spare'){p.hp=Math.min(maxHp(),p.hp+30);toast('Spare Parts','+30 chassis'+(DM('dent')&&G.dents?'. Dents hammered out.':''));G.dents=0;}
   else if(k.kind==='fuel'){p.boost=100;toast('Fuel Can','Boost meter full');}
-  else if(k.kind==='magnet'){screenFx('#3ee0c8',0.3,0.5);SFX.play('magnet');G.sweepT=1.6;G.fx.push({type:'sweeper',life:1.6,max:1.6,dir:p.vx<0?-1:1});
+  else if(k.kind==='magnet'){screenFx('#3ee0c8',0.3,0.5);SFX.play('magnet');G.sweepT=1.6;G.fx.push({type:'sweeper',life:1.6,max:1.6,dir:p.vy>20?-1:1});
     for(const g of G.gems)if(Math.random()<0.3)burst(g.x,g.y,['#3fd0c0','#f2eee4'],1,20);
     nearChunks(p.y,c=>{for(const cn of c.cones)if(!cn.dead&&Math.abs(cn.x-p.x)<LW/2+30&&Math.abs(cn.y-p.y)<LH/2+30){cn.dead=true;burst(cn.x,cn.y,['#ff7a1a','#f2eee4'],4,50);coneDrop(cn.x,cn.y);}});
     for(const g of G.gems)g.pull=true;for(const o of G.pickups)if(o.kind!=='toolbox')o.pull=true;toast('Street Sweeper','Every bit of Scrap vacuumed up. Cones on screen smashed.');}
@@ -1555,7 +1555,7 @@ function collect(k){
   else if(k.kind==='overdrive'){G.odT=10;screenFx('#5b8cff',0.4,0.5);SFX.play('overdrive');G.fx.push({type:'ring',x:p.x,y:p.y,r:90,life:.5,max:.5,c:'#5b8cff'});toast('Diplomatic Plates','10 seconds of immunity: the DTP ignores you, nothing hurts you, and you wreck whatever you hit');}
   else if(k.kind==='emp'){let n=0;const hw=LW/2+20,hh=LH/2+20;screenFx('#f2eee4',0.55,0.45);SFX.play('empblast');G.shake=Math.max(G.shake,1.5);
     for(const e of G.enemies)if(!e.dead&&!e.boss&&!e.elite&&!e.d.unkillable&&!ENF.has(e.type)&&e.type!=='armored'&&Math.abs(e.x-p.x)<hw&&Math.abs(e.y-p.y)<hh){n++;
-      G.fx.push({type:'driveoff',spr:e.d.spr,x:e.x,y:e.y,a:Math.atan2(e.y-p.y,e.x-p.x)+rand(-0.3,0.3),life:1.1,max:1.1});kill(e);}
+      G.fx.push({type:'driveoff',spr:e.d.spr,x:e.x,y:e.y,a:e.y<p.y?-Math.PI/2:Math.PI/2,life:1.1,max:1.1});kill(e);}
     G.fx.push({type:'ring',x:p.x,y:p.y,r:Math.hypot(LW,LH)/2,life:.5,max:.5,c:'#e8402a'});toast('Recall Notice',n+' wrecks recalled to the crusher. They left their Scrap behind.');}
   else if(k.kind==='cash'){G.cash+=Math.round(5*goldMul());}
   else if(k.kind==='toolbox')openChest();
@@ -1981,9 +1981,9 @@ function drawWorld(camX,camY){
     if(f.type==='driveoff'){const k=1-a,dx=Math.cos(f.a)*k*k*260,dy=Math.sin(f.a)*k*k*260;ctx.globalAlpha=Math.min(1,a*1.6);spr(f.spr,f.x+dx,f.y+dy,f.a);ctx.globalAlpha=1;
       if(Math.random()<0.4)G.parts.push({x:f.x+dx,y:f.y+dy,vx:rand(-8,8),vy:rand(-8,8),life:.35,max:.35,c:'#8e8894',s:2});continue;}
     if(f.type==='towoff'){const k=1-a;spr('tow',f.x+Math.cos(f.a)*k*k*240,f.y+Math.sin(f.a)*k*k*240,f.a);continue;}
-    if(f.type==='sweeper'){const p0=G.p,k=1-a,x=p0.x-f.dir*(LW/2+30)+f.dir*k*(LW+60),y=p0.y+16;spr('sweeper',x,y,f.dir<0?Math.PI:0.0001);
-      const sp=Math.floor(G.t*20)%2;for(const sy of [-5,5]){ctx.fillStyle=sp?'#d8d3c8':'#8e8894';ctx.fillRect(Math.round(x+f.dir*7)-2,Math.round(y+sy)-2,4,4);ctx.fillStyle='#4a4650';ctx.fillRect(Math.round(x+f.dir*7)-(sp?1:0),Math.round(y+sy)-1,1,2);}
-      if(Math.random()<0.9)G.parts.push({x:x-f.dir*8,y:y+rand(-6,6),vx:-f.dir*rand(20,60),vy:rand(-20,20),life:.5,max:.5,c:Math.random()<.5?'#c8b89a':'#8e8894',s:2});continue;}
+    if(f.type==='sweeper'){const p0=G.p,k=1-a,x=p0.x+20,y=p0.y+f.dir*(LH/2+30)-f.dir*k*(LH+60);spr('sweeper',x,y,f.dir>0?-Math.PI/2:Math.PI/2);
+      const sp=Math.floor(G.t*20)%2;for(const sx of [-5,5]){ctx.fillStyle=sp?'#d8d3c8':'#8e8894';ctx.fillRect(Math.round(x+sx)-2,Math.round(y-f.dir*7)-2,4,4);ctx.fillStyle='#4a4650';ctx.fillRect(Math.round(x+sx)-1,Math.round(y-f.dir*7)-(sp?1:0),2,1);}
+      if(Math.random()<0.9)G.parts.push({x:x+rand(-6,6),y:y+f.dir*8,vx:rand(-20,20),vy:f.dir*rand(20,60),life:.5,max:.5,c:Math.random()<.5?'#c8b89a':'#8e8894',s:2});continue;}
     if(f.type==='line'||f.type==='zap'){ctx.strokeStyle=f.c||'#8ff0e4';ctx.globalAlpha=a;ctx.lineWidth=1;ctx.beginPath();f.pts.forEach((q,i)=>{const jx=f.type==='zap'&&i>0?rand(-2,2):0,jy=f.type==='zap'&&i>0?rand(-2,2):0;if(i)ctx.lineTo(q[0]+jx,q[1]+jy);else ctx.moveTo(q[0],q[1]);});ctx.stroke();ctx.globalAlpha=1;continue;}
     if(f.type==='beam'){const ox=f.x,oy=f.y;ctx.fillStyle=`rgba(${f.c||'255,242,168'},${0.10*a})`;ctx.beginPath();ctx.moveTo(ox,oy);ctx.arc(ox,oy,f.len,f.a-f.half,f.a+f.half);ctx.closePath();ctx.fill();ctx.fillStyle=`rgba(255,255,230,${0.08*a})`;ctx.beginPath();ctx.moveTo(ox,oy);ctx.arc(ox,oy,f.len*0.6,f.a-f.half*0.5,f.a+f.half*0.5);ctx.closePath();ctx.fill();}
     if(f.type==='ring'){ctx.strokeStyle=f.c||'#ffd23f';ctx.globalAlpha=a;ctx.lineWidth=2;ctx.beginPath();ctx.arc(f.inward?G.p.x:f.x,f.inward?G.p.y:f.y,Math.max(1,f.inward?f.r*a:f.r*(1-a*0.5)),0,TAU);ctx.stroke();ctx.globalAlpha=1;}}
