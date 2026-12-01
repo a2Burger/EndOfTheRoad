@@ -233,7 +233,7 @@ details ul{margin:8px 0 0;padding-left:18px;display:grid;gap:5px;line-height:1.4
       <p class="exphint">Each switch changes the next run you start. Players on the public site never see these.</p>
       <label class="expopt"><input type="checkbox" data-exp="pit"><span><b>1. Pit lanes</b> Level-ups don't pause. Three lanes appear ahead; drive through one to install it.</span></label>
       <label class="expopt"><input type="checkbox" data-exp="pursuit"><span><b>2. Pursuit level</b> Speeding, ramming and smashing DTP property raise Pursuit, which sets how many enemies come (instead of the clock). More Pursuit, more Scrap. Bosses keep their times.</span></label>
-      <label class="expopt"><input type="checkbox" data-exp="convoy"><span><b>3. Impound convoy</b> Smash open DTP impound lots; the freed cars follow you and fire. Replaces the orbiting parts (Pit Wrench, Drone Pit Crew).</span></label>
+      <label class="expopt"><input type="checkbox" data-exp="convoy"><span><b>3. Impound convoy</b> A DTP impound lot appears up the road at 1:00, then every 100 seconds. Smash it to free a car that follows you and fires. If you're wrecked, you jump into the next car. Free 5 and they lock together into the Road Titan for 25 seconds. Replaces the orbiting parts (Pit Wrench, Drone Pit Crew).</span></label>
       <label class="expopt"><input type="checkbox" data-exp="strip"><span><b>4. Strip wrecks</b> Elites and bosses leave a wreck. Circle it to strip it for the Toolbox.</span></label>
       <label class="expopt"><input type="checkbox" data-exp="damage"><span><b>5. Damage model</b> A hurt car smokes, loses top speed and drifts worse. Repairs bring it back.</span></label>
     </details>
@@ -699,6 +699,10 @@ SP.sedan=mk(["..kkk.......kkk...",".uuuUuuuudUuuuuuu.","vuudkkuuuuuukkwuuv","uuu
 ET.armored={name:'Armored Truck',hp:3,spd:55,r:9,dmg:0,xp:0,spr:'armored',ai:'armored',hint:'Comes from a cone. Ram it 3 times above half speed and it spills everything.'};
 SP.armored=proc(20,11,R=>{const k='#0c0b0e';R(k,2,0,4,1);R(k,13,0,4,1);R(k,2,10,4,1);R(k,13,10,4,1);R('#4f5c4c',0,1,20,9);R('#6f7d6a',1,2,13,7);R('#8e9c88',1,2,13,1);R('#ffd23f',5,4,4,3);R(k,6,5,2,1);R('#4a4650',14,1,1,9);R('#263646',15,2,3,7);R('#8ff0e4',16,3,1,2);R('#fff2a8',19,2,1,2);R('#fff2a8',19,7,1,2);R('#e8402a',0,2,1,2);R('#e8402a',0,7,1,2);});
 SP.sweeper=outlineOf(proc(16,10,R=>{const k='#0c0b0e';R(k,2,0,3,1);R(k,9,0,3,1);R(k,2,9,3,1);R(k,9,9,3,1);R('#2fb6a8',0,1,12,8);R('#8ff0e4',1,2,10,1);R('#ff8a1f',3,4,5,2);R('#f2eee4',12,1,3,8);R('#263646',13,2,2,6);R('#ffd23f',15,1,1,2);R('#ffd23f',15,7,1,2);}));
+SP.titan=outlineOf(proc(24,24,R=>{const k='#0c0b0e';R('#4a4650',4,2,6,20);R('#4a4650',14,2,6,20);R(k,2,0,4,6);R(k,2,18,4,6);R('#8e8894',2,1,3,4);R('#8e8894',2,19,3,4);
+  R('#ff8a1f',6,4,12,16);R('#ffb15c',7,5,10,2);R('#e8402a',8,9,8,6);R('#ffd23f',10,10,4,4);R('#3d6fb6',16,7,4,10);R('#263646',17,8,2,8);
+  R('#d8d3c8',18,0,5,4);R('#d8d3c8',18,20,5,4);R(k,20,1,3,2);R(k,20,21,3,2);R('#fff2a8',22,9,2,2);R('#fff2a8',22,13,2,2);R('#5bd16a',11,11,2,2);}));
+SP.titan_w=whiteOf(SP.titan);
 const PICK_ART={
   spare:["...vvv...","..vWWWv..",".vvvWvvv.","vvvvWvvvv","vWWWWWWWv","vvvvWvvvv",".vvvWvvv.","..vvvvv..","...vvv..."],
   fuel:["..kk.....",".kGGk....","rrrrrrrr.","rRRRRRRrr","rRWrrrRrr","rRrWrWRrr","rRrrWrRrr","rRRRRRRrr","rrrrrrrr."],
@@ -713,7 +717,7 @@ for(const t in ET){const k=ET[t].spr;if(SP[k]&&!SP[k].outlined){SP[k]=outlineOf(
 
 const SRC={beam:'Headlight Beam',flame:'Exhaust Flame',hub:'Hubcap Launcher',oil:'Oil Slick',spikes:'Tire Spikes',nitro:'Nitro Burst',horn:'Horn Blast',laser:'Wing Mirror Laser',wrench:'Pit Wrench',hook:'Tow Hook',zap:'Spark Plug Zapper',drone:'Drone Pit Crew',gat:'Wheel Nut Gatling',fire:'Burning oil',ram:'Ramming',crash:'Wreck crashes',emp:'EMP Pulse',tram:'The Tram'};
 
-Object.assign(SRC,{convoy:'Impound convoy',wheel:'Wheel of Fortune',crusher:'Crushers',landing:'Jump landings',burnout:'Burnout',launch:'Launch Control',tirechanger:'Tire Changer Tornado',roadrage:'Road Rage'});
+Object.assign(SRC,{titan:'Road Titan',convoy:'Impound convoy',wheel:'Wheel of Fortune',crusher:'Crushers',landing:'Jump landings',burnout:'Burnout',launch:'Launch Control',tirechanger:'Tire Changer Tornado',roadrage:'Road Rage'});
 /* ---------- settings ---------- */
 const EXPS=['pit','pursuit','convoy','strip','damage'];
 const DEF={steer:'hybrid',turn:4.2,grip:11,driver:'rin',sound:true,stage:'interstate',heat:0,endless:false,regs:[]};
@@ -984,7 +988,7 @@ function newGame(startAt){
   G.driftT=0;G.maxKmh=0;G.hits=0;G.scooterK=0;G.evoCount=0;G.usedPit=false;G.crackT=null;G.crackClean=false;G.unlBefore=unlockKeys();
   G.p.r=DM('r');G.p.hp=maxHp();G.dents=0;
   G.x={};if(TESTMODE)for(const k of EXPS)G.x[k]=!!(CFG.exp||{})[k];
-  G.lanes=null;G.pur=0;G.lots=[];G.nextLot=40;G.convoy=[];G.trail=[];G.strips=[];
+  G.lanes=null;G.pur=0;G.lots=[];G.nextLot=60;G.titanT=0;G.skin=null;G.convoy=[];G.trail=[];G.strips=[];
   if(X('convoy')&&(G.weapons[0].id==='wrench'||G.weapons[0].id==='drone')){G.weapons[0]={id:'hub',lv:1,evo:false,cd:0.5};G.convoy.push(convoyCar());}
   {const st=STAGES[G.stage],ry=-(1400+rand(900)),rr=road(ry);G.items.push({kind:'relic',id:st.relic,x:rr[0]+rand(-rr[1]*0.5,rr[1]*0.5),y:ry,found:false});
    const ty=(Math.random()<.5?-1:1)*(3200+rand(2400)),tr=road(ty);G.items.push({kind:'trophy',x:tr[0]+rand(-tr[1]*0.6,tr[1]*0.6),y:ty,found:false});}
@@ -1217,7 +1221,7 @@ function autoSteer(){const p=G.p,edge=STAGES[G.stage].edge;let best=null,bs=1e9;
   return [Math.cos(best)*0.9,Math.sin(best)*0.9];}
 function speedFrac(){return Math.hypot(G.p.vx,G.p.vy)/MAXS;}
 function screenFx(c,a,t){G.sfx={c,a,t,max:t};}
-function damagePlayer(amt,shake){const p=G.p;if(p.iframe>0||p.boostT>0||p.air>0||G.odT>0)return false;amt=Math.max(1,amt-armor());if(H('cape')&&p.hp-amt<=0&&G.capeT<=0){G.capeT=60;p.boostT=3;p.iframe=0.5;SFX.play('evo');toast('Checkered Cape!','That wreck became 3 seconds of Boost');return false;}p.hp-=amt;p.iframe=0.6;SFX.play('hurt');G.dents=(G.dents||0)+1;G.hits++;p.hitT=0.25;try{navigator.vibrate&&navigator.vibrate(amt>=15?70:35)}catch(_){}G.shake=Math.max(G.shake,shake||3);return true;}
+function damagePlayer(amt,shake){const p=G.p;if(p.iframe>0||p.boostT>0||p.air>0||G.odT>0||G.titanT>0)return false;amt=Math.max(1,amt-armor());if(H('cape')&&p.hp-amt<=0&&G.capeT<=0){G.capeT=60;p.boostT=3;p.iframe=0.5;SFX.play('evo');toast('Checkered Cape!','That wreck became 3 seconds of Boost');return false;}p.hp-=amt;p.iframe=0.6;SFX.play('hurt');G.dents=(G.dents||0)+1;G.hits++;p.hitT=0.25;try{navigator.vibrate&&navigator.vibrate(amt>=15?70:35)}catch(_){}G.shake=Math.max(G.shake,shake||3);return true;}
 
 function fireHub(s,x,y,a,gen){
   const sp=170*projSpd();G.proj.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:3*area(),dmg:s.dmg,b:s.b+bonusBounce(),life:s.storm?4:2.5,hit:new Set(),spin:0,gen:gen||0,storm:!!s.storm});
@@ -1477,7 +1481,7 @@ function update(dt){
       if(kspd>70){hurt(e,12+kspd*0.1,0,0,0,'crash');e.kx*=-0.3;e.ky*=-0.3;if(!G.taught.crash){G.taught.crash=1;toast('Crash damage','Knock enemies into wrecks');}}}}});}
     if(d<e.r+p.r&&!ignoredBy(e)&&ai!=='clamp'&&!(p.air>0)){
       const rw=G.weapons.find(w=>w.id==='ram'||w.union==='launch'),rs=rw?wstat(rw):null;
-      const canRam=(!e.big||(rs&&rs.all))&&!e.d.unkillable&&(sf>(rs?rs.min:0.5)||(e.frz>0&&G.freezeT>0)||(p.drifting&&G.driver==='rin')||(DM('crush')&&!e.big)||p.boostT>0);
+      const canRam=(!e.big||(rs&&rs.all)||G.titanT>0)&&!e.d.unkillable&&(G.titanT>0||sf>(rs?rs.min:0.5)||(e.frz>0&&G.freezeT>0)||(p.drifting&&G.driver==='rin')||(DM('crush')&&!e.big)||p.boostT>0);
       if(p.boostT>0&&!e.d.unkillable){if((e.hc.ram||0)<=G.t){e.hc.ram=G.t+0.3;hurt(e,30+20*sf,-mx,-my,e.big?60:220,'ram');}}
       else if(canRam){if((e.hc.ram||0)<=G.t){e.hc.ram=G.t+0.25;hurt(e,10+14*Math.min(1.3,sf)+(rs?rs.dmg*Math.min(1.3,sf)*1.5:0),-mx,-my,200*(rs?rs.kb:1),'ram');if(rw&&rw.union)launchBurst(rs);p.s*=e.big?0.8:0.96;if(!G.taught.ram){G.taught.ram=1;toast('Ram!','Small enemies break when you hit them fast');}}}
       else if(e.type==='armored'){p.s*=0.7;if(!G.taught.arm){G.taught.arm=1;toast('Too slow to dent it','Hit the Armored Truck above half speed');}}
@@ -1509,6 +1513,7 @@ function update(dt){
   const alive=a=>a.filter(o=>!o.dead);
   G.enemies=alive(G.enemies);G.proj=alive(G.proj);G.zones=alive(G.zones);G.gems=alive(G.gems);G.pickups=alive(G.pickups);G.eshots=alive(G.eshots);G.hooks=alive(G.hooks);G.bullets=alive(G.bullets);
   G.parts=G.parts.filter(q=>q.life>0);G.nums=G.nums.filter(n=>n.life>0);G.fx=G.fx.filter(f=>f.life>0);G.skids=G.skids.filter(s=>s.life>0);
+  if(p.hp<=0&&X('convoy')&&G.convoy.length){convoyJump();}
   if(p.hp<=0&&G.revives>0){G.revives--;p.hp=1;startTow();return;}
   if(p.hp<=0){p.hp=0;endGame(false);return;}
   if(G.t>=winT()&&!G.endless){endGame(true);return;}
@@ -1552,7 +1557,8 @@ function drawTow(){const p=G.p,E=G.esc,ux=Math.cos(E.a),uy=Math.sin(E.a),tx=p.x+
   if(Math.floor(G.t*6)%2){ctx.fillStyle='#ff8a1f';ctx.fillRect(Math.round(tx)-1,Math.round(ty)-1,2,2);}}
 const hasW=id=>G.weapons.some(w=>w.id===id||(w.union&&(UNIONS[w.union].a===id||UNIONS[w.union].b===id)));
 function carA(){const p=G.p,st=TAU/16,h=p.h||0.0001;if(p.qa===undefined||Math.abs(angDiff(h,p.qa))>st*0.7)p.qa=Math.round(h/st)*st||0.0001;return p.qa;}
-function drawMods(x,y,a){const im=SP['car_'+G.driver];if(!im)return;const L=Math.floor(im.width/2),H2=Math.floor(im.height/2);
+const carSpr=()=>'car_'+(G.skin&&SP['car_'+G.skin]?G.skin:G.driver);
+function drawMods(x,y,a){const im=SP[carSpr()];if(!im)return;const L=Math.floor(im.width/2),H2=Math.floor(im.height/2);
   const q=Math.round(a/(TAU/16))*(TAU/16);ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.rotate(q);
   const R=(c,x0,y0,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x0,y0,w,h);};
   if(hasW('oil')){R('#0c0b0e',-L+1,-3,3,6);R('#2c2a33',-L+2,-2,1,4);R('#6e50aa',-L+2,-2,1,1);}
@@ -1566,15 +1572,26 @@ function drawMods(x,y,a){const im=SP['car_'+G.driver];if(!im)return;const L=Math
   if(G.odT>0){const b=Math.floor(G.t*8)%2;R('#0c0b0e',-L,-2,2,4);R(b?'#5b8cff':'#f2eee4',-L,-1,1,2);}
   ctx.restore();}
 function convoyCar(){const ids=Object.keys(DRIVERS).filter(k=>k!==G.driver&&SP['car_'+k]&&DRIVERS[k].shape!=='scooter');return {id:ids[(Math.random()*ids.length)|0]||'pole',x:G.p.x,y:G.p.y,a:G.p.h,cd:rand(0.3,0.9)};}
+function formTitan(){const p=G.p;for(const c of G.convoy){burst(c.x,c.y,['#ffd23f','#ff8a1f','#f2eee4'],10,90);G.fx.push({type:'line',pts:[[c.x,c.y],[p.x,p.y]],life:.5,max:.5,c:'#ffd23f'});}
+  G.convoy=[];G.titanT=25;G.titanCD=0.6;G.slowT=Math.max(G.slowT||0,0.8);G.shake=Math.max(G.shake,6);SFX.play('fanfare');screenFx('#ffd23f',0.6,0.8);
+  G.fx.push({type:'ring',x:p.x,y:p.y,r:120,life:.7,max:.7,c:'#ffd23f'});toast('ROAD TITAN!','Five freed cars lock together: 25 seconds of stomping, unstoppable and untouchable');}
+function convoyJump(){const p=G.p,c=G.convoy.shift();burst(p.x,p.y,['#e8402a','#8e8894','#2c2a33'],30,120);G.fx.push({type:'ring',x:p.x,y:p.y,r:60,life:.5,max:.5,c:'#e8402a'});
+  p.x=c.x;p.y=c.y;p.h=c.a||p.h;G.skin=c.id;p.hp=maxHp()*0.6;p.iframe=2.5;p.vx*=0.3;p.vy*=0.3;SFX.play('boost');G.shake=Math.max(G.shake,4);
+  for(const e of G.enemies){const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy)||1;if(d<70&&!e.boss){e.kx+=dx/d*260;e.ky+=dy/d*260;}}
+  toast('Wrecked! You jumped into the next car',G.convoy.length+' car'+(G.convoy.length===1?'':'s')+' left in the convoy');}
 function convoyUpdate(dt){const p=G.p,t=G.t;
+  if(G.titanT>0){G.titanT-=dt;G.titanCD-=dt;if(G.titanCD<=0){G.titanCD=0.55;const R2=62*area();G.fx.push({type:'ring',x:p.x,y:p.y,r:R2,life:.3,max:.3,c:'#ffd23f'});G.shake=Math.max(G.shake,2);SFX.play('slam');
+      query(p.x,p.y,R2,(e,dx,dy)=>{const d=Math.hypot(dx,dy)||1;hurt(e,e.boss?45:70*might(),dx/d,dy/d,e.big?80:240,'titan');});}
+    if(G.titanT<=0){burst(p.x,p.y,['#ffd23f','#8e8894','#f2eee4'],40,140);toast('The Road Titan breaks apart','Free 5 more cars to build it again');}}
   const lt=G.trail[G.trail.length-1];if(!lt||Math.hypot(p.x-lt.x,p.y-lt.y)>3){G.trail.push({x:p.x,y:p.y,a:p.h});if(G.trail.length>200)G.trail.shift();}
   G.convoy.forEach((c,i)=>{const k=G.trail.length-1-(i+1)*6,tp=G.trail[Math.max(0,k)];if(tp){c.x+=(tp.x-c.x)*Math.min(1,dt*10);c.y+=(tp.y-c.y)*Math.min(1,dt*10);c.a=tp.a;}
     c.cd-=dt;if(c.cd<=0){const e=nearest(c.x,c.y,150,null);if(e){c.cd=0.75*cdm();const a=Math.atan2(e.y-c.y,e.x-c.x);G.bullets.push({x:c.x,y:c.y,vx:Math.cos(a)*260,vy:Math.sin(a)*260,life:0.7,dmg:9*might()*(1+0.03*Math.min(60,p.level)),c:'#ffd23f',src:'convoy'});}else c.cd=0.2;}});
-  if(t>=G.nextLot&&(t<FINAL_T||G.endless)&&G.lots.filter(l=>!l.open).length<1){G.nextLot=t+65;const ha=Math.hypot(p.vx,p.vy)>10?Math.atan2(p.vy,p.vx):-Math.PI/2,R0=Math.min(LW,LH)*0.55,y=p.y+Math.sin(ha)*R0,rd=road(y);
-    G.lots.push({x:clamp(p.x+Math.cos(ha)*R0,rd[0]-rd[1]+26,rd[0]+rd[1]-26),y,open:false,n:G.convoy.length>=5?0:1+(Math.random()<0.4?1:0),hp:3});if(!G.taught.lot){G.taught.lot=1;toast('DTP impound lot','Smash the fence above 30% speed to free the cars');}}
+  if(t>=G.nextLot&&(t<FINAL_T||G.endless)&&G.lots.filter(l=>!l.open).length<1){G.nextLot=t+100;const dir=p.vy>20?1:-1,R0=Math.min(LH*0.5,200),y=p.y+dir*R0,rd=road(y);
+    G.lots.push({x:clamp(p.x,rd[0]-rd[1]+26,rd[0]+rd[1]-26),y,open:false,n:G.titanT>0?0:1,hp:3});if(!G.taught.lot){G.taught.lot=1;toast('DTP impound lot','Smash the fence above 30% speed to free the cars');}}
   for(const L of G.lots){if(L.open)continue;if(Math.hypot(L.x-p.x,L.y-p.y)>Math.max(LW,LH)*2){L.open=true;L.gone=true;continue;}
     if(Math.abs(p.x-L.x)<20+p.r&&Math.abs(p.y-L.y)<15+p.r){if(speedFrac()>0.3||p.boostT>0){L.open=true;SFX.play('slam');G.shake=Math.max(G.shake,4);burst(L.x,L.y,['#8e8894','#d8d3c8','#ffd23f'],24,110);
-        const n=Math.min(L.n,6-G.convoy.length);for(let i=0;i<n;i++){const c=convoyCar();c.x=L.x;c.y=L.y;G.convoy.push(c);}toast(n?'Cars freed!':'Lot smashed',n?(G.convoy.length+' car'+(G.convoy.length>1?'s':'')+' in your convoy. They follow you and fire.'):'Your convoy is full');}
+        const n=Math.min(L.n,5-G.convoy.length);for(let i=0;i<n;i++){const c=convoyCar();c.x=L.x;c.y=L.y;G.convoy.push(c);}
+        if(G.convoy.length>=5)formTitan();else toast(n?'Car freed! '+G.convoy.length+' of 5':'Lot smashed',n?'Convoy cars follow you, fire, and take over if you get wrecked. Free 5 to form the Road Titan.':'The Road Titan is busy');}
       else{const dx=p.x-L.x,dy=p.y-L.y,d=Math.hypot(dx,dy)||1;p.x+=dx/d*2;p.y+=dy/d*2;p.s*=0.8;}}}
   G.lots=G.lots.filter(l=>!l.gone);}
 function drawConvoy(){for(const L of G.lots){if(L.open){continue;}const x=Math.round(L.x),y=Math.round(L.y);ctx.fillStyle='rgba(61,111,182,0.18)';ctx.fillRect(x-20,y-15,40,30);
@@ -2040,10 +2057,10 @@ function drawWorld(camX,camY){
   for(const b of G.bullets){ctx.fillStyle=b.c;ctx.fillRect(Math.round(b.x),Math.round(b.y),2,2);}
   for(const e of G.enemies){if(e.swing){ctx.fillStyle='#8e8894';const dx=e.x-G.p.x,dy=e.y-G.p.y,d=Math.hypot(dx,dy)||1;for(let i=0;i<d;i+=3)ctx.fillRect(Math.round(G.p.x+dx/d*i),Math.round(G.p.y+dy/d*i),1,1);}
     if(e.mark>0){ctx.fillStyle='#ffd23f';const x=Math.round(e.x),y=Math.round(e.y),r=Math.round(e.r)+2;ctx.fillRect(x-r,y-r,2,1);ctx.fillRect(x-r,y-r,1,2);ctx.fillRect(x+r-1,y+r,2,1);ctx.fillRect(x+r,y+r-1,1,2);}}
-  if(p.boostT>0){ctx.globalAlpha=0.35;spr('car_'+G.driver,p.x-p.vx*0.04,p.y-p.vy*0.04,carA(),true);ctx.globalAlpha=1;}
+  if(p.boostT>0){ctx.globalAlpha=0.35;spr(G.titanT>0?'titan':carSpr(),p.x-p.vx*0.04,p.y-p.vy*0.04,carA(),true);ctx.globalAlpha=1;}
   const blink=p.iframe>0&&p.boostT<=0&&Math.floor(G.t*20)%2===0;
   ctx.fillStyle='rgba(0,0,0,0.4)';ctx.fillRect(Math.round(p.x-6),Math.round(p.y+3),12,3);
-  {const cy=p.y-(p.air>0?Math.sin(p.air/(p.airMax||0.75)*Math.PI)*9:0);const ca=carA();spr('car_'+G.driver,p.x,cy,ca,blink);if(!blink)drawMods(p.x,cy,ca);}
+  {const cy=p.y-(p.air>0?Math.sin(p.air/(p.airMax||0.75)*Math.PI)*9:0);const ca=carA();if(G.titanT>0){spr('titan',p.x,cy,ca,G.titanT<3&&Math.floor(G.t*8)%2===0);}else{spr(carSpr(),p.x,cy,ca,blink);if(!blink)drawMods(p.x,cy,ca);}}
   if(G.esc)drawTow();
   if(H('goldnut')&&H('silvernut')){const R2=30*area();ctx.fillStyle='#ffd23f';for(let i=0;i<6;i++){const a=G.wheelA+i*TAU/6;ctx.fillRect(Math.round(p.x+Math.cos(a)*R2)-2,Math.round(p.y+Math.sin(a)*R2)-2,4,4);}}
   {const ww=G.weapons.find(w=>w.id==='wrench');if(ww){const st=wstat(ww);for(const o of wrenchPos(st))spr('wrench',o.x,o.y,G.t*12);}}
