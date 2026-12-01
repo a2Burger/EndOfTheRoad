@@ -471,7 +471,7 @@ const TUNING={
   decals:{name:'Sponsor Decals',ab:'SD',txt:'+10% Sponsor Cash.'},
   susp:{name:'Lowered Suspension',ab:'LS',txt:'+15% drift Boost charge rate.'},
   spoiler:{name:'Rear Spoiler',ab:'SP',txt:'+7% top speed and +5% grip.'},
-  sparewheel:{name:'Spare Wheel',ab:'SW',txt:'+1 revive per run at levels 1 and 5.'},
+  sparewheel:{name:'Spare Wheel',ab:'SW',txt:'+1 tow truck escape per run at levels 1 and 5.'},
 };
 const DRIVERS={
   rin:{name:'Rin Kansei',disc:'Drift',start:'flame',body:'#ff8a1f',stripe:'#f2eee4',trait:'Drifting charges Boost twice as fast and rams small enemies at any speed.'},
@@ -492,7 +492,8 @@ const DRIVERS={
 };
 const DM=k=>{const m=G&&DRIVERS[G.driver].m;return m&&m[k]!==undefined?m[k]:({accel:1,top:1,turn:1,hp:1,r:5,regen:0,dur:1,charge:1,offers:3})[k];};
 const DTP_TYPES=new Set(['scooter','courier','camera','tow','steam']);
-const ignoredBy=e=>G.driver==='tina'&&G.t<120&&DTP_TYPES.has(e.type);
+const ENF=new Set([...DTP_TYPES,'clamper','conelayer','ticket']);
+const ignoredBy=e=>(G.driver==='tina'&&G.t<120&&DTP_TYPES.has(e.type))||(G.odT>0&&ENF.has(e.type));
 const endure=()=>DM('endure')?1+0.01*Math.floor(G.t/60):1;
 const SHAPES={
   drag:(D)=>proc(18,10,R=>{const k='#0c0b0e';R(k,1,0,4,3);R(k,1,7,4,3);R(k,14,1,2,2);R(k,14,7,2,2);R(D.body,0,3,18,4);R(D.body,5,2,8,6);R(D.stripe,8,3,3,4);R('#f2eee4',16,4,2,2);R('#ff8a1f',0,4,1,2);}),
@@ -684,14 +685,17 @@ const ART={
 };
 for(const k in ART)SP[k]=mk(ART[k]);
 SP.sedan=mk(["..kkk.......kkk...",".uuuUuuuudUuuuuuu.","vuudkkuuuuuukkwuuv","uuukwwuUuuduwkwuuu","udukwkuuMuuuwwkudu","uuuwwkuuduuukwwuuu","uuukwwuuuUuuwkwuuu","vuukkuuuuuduwwkuuv",".uuuuuUuuuuuuuduu.","..kkk.......kkk..."]);
+ET.armored={name:'Armored Truck',hp:3,spd:70,r:9,dmg:0,xp:0,spr:'armored',ai:'armored',hint:'Comes from a cone. Ram it 3 times above half speed and it spills everything.'};
+SP.armored=proc(20,11,R=>{const k='#0c0b0e';R(k,2,0,4,1);R(k,13,0,4,1);R(k,2,10,4,1);R(k,13,10,4,1);R('#4f5c4c',0,1,20,9);R('#6f7d6a',1,2,13,7);R('#8e9c88',1,2,13,1);R('#ffd23f',5,4,4,3);R(k,6,5,2,1);R('#4a4650',14,1,1,9);R('#263646',15,2,3,7);R('#8ff0e4',16,3,1,2);R('#fff2a8',19,2,1,2);R('#fff2a8',19,7,1,2);R('#e8402a',0,2,1,2);R('#e8402a',0,7,1,2);});
+SP.sweeper=outlineOf(proc(16,10,R=>{const k='#0c0b0e';R(k,2,0,3,1);R(k,9,0,3,1);R(k,2,9,3,1);R(k,9,9,3,1);R('#2fb6a8',0,1,12,8);R('#8ff0e4',1,2,10,1);R('#ff8a1f',3,4,5,2);R('#f2eee4',12,1,3,8);R('#263646',13,2,2,6);R('#ffd23f',15,1,1,2);R('#ffd23f',15,7,1,2);}));
 const PICK_ART={
   spare:["...vvv...","..vWWWv..",".vvvWvvv.","vvvvWvvvv","vWWWWWWWv","vvvvWvvvv",".vvvWvvv.","..vvvvv..","...vvv..."],
   fuel:["..kk.....",".kGGk....","rrrrrrrr.","rRRRRRRrr","rRWrrrRrr","rRrWrWRrr","rRrrWrRrr","rRRRRRRrr","rrrrrrrr."],
-  emp:["...bbb...",".bbTTybb.",".bTTyybb.","bbTyyTTbb","bTTTyyTTb","bbTTyTTbb",".bbTyTbb.",".bbyTTbb.","...bbb..."],
-  magnet:["WW.....WW","WW.....WW","rr.....rr","rR.....Rr","rR.....Rr","rRr...rRr",".rRrrrRr.","..rRRRr..","...rrr..."],
+  emp:["WWWWWWW..","rrrrrrrW.","rWWrWWrWW","rrrrrrrrW","WWWWWWWWW","WkkkkkWWW","WWWWWWWWW","WkkkWkkkW","WWWWWWWWW"],
+  magnet:["..ooooo..",".owwTwwo.",".owwwwwo.","ooooooooo","oloOOOolo","ooooooooo","GgG...GgG","gGg...gGg","GgG...GgG"],
   redlight:[".kkkkk.",".kRRRk.",".kRlRk.",".kRRRk.",".kkkkk.",".kgggk.",".kkkkk.",".kgggk.",".kkkkk.","...k...","...k..."],
-  rush:["...yyy...","..yAAAy..",".yAyyyAy.","yAyAAAyAy","yAyAkAyAy","yAyAAAyAy",".yAyyyAy.","..yAAAy..","...yyy..."],
-  overdrive:["....o....","...oyo...","..oyOyo..",".oyOlOyo.","oyOlllOyo","...oOo...","..oyOyo..",".oyOlOyo.","oyO...Oyo"],
+  rush:[".ggggggg.","gwwwwwwwg","gwTwwwwwg","ggggggggg","gGGyyyGGg","gGGykyGGg","gGGyyyGGg","ggggggggg",".kk...kk."],
+  overdrive:["nnnnnnnnn","nWWWWWWWn","nbbbWbbWn","nbWWWbWbn","nbWWWbWbn","nbWWWbWbn","nbbbWbbWn","nWWWWWWWn","nnnnnnnnn"],
 };
 for(const k in PICK_ART){SP[k]=outlineOf(mk(PICK_ART[k]));SP[k].outlined=1;SP[k+'_w']=whiteOf(SP[k]);}
 for(const t in ET){const k=ET[t].spr;if(SP[k]&&!SP[k].outlined){SP[k]=outlineOf(SP[k]);SP[k].outlined=1;SP[k+'_w']=whiteOf(SP[k]);}}
@@ -721,7 +725,7 @@ const UPG=[
   {id:'cd',name:'Quick Fuses',txt:'-3% cooldowns',max:3,cost:350},{id:'hp',name:'Reinforced Frame',txt:'+10% chassis',max:5,cost:200},
   {id:'regen',name:'Self-Sealing Hoses',txt:'+0.1 chassis per second',max:3,cost:300},{id:'mag',name:'Magnetic Mudflaps',txt:'+10% Scrap pickup range',max:3,cost:150},
   {id:'luck',name:'Lucky Air Freshener',txt:'+5% luck',max:3,cost:300},{id:'gold',name:'Sponsor Deals',txt:'+10% Sponsor Cash',max:5,cost:200},
-  {id:'xp',name:'Telemetry',txt:'+5% Scrap value',max:5,cost:250},{id:'revive',name:'Spare Chassis',txt:'+1 revive per run',max:1,cost:1500},
+  {id:'xp',name:'Telemetry',txt:'+5% Scrap value',max:5,cost:250},{id:'revive',name:'Spare Chassis',txt:'+1 tow truck escape per run',max:1,cost:1500},
   {id:'reroll',name:'Pit Crew Hire',txt:'+1 Pit Stop reroll',max:3,cost:300},{id:'skip',name:'Push On Permit',txt:'+1 Push On skip',max:3,cost:200},
   {id:'banish',name:'Black Flags',txt:'+1 Black Flag banish',max:3,cost:300},{id:'armor',name:'Bull Bar Plating',txt:'+1 armor',max:2,cost:600},
   {id:'speed',name:'Lighter Body Panels',txt:'+3% top speed',max:3,cost:300},{id:'dur',name:'Long-Life Compounds',txt:'+5% duration',max:3,cost:250}];
@@ -777,7 +781,7 @@ const RULES={
   slip:{name:'Slipstream',txt:'Drifting charges Boost twice as fast. Top speed -10%.'},
   double:{name:'Double Down',txt:'Enemies have +50% HP and give twice the Scrap.'},
   wallet:{name:'Open Wallet',txt:'Sponsor Cash x1.5 this run, but Spare Parts no longer repair you.'}};
-const PCOL={spare:'#5bd16a',fuel:'#ff5a3c',emp:'#3ee0c8',magnet:'#e8402a',redlight:'#ff5a3c',rush:'#ffd23f',overdrive:'#ff8a1f',heir:'#ffd23f'};
+const PCOL={spare:'#5bd16a',fuel:'#ff5a3c',emp:'#f2eee4',magnet:'#3ee0c8',redlight:'#ff3a2a',rush:'#ffd23f',overdrive:'#5b8cff',heir:'#ffd23f'};
 const INV_BOSS={interstate:'harvester',forest:'pacecar',oval:'dragster',desert:'plow',mountain:'crusherboss',scrapyard:'commissioner',paradise:'warden',carpark:'semi',lastgarage:'flagship'};
 const stageBoss=()=>G.inv?INV_BOSS[G.stage]:STAGES[G.stage].boss;
 const COLL=[
@@ -944,7 +948,7 @@ const might=()=>(1+0.1*T('fuel')+0.05*M('might'))*(REG('glass')?1.5:1)*(H('rglov
 const projSpd=()=>1+0.1*T('bearings'), bonusBounce=()=>T('bearings')>=5?1:0, dur=()=>(1+0.1*T('runflat')+0.05*M('dur'))*DM('dur');
 const armor=()=>T('cage')+M('armor')+(G.driver==='bubba'?Math.floor(G.p.level/10):0), regen=()=>(G.rule==='magnet'?0:1)*0.2*T('radiator')+0.1*M('regen')+(G.rule==='magnet'?0:1)*DM('regen')*endure();
 const maxHp=()=>Math.round(110*(1+0.2*T('battery')+0.1*M('hp'))*DM('hp')*(REG('glass')?0.5:1)), xpMul=()=>(1+0.08*T('dashcam')+0.05*M('xp'))*(1+0.2*(G.heat||0))*(REG('rush')?1.3:1)*(H('pinkslip')?2:1)*(G.rule==='double'?2:1), luck=()=>0.1*T('dice')+0.05*M('luck')+(H('goldnut')?0.1:0);
-const magR=()=>34*(1+0.25*T('towmag')+0.1*M('mag'))*(G.relics.coil?1.5:1)*(G.rule==='magnet'?4:1), goldMul=()=>(1+0.1*T('decals')+0.1*M('gold'))*(G.weapons.some(w=>w.id==='drone'&&w.evo)?1.5:1);
+const magR=()=>30*(1+0.25*T('towmag')+0.1*M('mag'))*(G.relics.coil?1.5:1)*(G.rule==='magnet'?4:1), goldMul=()=>(1+0.1*T('decals')+0.1*M('gold'))*(G.weapons.some(w=>w.id==='drone'&&w.evo)?1.5:1);
 const chargeMul=()=>(G.driver==='rin'?2:1)*DM('charge')*(1+0.15*T('susp'))*(G.rule==='slip'?2:1), topMul=()=>(1+0.07*T('spoiler')+0.03*M('speed'))*DM('top')*(G.rule==='slip'?0.9:1)*endure(), gripMul=()=>(1+0.05*T('spoiler'))*(G.relics.chains?1.2:1)*(REG('wet')?0.6:1);
 const xpNeed=l=>l<20?5+(l-1)*10:5+19*10+(l-20)*13;
 const wstat=w=>w.union?UNIONS[w.union].st:w.evo?WEAPONS[w.id].evo.st:WEAPONS[w.id].lv[w.lv-1];
@@ -1136,6 +1140,9 @@ function tram(){SFX.play('tram');G.trams.push({y:G.p.y+rand(-LH*0.3,LH*0.3),warn
 /* ---------- combat ---------- */
 function hurt(e,amt,nx,ny,kb,src){
   if(e.dead||e.d.unkillable)return;
+  if(e.type==='armored'){if(src!=='ram'||(e.hitCD||0)>G.t)return;e.hitCD=G.t+0.35;e.hp-=1;e.flash=0.15;e.kx+=nx*(kb||0)*0.6;e.ky+=ny*(kb||0)*0.6;SFX.play('slam');G.shake=Math.max(G.shake,3);
+    burst(e.x,e.y,['#ffd23f','#d8d3c8','#fff2a8'],10,80);for(let i=0;i<3;i++)dropBolt(e.x+rand(-8,8),e.y+rand(-8,8),2);
+    if(e.hp<=0)kill(e);else toast('Armored Truck dented',e.hp+(e.hp>1?' more hits':' more hit')+' to crack it open');return;}
   let crit=false;
   if(src!=='tram'&&src!=='emp'){amt*=might();if(G.driver==='pole'&&speedFrac()>0.8)amt*=1+0.02*G.p.level;if(e.mark>0)amt*=2;if(amt>=1&&Math.random()<luck()){amt*=2;crit=true;}}
   if(crit&&src==='beam'&&G.weapons.some(w=>w.id==='beam'&&w.evo))e.frz=Math.max(e.frz,1.5);
@@ -1153,6 +1160,7 @@ function hurt(e,amt,nx,ny,kb,src){
   if(e.hp<=0)kill(e);
 }
 function kill(e){
+  if(e.type==='armored'){e.dead=true;manualSee('enemies','armored');armoredSpill(e);return;}
   e.dead=true;G.kills++;SFX.play('pop');if(e.type==='scooter')G.scooterK++;
   if(e.d.heir){dropHeir(e.d.heir,e.x,e.y);if(e.type==='getaway')secretFound('getaway','You caught the Getaway Car. It dropped the Checkered Cape.');}
   if(e.type==='camera'&&!G.sec.trap){if(e.lastSrc==='ram'&&speedFrac()>0.8){G.trapN++;if(G.trapN>=4){G.sec.trap=1;secretFound('trap','Four cameras rammed at full speed. The last one drops the Right Driving Glove.');dropHeir('rglove',e.x,e.y);}else if(G.trapN>=2)toast('Speed Trap '+G.trapN+' of 4','Keep ramming cameras above 80%. Do not get flashed.');}}manualSee('enemies',e.type);burst(e.x,e.y,e.boss?['#ffd23f','#e8402a','#8e8894']:['#a8653a','#7a4a2e','#8e8894'],e.boss?40:e.big?12:5,e.boss?140:70);
@@ -1285,6 +1293,7 @@ function updateWeapon(w,dt){
 
 /* ---------- update ---------- */
 function update(dt){
+  if(G.esc){towUpdate(dt);return;}
   const p=G.p;G.t+=dt;G.clampPrev=G.clampN;G.clampN=0;
   let ix=0,iy=0,auto=false;
   if(keys.has('a')||keys.has('arrowleft'))ix--;if(keys.has('d')||keys.has('arrowright'))ix++;
@@ -1320,6 +1329,12 @@ function update(dt){
     burst(p.x,p.y,['#ffd23f','#3d6fb6','#f2eee4'],18,120);
     if(G.weapons.find(w=>w.id==='oil'&&w.evo))igniteArea(p.x,p.y,140);}
   p.wasDrift=drift;
+  if(sf>0.4&&p.boostT<=0&&p.boost<100){const hx=p.vx/(sf*MAXS),hy=p.vy/(sf*MAXS);let dr=null;
+    for(const e of G.enemies){if(!e.big||e.dead||e.type==='recall')continue;const dx=e.x-p.x,dy=e.y-p.y;if(Math.abs(dx)>80||Math.abs(dy)>80)continue;const d=Math.hypot(dx,dy);if(d<e.r+p.r+2||d>e.r+52)continue;if((dx*hx+dy*hy)/d>0.88){dr=e;break;}}
+    if(dr){p.boost=Math.min(100,p.boost+28*chargeMul()*dt);p.draftT=0.2;
+      if(Math.random()<0.7)for(const sd of [-1,1])G.parts.push({x:p.x+Math.cos(p.h+Math.PI/2)*sd*7+rand(-2,2),y:p.y+Math.sin(p.h+Math.PI/2)*sd*7+rand(-2,2),vx:-p.vx*0.9,vy:-p.vy*0.9,life:.18,max:.18,c:'#f2eee4',s:1});
+      if(!G.taught.draft){G.taught.draft=1;toast('Slipstream!','Tailgating big vehicles at speed charges Boost');}}}
+  if(p.draftT>0)p.draftT-=dt;
   if(p.drifting)G.driftT+=dt;G.maxKmh=Math.max(G.maxKmh,speedFrac()*240);
   if(DM('battery')&&speedFrac()<0.08&&p.boostT<=0)p.boost=Math.min(100,p.boost+22*dt);
   if(DM('battery')&&p.boost>=100&&!drift&&speedFrac()<0.08&&!G.taught.batt){G.taught.batt=1;toast('Battery full','Drift and let go to Boost');}
@@ -1384,7 +1399,7 @@ function update(dt){
       continue;}
     let dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1;
     const ai=e.ai||e.d.ai;
-    if(d>far&&!e.boss&&!e.elite){if(ai==='line'||e.type==='camera'||ai==='sweep'||ai==='pacer'||ai==='ticket'){e.dead=true;continue;}
+    if(d>far&&!e.boss&&!e.elite&&ai!=='armored'){if(ai==='line'||e.type==='camera'||ai==='sweep'||ai==='pacer'||ai==='ticket'){e.dead=true;continue;}
       const a=(Math.hypot(p.vx,p.vy)>10?Math.atan2(p.vy,p.vx):rand(TAU))+rand(-1,1),R=Math.hypot(LW,LH)/2+16;e.x=p.x+Math.cos(a)*R;e.y=p.y+Math.sin(a)*R;continue;}
     let s=e.spd*(e.slow>0?0.5:1),mx=dx/d,my=dy/d;
     if(ignoredBy(e)){e.wa=(e.wa===undefined?rand(TAU):e.wa)+rand(-0.5,0.5)*dt;mx=Math.cos(e.wa);my=Math.sin(e.wa);s*=0.6;}
@@ -1423,6 +1438,7 @@ function update(dt){
     else if(ai==='cones'){e.stT-=dt;if(e.stT<=0&&d<220){e.stT=4.5;const cx=e.x+dx*0.45,cy=e.y+dy*0.45,c=chunk(Math.floor(cy/CH));for(let i=-3;i<=3;i++)c.cones.push({x:cx-my*i*7,y:cy+mx*i*7,dead:false});}}
     else if(ai==='ticket'){s=0;e.stT-=dt;if(e.stT<=0&&d<280){e.stT=7;spawn('clamper',e.x,e.y);}}
     else if(ai==='pacer'){const rd=road(e.y-20);mx=(rd[0]-e.x)*0.03;my=-1;const m=Math.hypot(mx,my);mx/=m;my/=m;s=230;if(e.y<p.y-LH)e.dead=true;}
+    else if(ai==='armored'){mx=e.vx;my=e.vy;e.life=(e.life===undefined?18:e.life)-dt;if(e.life<=0){e.dead=true;toast('The Armored Truck got away','Ram it 3 times above half speed next time');continue;}}
     else if(ai==='recall'){e.r=Math.min(Math.min(LW,LH)*0.55,26+(G.t-FINAL_T)*2.2);s=Math.max(e.spd,sf*MAXS*0.55);
       query(e.x,e.y,e.r,(o)=>{if(o!==e&&!o.boss)o.dead=true;});}
     if(e.frz>0)s=0;
@@ -1433,9 +1449,10 @@ function update(dt){
       if(kspd>70){hurt(e,12+kspd*0.1,0,0,0,'crash');e.kx*=-0.3;e.ky*=-0.3;if(!G.taught.crash){G.taught.crash=1;toast('Crash damage','Knock enemies into wrecks');}}}}});}
     if(d<e.r+p.r&&!ignoredBy(e)&&ai!=='clamp'&&!(p.air>0)){
       const rw=G.weapons.find(w=>w.id==='ram'||w.union==='launch'),rs=rw?wstat(rw):null;
-      const canRam=(!e.big||(rs&&rs.all))&&!e.d.unkillable&&(sf>(rs?rs.min:0.5)||(p.drifting&&G.driver==='rin')||(DM('crush')&&!e.big)||p.boostT>0);
+      const canRam=(!e.big||(rs&&rs.all))&&!e.d.unkillable&&(sf>(rs?rs.min:0.5)||(e.frz>0&&G.freezeT>0)||(p.drifting&&G.driver==='rin')||(DM('crush')&&!e.big)||p.boostT>0);
       if(p.boostT>0&&!e.d.unkillable){if((e.hc.ram||0)<=G.t){e.hc.ram=G.t+0.3;hurt(e,30+20*sf,-mx,-my,e.big?60:220,'ram');}}
       else if(canRam){if((e.hc.ram||0)<=G.t){e.hc.ram=G.t+0.25;hurt(e,10+14*Math.min(1.3,sf)+(rs?rs.dmg*Math.min(1.3,sf)*1.5:0),-mx,-my,200*(rs?rs.kb:1),'ram');if(rw&&rw.union)launchBurst(rs);p.s*=e.big?0.8:0.96;if(!G.taught.ram){G.taught.ram=1;toast('Ram!','Small enemies break when you hit them fast');}}}
+      else if(e.type==='armored'){p.s*=0.7;if(!G.taught.arm){G.taught.arm=1;toast('Too slow to dent it','Hit the Armored Truck above half speed');}}
       else if(damagePlayer(e.dmg,e.big?5:3)){p.s*=0.55;p.vx*=0.5;p.vy*=0.5;if(e.big&&!G.taught.big){G.taught.big=1;toast('Too big to ram','Zombie Sedans and DTP heavies hurt you back');}}
     }
   }
@@ -1448,7 +1465,8 @@ function update(dt){
   const mr=magR();
   for(const g of G.gems){const dx=p.x-g.x,dy=p.y-g.y,d=Math.hypot(dx,dy)||1;
     if(g.pull||d<mr){g.pull=true;g.sp=Math.max(g.sp,90)+500*dt;g.x+=dx/d*g.sp*dt;g.y+=dy/d*g.sp*dt;}
-    if(d<p.r+4){g.dead=true;p.xp+=g.v*xpMul();SFX.play('pick');}}
+    if(d<p.r+4){g.dead=true;const sb=spdBonus();p.xp+=g.v*xpMul()*sb;SFX.play('pick');
+      if(sb>1.15){if(Math.random()<0.6)burst(p.x,p.y,['#ffd23f','#fff2a8'],2,35);if(sb>1.3&&!G.taught.spdb){G.taught.spdb=1;toast('Speed bonus','Scrap is worth up to +50% when you grab it fast');}}}}
   while(p.xp>=xpNeed(p.level)){p.xp-=xpNeed(p.level);p.level++;G.pending++;}
   for(const k of G.pickups){k.t+=dt;if(k.kind!=='toolbox'&&k.t>40)k.dead=true;
     if(k.kind!=='toolbox'){const dx=p.x-k.x,dy=p.y-k.y,d=Math.hypot(dx,dy)||1;if(k.pull||d<mr*0.35){k.pull=true;k.sp=Math.max(k.sp||0,70)+300*dt;k.x+=dx/d*k.sp*dt;k.y+=dy/d*k.sp*dt;}}
@@ -1463,11 +1481,60 @@ function update(dt){
   const alive=a=>a.filter(o=>!o.dead);
   G.enemies=alive(G.enemies);G.proj=alive(G.proj);G.zones=alive(G.zones);G.gems=alive(G.gems);G.pickups=alive(G.pickups);G.eshots=alive(G.eshots);G.hooks=alive(G.hooks);G.bullets=alive(G.bullets);
   G.parts=G.parts.filter(q=>q.life>0);G.nums=G.nums.filter(n=>n.life>0);G.fx=G.fx.filter(f=>f.life>0);G.skids=G.skids.filter(s=>s.life>0);
-  if(p.hp<=0&&G.revives>0){G.revives--;p.hp=maxHp()*0.5;p.iframe=3;G.fx.push({type:'ring',x:p.x,y:p.y,r:70,life:.5,max:.5,c:'#5bd16a'});for(const e of G.enemies){const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy)||1;if(d<70&&!e.boss){e.kx+=dx/d*300;e.ky+=dy/d*300;}}toast('Spare Wheel!','Back on the road with half chassis');}
+  if(p.hp<=0&&G.revives>0){G.revives--;p.hp=1;startTow();return;}
   if(p.hp<=0){p.hp=0;endGame(false);return;}
   if(G.t>=winT()&&!G.endless){endGame(true);return;}
   if(G.state==='play'&&G.pending>0)openLevelUp();
 }
+const spdBonus=()=>1+0.5*clamp((speedFrac()-0.5)/0.5,0,1);
+function armoredSpill(e){const p=G.p;let n=0;const hw=LW/2+20,hh=LH/2+20;screenFx('#ffd23f',0.55,0.7);SFX.play('rush');G.shake=Math.max(G.shake,6);
+  burst(e.x,e.y,['#ffd23f','#fff2a8','#d8d3c8'],40,150);G.fx.push({type:'ring',x:e.x,y:e.y,r:80,life:.5,max:.5,c:'#ffd23f'});
+  for(let i=0;i<16;i++){const a=rand(TAU),d=rand(8,40);dropBolt(e.x+Math.cos(a)*d,e.y+Math.sin(a)*d,3);}
+  for(let i=0;i<5;i++){const a=rand(TAU),d=rand(6,30);G.pickups.push({kind:'cash',x:e.x+Math.cos(a)*d,y:e.y+Math.sin(a)*d,t:0,pull:true});}
+  for(const o of G.enemies)if(!o.dead&&!o.boss&&!o.elite&&!o.d.unkillable&&Math.abs(o.x-p.x)<hw&&Math.abs(o.y-p.y)<hh){n++;const x=o.x,y=o.y;hurt(o,99999,0,0,0,'emp');dropBolt(x,y,3);burst(x,y,['#ffd23f','#fff2a8'],4,60);}
+  for(const g of G.gems)g.pull=true;toast('Armored Truck cracked open!','Cash everywhere, and '+n+' enemies turned to scrap');}
+function startTow(){const p=G.p;G.esc={t:0,a:(p.h||0)+Math.PI+rand(-0.5,0.5),d:90,pull:0,failT:5.5};p.s=0;p.vx=p.vy=0;p.boostT=0;p.towT=0;
+  SFX.play('tow');screenFx('#e8402a',0.5,0.5);G.shake=5;toast('Wrecked! The DTP tow truck has you','Steer hard away from the truck to snap the chain');}
+function towUpdate(dt){const p=G.p,E=G.esc;E.t+=dt;
+  for(const q of G.parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=0.92;q.vy*=0.92;q.life-=dt;}G.parts=G.parts.filter(q=>q.life>0);
+  for(const f of G.fx)f.life-=dt;G.fx=G.fx.filter(f=>f.life>0);for(const n of G.nums){n.y-=25*dt;n.life-=dt;}G.nums=G.nums.filter(n=>n.life>0);
+  G.shake=Math.max(0,G.shake-dt*20);E.d=Math.max(24,E.d-150*dt);
+  let ix=0,iy=0;if(keys.has('a')||keys.has('arrowleft'))ix--;if(keys.has('d')||keys.has('arrowright'))ix++;if(keys.has('w')||keys.has('arrowup'))iy--;if(keys.has('s')||keys.has('arrowdown'))iy++;
+  ix+=joy.dx;iy+=joy.dy;const im=Math.hypot(ix,iy),ux=Math.cos(E.a),uy=Math.sin(E.a);
+  let away=0;if(im>0.1){const nx=ix/Math.max(1,im),ny=iy/Math.max(1,im);away=Math.max(0,-(nx*ux+ny*uy),Math.abs(-nx*uy+ny*ux)*0.45)*Math.min(1,im);}
+  else if(DM('auto'))away=0.6;
+  if(driftHeld())away+=0.3;away=Math.min(1,away);E.away=away;
+  if(E.d<=24){E.failT-=dt;E.pull=Math.max(0,E.pull+(away>0.1?away*dt/1.5:-0.2*dt));
+    const drag=away>0.25?8:30;p.x+=ux*drag*dt;p.y+=uy*drag*dt;p.h=E.a+Math.PI+(away>0.1?Math.sin(E.t*28)*0.25*away:0);
+    if(away>0.25&&Math.random()<0.7){G.parts.push({x:p.x-ux*5+rand(-3,3),y:p.y-uy*5+rand(-3,3),vx:-ux*30+rand(-15,15),vy:-uy*30+rand(-15,15),life:.5,max:.5,c:Math.random()<.5?'#8e8894':'#d8d3c8',s:2});if(G.skids.length<500)G.skids.push({x:p.x,y:p.y,life:6});}}
+  const tx=p.x+ux*E.d,ty=p.y+uy*E.d;
+  if(E.pull>=1){G.esc=null;p.hp=maxHp()*0.5;p.iframe=3;p.h=E.a+Math.PI;p.s=MAXS*1.1;p.vx=Math.cos(p.h)*p.s;p.vy=Math.sin(p.h)*p.s;p.boostT=0.6;
+    SFX.play('boost');G.shake=6;burst((p.x+tx)/2,(p.y+ty)/2,['#8e8894','#d8d3c8','#ffd23f'],24,140);G.fx.push({type:'ring',x:p.x,y:p.y,r:70,life:.5,max:.5,c:'#5bd16a'});
+    G.fx.push({type:'towoff',x:tx,y:ty,a:E.a,life:1.4,max:1.4});
+    for(const e of G.enemies){const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy)||1;if(d<80&&!e.boss){e.kx+=dx/d*300;e.ky+=dy/d*300;}}
+    toast('Chain snapped!','Back on the road with half chassis');}
+  else if(E.failT<=0){G.esc=null;p.hp=0;toast('Towed away','The DTP hauled you off to the crusher');endGame(false);}
+}
+function drawTow(){const p=G.p,E=G.esc,ux=Math.cos(E.a),uy=Math.sin(E.a),tx=p.x+ux*E.d,ty=p.y+uy*E.d;
+  const tense=E.away>0.25,c0=tense&&Math.floor(G.t*12)%2?'#ffd23f':'#8e8894';ctx.fillStyle=c0;
+  const ax=p.x+ux*6,ay=p.y+uy*6,bx=tx-ux*10,by=ty-uy*10,dd=Math.hypot(bx-ax,by-ay)||1,jit=tense?1:0;
+  for(let i=0;i<dd;i+=2)ctx.fillRect(Math.round(ax+(bx-ax)*i/dd+rand(-jit,jit)),Math.round(ay+(by-ay)*i/dd+rand(-jit,jit)),1,1);
+  spr('tow',tx,ty,E.a);
+  if(Math.floor(G.t*6)%2){ctx.fillStyle='#ff8a1f';ctx.fillRect(Math.round(tx)-1,Math.round(ty)-1,2,2);}}
+const hasW=id=>G.weapons.some(w=>w.id===id||(w.union&&(UNIONS[w.union].a===id||UNIONS[w.union].b===id)));
+function drawMods(x,y,a){const im=SP['car_'+G.driver];if(!im)return;const L=Math.floor(im.width/2),H2=Math.floor(im.height/2);
+  const q=Math.round(a/(TAU/16))*(TAU/16);ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.rotate(q);
+  const R=(c,x0,y0,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x0,y0,w,h);};
+  if(hasW('oil')){R('#0c0b0e',-L+1,-3,3,6);R('#2c2a33',-L+2,-2,1,4);R('#6e50aa',-L+2,-2,1,1);}
+  if(hasW('flame')){const f=Math.floor(G.t*16)%2;for(const sy of [-3,2]){R('#0c0b0e',-L-2,sy-1,4,3);R('#8e8894',-L-1,sy,3,1);R(f?'#ff8a1f':'#ffd23f',-L-3-f,sy,1+f,1);}}
+  if(hasW('ram')){R('#0c0b0e',L-1,-H2+1,4,H2*2-2);R('#d8d3c8',L,-H2+2,2,H2*2-4);R('#8e8894',L,-1,2,2);}
+  if(hasW('spikes'))for(const sx of [-L+3,L-6])for(const sy of [-H2-1,H2-1]){R('#0c0b0e',sx-1,sy,5,2);R('#d8d3c8',sx,sy,1,2);R('#d8d3c8',sx+2,sy,1,2);}
+  if(hasW('laser')){R('#e8402a',L-5,-H2,1,1);R('#e8402a',L-5,H2-1,1,1);}
+  if(hasW('gat')){R('#0c0b0e',-2,-2,8,3);R('#8e8894',-1,-1,6,1);R('#d8d3c8',4,-1,1,1);}
+  if(hasW('horn')&&!hasW('gat')){R('#0c0b0e',-3,-2,4,4);R('#ffd23f',-2,-1,2,2);}
+  if(hasW('drone')){const r=Math.floor(G.t*20)%2;R('#0c0b0e',-4,-3,5,5);R('#3ee0c8',-3,-2,3,3);R('#f2eee4',r?-5:-1,r?-4:-4,1,1);R('#f2eee4',r?-1:-5,r?2:2,1,1);}
+  if(G.odT>0){const b=Math.floor(G.t*8)%2;R('#0c0b0e',-L,-2,2,4);R(b?'#5b8cff':'#f2eee4',-L,-1,1,2);}
+  ctx.restore();}
 function coneDrop(x,y){const r=Math.random();
   const k=r<0.14?'spare':r<0.22?'fuel':r<0.24?'emp':r<0.26?'magnet':r<0.28?'redlight':r<0.295?'rush':r<0.31?'overdrive':null;
   if(k)G.pickups.push({kind:k,x,y,t:0});else if(r<0.45)G.pickups.push({kind:'cash',x,y,t:0});else if(r<0.7)dropBolt(x,y,1);}
@@ -1476,18 +1543,20 @@ function collect(k){
   if(k.kind==='spare'&&G.rule==='wallet'){G.cash+=10;toast('Open Wallet','Spare Parts sold for $10');}
   else if(k.kind==='spare'){p.hp=Math.min(maxHp(),p.hp+30);toast('Spare Parts','+30 chassis'+(DM('dent')&&G.dents?'. Dents hammered out.':''));G.dents=0;}
   else if(k.kind==='fuel'){p.boost=100;toast('Fuel Can','Boost meter full');}
-  else if(k.kind==='magnet'){screenFx('#e8402a',0.35,0.6);SFX.play('magnet');for(let i=0;i<3;i++)G.fx.push({type:'ring',x:p.x,y:p.y,r:Math.hypot(LW,LH)/2*(1-i*0.25),c:i%2?'#f2eee4':'#e8402a',life:.7+i*.2,max:.7+i*.2,inward:true});
+  else if(k.kind==='magnet'){screenFx('#3ee0c8',0.3,0.5);SFX.play('magnet');G.sweepT=1.6;G.fx.push({type:'sweeper',life:1.6,max:1.6,dir:p.vx<0?-1:1});
     for(const g of G.gems)if(Math.random()<0.3)burst(g.x,g.y,['#3fd0c0','#f2eee4'],1,20);
     nearChunks(p.y,c=>{for(const cn of c.cones)if(!cn.dead&&Math.abs(cn.x-p.x)<LW/2+30&&Math.abs(cn.y-p.y)<LH/2+30){cn.dead=true;burst(cn.x,cn.y,['#ff7a1a','#f2eee4'],4,50);coneDrop(cn.x,cn.y);}});
-    for(const g of G.gems)g.pull=true;for(const o of G.pickups)if(o.kind!=='toolbox')o.pull=true;toast('Junkyard Magnet','All Scrap and pickups pulled in. Cones on screen smashed.');}
-  else if(k.kind==='redlight'){for(const e of G.enemies)e.frz=8;G.freezeT=8;screenFx('#ff3a2a',0.45,0.5);SFX.play('freeze');G.fx.push({type:'ring',x:p.x,y:p.y,r:Math.hypot(LW,LH)/2,life:.6,max:.6,c:'#ff5a3c'});toast('Red Light','Everything stops for 8 seconds');}
-  else if(k.kind==='rush'){let n=0;const hw=LW/2+20,hh=LH/2+20;screenFx('#ffd23f',0.5,0.7);SFX.play('rush');
-    for(const e of G.enemies)if(!e.dead&&!e.boss&&!e.elite&&!e.d.unkillable&&Math.abs(e.x-p.x)<hw&&Math.abs(e.y-p.y)<hh){n++;const x=e.x,y=e.y;hurt(e,99999,0,0,0,'emp');dropBolt(x,y,3);if(Math.random()<0.25)G.pickups.push({kind:'cash',x,y,t:0});burst(x,y,['#ffd23f','#fff2a8'],5,60);}
-    for(const g of G.gems)g.pull=true;G.fx.push({type:'ring',x:p.x,y:p.y,r:Math.hypot(LW,LH)/2,life:.6,max:.6,c:'#ffd23f'});toast('Scrap Rush',n+' enemies turned to scrap');}
-  else if(k.kind==='overdrive'){G.odT=8;p.boostT=Math.max(p.boostT,8);p.boost=100;screenFx('#ff8a1f',0.4,0.5);SFX.play('overdrive');G.fx.push({type:'ring',x:p.x,y:p.y,r:90,life:.5,max:.5,c:'#ff8a1f'});toast('Overdrive!','8 seconds: untouchable, faster, and you wreck everything you hit');}
-  else if(k.kind==='emp'){const hw=LW/2+20,hh=LH/2+20;screenFx('#bff8ff',0.7,0.45);SFX.play('empblast');G.shake=Math.max(G.shake,3);for(const e of G.enemies)if(!e.dead&&!e.boss&&!e.elite&&Math.abs(e.x-p.x)<hw&&Math.abs(e.y-p.y)<hh){G.fx.push({type:'zap',pts:[[p.x,p.y],[(p.x+e.x)/2,(p.y+e.y)/2],[e.x,e.y]],life:.3,max:.3,c:'#bff8ff'});hurt(e,99999,0,0,0,'emp');}
-    G.fx.push({type:'ring',x:p.x,y:p.y,r:Math.hypot(LW,LH)/3,life:.35,max:.35,c:'#3ee0c8'});
-    G.fx.push({type:'ring',x:p.x,y:p.y,r:Math.hypot(LW,LH)/2,life:.5,max:.5,c:'#3d6fb6'});toast('EMP Pulse','Every normal enemy on screen wrecked');}
+    for(const g of G.gems)g.pull=true;for(const o of G.pickups)if(o.kind!=='toolbox')o.pull=true;toast('Street Sweeper','Every bit of Scrap vacuumed up. Cones on screen smashed.');}
+  else if(k.kind==='redlight'){for(const e of G.enemies){if(e.boss||e.dead)continue;if(ENF.has(e.type)){e.frz=8;if(e.att)e.att=false;}else e.slow=Math.max(e.slow,8);}G.freezeT=8;screenFx('#ff3a2a',0.45,0.5);SFX.play('freeze');G.fx.push({type:'ring',x:p.x,y:p.y,r:Math.hypot(LW,LH)/2,life:.6,max:.6,c:'#ff3a2a'});toast('Gridlock!','Every light is red: DTP units stop for 8 seconds and break at any speed. Wrecks crawl.');}
+  else if(k.kind==='rush'){const ha=Math.hypot(p.vx,p.vy)>10?Math.atan2(p.vy,p.vx):-Math.PI/2,sd=Math.random()<.5?1:-1,R0=Math.min(LW,LH)*0.42;
+    const tx=p.x+Math.cos(ha)*R0-Math.sin(ha)*sd*36,ty=p.y+Math.sin(ha)*R0+Math.cos(ha)*sd*36,ta=ha+sd*0.25;
+    spawn('armored',tx,ty,{hp:3,maxHp:3,vx:Math.cos(ta),vy:Math.sin(ta),a:ta});SFX.play('rush');screenFx('#ffd23f',0.3,0.4);
+    toast('Armored Truck spotted!','Ram it 3 times above half speed and it spills everything');}
+  else if(k.kind==='overdrive'){G.odT=10;screenFx('#5b8cff',0.4,0.5);SFX.play('overdrive');G.fx.push({type:'ring',x:p.x,y:p.y,r:90,life:.5,max:.5,c:'#5b8cff'});toast('Diplomatic Plates','10 seconds of immunity: the DTP ignores you, nothing hurts you, and you wreck whatever you hit');}
+  else if(k.kind==='emp'){let n=0;const hw=LW/2+20,hh=LH/2+20;screenFx('#f2eee4',0.55,0.45);SFX.play('empblast');G.shake=Math.max(G.shake,3);
+    for(const e of G.enemies)if(!e.dead&&!e.boss&&!e.elite&&!e.d.unkillable&&!ENF.has(e.type)&&e.type!=='armored'&&Math.abs(e.x-p.x)<hw&&Math.abs(e.y-p.y)<hh){n++;
+      G.fx.push({type:'driveoff',spr:e.d.spr,x:e.x,y:e.y,a:Math.atan2(e.y-p.y,e.x-p.x)+rand(-0.3,0.3),life:1.1,max:1.1});kill(e);}
+    G.fx.push({type:'ring',x:p.x,y:p.y,r:Math.hypot(LW,LH)/2,life:.5,max:.5,c:'#e8402a'});toast('Recall Notice',n+' wrecks recalled to the crusher. They left their Scrap behind.');}
   else if(k.kind==='cash'){G.cash+=Math.round(5*goldMul());}
   else if(k.kind==='toolbox')openChest();
   else if(k.kind==='heir')gainHeir(k.id);
@@ -1628,7 +1697,7 @@ function renderManual(){
   h+='<h3>Racing Trophies</h3>';for(const k in STAGES)h+=MAN.trophies[k]?`<div class="mrow"><b>${esc(STAGES[k].name)}</b><em>Found</em><span>Trophy collected.</span></div>`:`<div class="mrow unk"><b>${STAGES[k].secret&&!MAN.trophies.paradise?'???':esc(STAGES[k].name)}</b><em>Hidden</em><span>Somewhere far up or down the road.</span></div>`;
   h+='<h3>Tuning</h3>';
   for(const k of found(MAN.tuning,tk)){const P=TUNING[k];h+=MAN.tuning[k]?`<div class="mrow"><b>${icImg('t_'+k)}${esc(P.name)}</b><em>Tuning</em><span>${esc(P.txt)}</span></div>`:'<div class="mrow unk"><b>???</b><em>Tuning</em><span>Not found yet.</span></div>';}
-  h+='<h3>Enemies</h3>';for(const k in ET){if(k==='recall')continue;const E=ET[k];h+=MAN.enemies[k]?`<div class="mrow"><b>${esc(E.name)}</b><em>${E.boss?'Boss':E.elite?'Elite':DTP_TYPES.has(k)||['clamper','conelayer','ticket'].includes(k)?'DTP':'Rust Swarm'}</em><span>${esc(E.hint||'Wrecked at least once.')}</span></div>`:'<div class="mrow unk"><b>???</b><em>Enemy</em><span>Wreck one to add it.</span></div>';}
+  h+='<h3>Enemies</h3>';for(const k in ET){if(k==='recall')continue;const E=ET[k];h+=MAN.enemies[k]?`<div class="mrow"><b>${esc(E.name)}</b><em>${E.boss?'Boss':E.elite?'Elite':k==='armored'?'Bonus':DTP_TYPES.has(k)||['clamper','conelayer','ticket'].includes(k)?'DTP':'Rust Swarm'}</em><span>${esc(E.hint||'Wrecked at least once.')}</span></div>`:'<div class="mrow unk"><b>???</b><em>Enemy</em><span>Wreck one to add it.</span></div>';}
   h+='<h3>Road notes</h3><div class="mrow"><b>Interactions</b><em>Always on</em><span>Fire ignites oil. Lightning on oil stuns. Enemies knocked into wrecks take crash damage. Ramming scales with speed. Frozen enemies shatter for extra Scrap.</span></div>';
   $('#manualBody').innerHTML=h;
 }
@@ -1874,6 +1943,8 @@ function drawWorld(camX,camY){
     let a=e.d.norot?0:e.a;if(e.type==='roller')a=G.t*8;
     if(e.type==='camera'&&e.warn&&Math.floor(G.t*8)%2){ctx.fillStyle='rgba(232,64,42,0.4)';ctx.fillRect(Math.round(e.x-6),Math.round(e.y-6),12,12);}
     spr(e.d.spr,e.x,e.y,a,e.flash>0||(e.frz>0&&Math.floor(G.t*4)%2===1));
+    if(e.frz>0&&G.freezeT>0&&ENF.has(e.type)){const x=Math.round(e.x),y=Math.round(e.y-e.r-7);ctx.fillStyle='#0c0b0e';ctx.fillRect(x-2,y-1,5,5);ctx.fillStyle=Math.floor(G.t*4)%2?'#ff3a2a':'#a8261a';ctx.fillRect(x-1,y,3,3);}
+    if(e.type==='armored'){const x=Math.round(e.x),y=Math.round(e.y-e.r-6);for(let i=0;i<3;i++){ctx.fillStyle='#0c0b0e';ctx.fillRect(x-7+i*5,y-1,4,4);ctx.fillStyle=i<e.hp?'#ffd23f':'#4a4650';ctx.fillRect(x-6+i*5,y,2,2);}}
     if(e.st===1&&(e.d.ai==='dash'||e.d.ai==='semi'||e.d.ai==='tow'||e.d.ai==='boss')){ctx.fillStyle='#ffd23f';ctx.fillRect(Math.round(e.x)-1,Math.round(e.y-e.r-6),2,3);}
     if((e.elite||e.big)&&e.hp<e.maxHp){const w=Math.round(e.r*2),f=Math.max(0,e.hp/e.maxHp);ctx.fillStyle='#000';ctx.fillRect(Math.round(e.x-w/2),Math.round(e.y-e.r-4),w,2);ctx.fillStyle='#e8402a';ctx.fillRect(Math.round(e.x-w/2),Math.round(e.y-e.r-4),Math.round(w*f),2);}}
   for(const e of G.enemies)if(e.d.ai==='tow'&&e.st===1){ctx.fillStyle='#ffd23f';const dx=e.tx-e.x,dy=e.ty-e.y,d=Math.hypot(dx,dy)||1;for(let i=0;i<d;i+=5)ctx.fillRect(Math.round(e.x+dx/d*i),Math.round(e.y+dy/d*i),1,1);}
@@ -1888,7 +1959,8 @@ function drawWorld(camX,camY){
   if(p.boostT>0){ctx.globalAlpha=0.35;spr('car_'+G.driver,p.x-p.vx*0.04,p.y-p.vy*0.04,p.h||0.0001,true);ctx.globalAlpha=1;}
   const blink=p.iframe>0&&p.boostT<=0&&Math.floor(G.t*20)%2===0;
   ctx.fillStyle='rgba(0,0,0,0.4)';ctx.fillRect(Math.round(p.x-6),Math.round(p.y+3),12,3);
-  spr('car_'+G.driver,p.x,p.y-(p.air>0?Math.sin(p.air/(p.airMax||0.75)*Math.PI)*9:0),p.h||0.0001,blink);
+  {const cy=p.y-(p.air>0?Math.sin(p.air/(p.airMax||0.75)*Math.PI)*9:0);spr('car_'+G.driver,p.x,cy,p.h||0.0001,blink);if(!blink)drawMods(p.x,cy,p.h||0.0001);}
+  if(G.esc)drawTow();
   if(H('goldnut')&&H('silvernut')){const R2=30*area();ctx.fillStyle='#ffd23f';for(let i=0;i<6;i++){const a=G.wheelA+i*TAU/6;ctx.fillRect(Math.round(p.x+Math.cos(a)*R2)-2,Math.round(p.y+Math.sin(a)*R2)-2,4,4);}}
   {const ww=G.weapons.find(w=>w.id==='wrench');if(ww){const st=wstat(ww);for(const o of wrenchPos(st))spr('wrench',o.x,o.y,G.t*12);}}
   {const tw=G.weapons.find(w=>w.union==='tirechanger');if(tw){for(const o of tctPos(wstat(tw)))spr('hubcap',o.x,o.y,G.t*14);}}
@@ -1905,7 +1977,14 @@ function drawWorld(camX,camY){
   for(const q of G.parts){ctx.globalAlpha=Math.max(0,Math.min(1,q.life/q.max*1.5));ctx.fillStyle=q.c;ctx.fillRect(Math.round(q.x),Math.round(q.y),q.s,q.s);}ctx.globalAlpha=1;
   {const bw=G.weapons.find(w=>w.id==='beam');if(bw){const s2=bw.evo?WEAPONS.beam.evo.st:WEAPONS.beam.lv[bw.lv-1],p=G.p,ox=p.x+Math.cos(p.h)*8,oy=p.y+Math.sin(p.h)*8,L=s2.len*area();
     ctx.fillStyle=bw.evo?'rgba(200,240,255,0.07)':'rgba(255,242,168,0.06)';ctx.beginPath();ctx.moveTo(ox,oy);ctx.arc(ox,oy,L,p.h-s2.half,p.h+s2.half);ctx.closePath();ctx.fill();}}
-  for(const f of G.fx){const a=Math.max(0,f.life/f.max);if(f.type==='line'||f.type==='zap'){ctx.strokeStyle=f.c||'#8ff0e4';ctx.globalAlpha=a;ctx.lineWidth=1;ctx.beginPath();f.pts.forEach((q,i)=>{const jx=f.type==='zap'&&i>0?rand(-2,2):0,jy=f.type==='zap'&&i>0?rand(-2,2):0;if(i)ctx.lineTo(q[0]+jx,q[1]+jy);else ctx.moveTo(q[0],q[1]);});ctx.stroke();ctx.globalAlpha=1;continue;}
+  for(const f of G.fx){const a=Math.max(0,f.life/f.max);
+    if(f.type==='driveoff'){const k=1-a,dx=Math.cos(f.a)*k*k*260,dy=Math.sin(f.a)*k*k*260;ctx.globalAlpha=Math.min(1,a*1.6);spr(f.spr,f.x+dx,f.y+dy,f.a);ctx.globalAlpha=1;
+      if(Math.random()<0.4)G.parts.push({x:f.x+dx,y:f.y+dy,vx:rand(-8,8),vy:rand(-8,8),life:.35,max:.35,c:'#8e8894',s:2});continue;}
+    if(f.type==='towoff'){const k=1-a;spr('tow',f.x+Math.cos(f.a)*k*k*240,f.y+Math.sin(f.a)*k*k*240,f.a);continue;}
+    if(f.type==='sweeper'){const p0=G.p,k=1-a,x=p0.x-f.dir*(LW/2+30)+f.dir*k*(LW+60),y=p0.y+16;spr('sweeper',x,y,f.dir<0?Math.PI:0.0001);
+      const sp=Math.floor(G.t*20)%2;for(const sy of [-5,5]){ctx.fillStyle=sp?'#d8d3c8':'#8e8894';ctx.fillRect(Math.round(x+f.dir*7)-2,Math.round(y+sy)-2,4,4);ctx.fillStyle='#4a4650';ctx.fillRect(Math.round(x+f.dir*7)-(sp?1:0),Math.round(y+sy)-1,1,2);}
+      if(Math.random()<0.9)G.parts.push({x:x-f.dir*8,y:y+rand(-6,6),vx:-f.dir*rand(20,60),vy:rand(-20,20),life:.5,max:.5,c:Math.random()<.5?'#c8b89a':'#8e8894',s:2});continue;}
+    if(f.type==='line'||f.type==='zap'){ctx.strokeStyle=f.c||'#8ff0e4';ctx.globalAlpha=a;ctx.lineWidth=1;ctx.beginPath();f.pts.forEach((q,i)=>{const jx=f.type==='zap'&&i>0?rand(-2,2):0,jy=f.type==='zap'&&i>0?rand(-2,2):0;if(i)ctx.lineTo(q[0]+jx,q[1]+jy);else ctx.moveTo(q[0],q[1]);});ctx.stroke();ctx.globalAlpha=1;continue;}
     if(f.type==='beam'){const ox=f.x,oy=f.y;ctx.fillStyle=`rgba(${f.c||'255,242,168'},${0.10*a})`;ctx.beginPath();ctx.moveTo(ox,oy);ctx.arc(ox,oy,f.len,f.a-f.half,f.a+f.half);ctx.closePath();ctx.fill();ctx.fillStyle=`rgba(255,255,230,${0.08*a})`;ctx.beginPath();ctx.moveTo(ox,oy);ctx.arc(ox,oy,f.len*0.6,f.a-f.half*0.5,f.a+f.half*0.5);ctx.closePath();ctx.fill();}
     if(f.type==='ring'){ctx.strokeStyle=f.c||'#ffd23f';ctx.globalAlpha=a;ctx.lineWidth=2;ctx.beginPath();ctx.arc(f.inward?G.p.x:f.x,f.inward?G.p.y:f.y,Math.max(1,f.inward?f.r*a:f.r*(1-a*0.5)),0,TAU);ctx.stroke();ctx.globalAlpha=1;}}
   for(const n of G.nums)digits(n.v,n.x,n.y,n.life>0.15?'#f2eee4':'#a9a3b3');
@@ -1928,13 +2007,18 @@ function draw(){
   if(p.hitT>0){ctx.fillStyle=`rgba(232,64,42,${p.hitT})`;ctx.fillRect(0,0,LW,LH);}
   if(G.sfx&&G.sfx.t>0){ctx.globalAlpha=G.sfx.a*(G.sfx.t/G.sfx.max);ctx.fillStyle=G.sfx.c;ctx.fillRect(0,0,LW,LH);ctx.globalAlpha=1;}
   if(G.freezeT>0){ctx.fillStyle=`rgba(255,58,42,${0.06+0.04*Math.sin(G.t*8)})`;ctx.fillRect(0,0,LW,LH);}
-  if(G.odT>0){const a=0.25+0.15*Math.sin(G.t*14);const g=ctx.createRadialGradient(LW/2,LH/2,Math.min(LW,LH)*0.35,LW/2,LH/2,Math.max(LW,LH)*0.75);g.addColorStop(0,'rgba(255,138,31,0)');g.addColorStop(1,`rgba(255,90,20,${a})`);ctx.fillStyle=g;ctx.fillRect(0,0,LW,LH);
-    ctx.fillStyle='#000a';ctx.fillRect(Math.round(LW/2-40),LH-6-Math.round(($('#dash').offsetHeight+30)/S),80,4);ctx.fillStyle='#ff8a1f';ctx.fillRect(Math.round(LW/2-40),LH-6-Math.round(($('#dash').offsetHeight+30)/S),Math.round(80*G.odT/8),4);}
+  if(G.odT>0){const a=0.22+0.12*Math.sin(G.t*10);const g=ctx.createRadialGradient(LW/2,LH/2,Math.min(LW,LH)*0.35,LW/2,LH/2,Math.max(LW,LH)*0.75);g.addColorStop(0,'rgba(91,140,255,0)');g.addColorStop(1,`rgba(60,100,255,${a})`);ctx.fillStyle=g;ctx.fillRect(0,0,LW,LH);}
+  {let by=LH-6-Math.round(($('#dash').offsetHeight+30)/S);const bar=(t,max,c,lab)=>{const x=Math.round(LW/2-40);ctx.fillStyle='#000a';ctx.fillRect(x,by,80,4);ctx.fillStyle=c;ctx.fillRect(x,by,Math.round(80*Math.max(0,t)/max),4);ctx.fillStyle='#f2eee4';ctx.font='8px Silkscreen, monospace';ctx.textAlign='center';ctx.fillText(lab,Math.round(LW/2),by-2);by-=14;};
+    if(G.odT>0)bar(G.odT,10,'#5b8cff','DIPLOMATIC PLATES');if(G.freezeT>0)bar(G.freezeT,8,'#ff3a2a','GRIDLOCK');}
+  if(G.esc){const E=G.esc,w=Math.min(160,LW-40),x=Math.round((LW-w)/2),y=Math.round(LH*0.6);ctx.fillStyle='#000c';ctx.fillRect(x-4,y-14,w+8,26);
+    ctx.fillStyle='#f2eee4';ctx.font='8px Silkscreen, monospace';ctx.textAlign='center';ctx.fillText(E.d>24?'TOW TRUCK INCOMING':'STEER AWAY TO SNAP THE CHAIN',Math.round(LW/2),y-4);
+    ctx.fillStyle='#2c2a33';ctx.fillRect(x,y,w,5);ctx.fillStyle=E.away>0.25?'#ffd23f':'#8e8894';ctx.fillRect(x,y,Math.round(w*Math.min(1,E.pull)),5);
+    ctx.fillStyle='#e8402a';ctx.fillRect(x,y+7,Math.round(w*Math.max(0,E.failT)/5.5),2);}
   const bosses=G.enemies.filter(e=>e.boss&&e.type!=='recall');
   if(bosses.length){const b=bosses[0],w=Math.min(200,LW-40),x=Math.round((LW-w)/2),y=Math.round(($('#hud').getBoundingClientRect().bottom||40)/S+16);
     ctx.fillStyle='#000';ctx.fillRect(x-1,y-1,w+2,6);ctx.fillStyle='#e8402a';ctx.fillRect(x,y,Math.round(w*Math.max(0,b.hp/b.maxHp)),4);
     ctx.fillStyle='#f2eee4';ctx.font='8px Silkscreen, monospace';ctx.textAlign='center';ctx.fillText(b.d.name.toUpperCase(),Math.round(LW/2),y-3);}
-  for(const e of G.enemies)if(e.boss||e.elite)edgeArrow(e.x-camX,e.y-camY,'#e8402a');
+  for(const e of G.enemies)if(e.boss||e.elite)edgeArrow(e.x-camX,e.y-camY,'#e8402a');else if(e.type==='armored')edgeArrow(e.x-camX,e.y-camY,'#ffd23f');
   for(const k of G.pickups)if(k.kind==='toolbox'||k.kind==='heir')edgeArrow(k.x-camX,k.y-camY,'#ffd23f');else if(PCOL[k.kind]&&Math.hypot(k.x-p.x,k.y-p.y)<LH*1.6)edgeArrow(k.x-camX,k.y-camY,PCOL[k.kind]);
   for(const it of G.items)if(!it.found&&it.kind==='offramp')edgeArrow(it.x-camX,it.y-camY,'#3ee0c8');
   for(const it of G.items)if(!it.found&&(it.kind==='relic'?Math.hypot(it.x-p.x,it.y-p.y)<LH*2.5||G.relics.gps:G.relics.gps))edgeArrow(it.x-camX,it.y-camY,it.kind==='relic'?'#b06cff':'#ffd23f');
@@ -1957,9 +2041,9 @@ function frame(now){
   if(!G)drawMenu(dt);
   else{if(G.state==='play'){let sd=dt;if(G.slowT>0){G.slowT-=dt;sd=dt*0.35;}update(sd);updateHud(dt);
       if(G&&G.sfx&&G.sfx.t>0)G.sfx.t-=dt;if(G&&G.freezeT>0)G.freezeT-=sd;
-      if(G&&G.odT>0){G.odT-=sd;const p=G.p;p.boostT=Math.max(p.boostT,Math.min(0.3,G.odT));if(Math.random()<0.8)burst(p.x-Math.cos(p.h)*7,p.y-Math.sin(p.h)*7,['#ff8a1f','#ffd23f','#e8402a'],2,40);
+      if(G&&G.odT>0&&!G.esc){G.odT-=sd;const p=G.p;if(Math.random()<0.6)burst(p.x-Math.cos(p.h)*7,p.y-Math.sin(p.h)*7,['#5b8cff','#f2eee4','#e8402a'],2,30);
         query(p.x,p.y,p.r+12,e=>{if(e.dead||(e.odCD||0)>G.t)return;e.odCD=G.t+0.25;const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy)||1;hurt(e,e.boss?40:120,dx/d,dy/d,90,'ram');});
-        if(G.odT<=0)toast('Overdrive over','Back to normal');}
+        if(G.odT<=0)toast('Diplomatic Plates expired','The DTP can see you again');}
       if(G&&G.auraT>0){G.auraT-=dt;if(Math.random()<0.6)burst(G.p.x+rand(-9,9),G.p.y+rand(-9,9),['#ffd23f','#fff2a8'],1,25);}}draw();}
   requestAnimationFrame(frame);
 }
