@@ -215,7 +215,7 @@ details ul{margin:8px 0 0;padding-left:18px;display:grid;gap:5px;line-height:1.4
     <div class="regs" id="regs"></div>
     <div class="row" id="startRow"><button class="btn" id="start" type="button">Start engine</button><button class="ghost" id="garageBtn" type="button">Garage</button><button class="ghost" id="manualBtn" type="button">Manual</button><span class="controls" id="best"></span></div>
     <p class="controls only-touch"><b>Left thumb:</b> drag anywhere to steer. The car turns toward where you drag and keeps its momentum. <b>Right thumb:</b> hold the Drift button to slide through corners and charge Boost, then let go with a full meter for a burst where nothing can hurt you. Above 50% speed you ram small enemies; big ones still hurt. Tap II to pause. Works held either way; sideways shows more road.</p>
-    <p class="controls only-keys">Steer with <kbd>WASD</kbd> or arrows. Hold <kbd>Space</kbd> or <kbd>Shift</kbd> to drift; let go with a full Boost meter for an invulnerable burst. Above 50% speed you ram small enemies; big ones still hurt. <kbd>Esc</kbd> pauses. On a phone, drag to steer and hold the Drift button.</p>
+    <p class="controls only-keys">Steer with <kbd>WASD</kbd> or arrows. Hold <kbd>Space</kbd> or <kbd>Shift</kbd> to drift; let go with a full Boost meter for an invulnerable burst. Above 50% speed you ram small enemies; big ones still hurt. <kbd>Esc</kbd> pauses. On level-ups press <kbd>1</kbd> to <kbd>4</kbd>, or click a card and press <kbd>Enter</kbd>. <kbd>Enter</kbd> starts a run, and <kbd>F</kbd> goes full screen. On a phone, drag to steer and hold the Drift button.</p>
     <div class="opts">
       <label class="opt">Steering
         <select id="optSteer"><option value="hybrid">Hybrid momentum (doc)</option><option value="classic">Classic 8-way (for comparison)</option></select></label>
@@ -325,7 +325,7 @@ details ul{margin:8px 0 0;padding-left:18px;display:grid;gap:5px;line-height:1.4
 (()=>{
 "use strict";
 const $=s=>document.querySelector(s);
-const TOUCH=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);if(TOUCH)document.body.classList.add('touch');
+const TOUCH=matchMedia('(pointer:coarse)').matches;if(TOUCH)document.body.classList.add('touch');
 const TAU=Math.PI*2, FINAL_T=1200, WIN_T=1260;
 const winT=()=>FINAL_T+(G&&G.heat>=10?120:60);
 const cv=$('#game'), ctx=cv.getContext('2d');
@@ -866,9 +866,14 @@ const driftHeld=()=>keys.has(' ')||keys.has('shift')||keys.has('k')||driftTouch;
 addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();keys.add(k);
   if(G&&G.state==='play'&&['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
+  const typing=e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+  if(k==='f'&&!typing){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}catch(_){}}
+  if(k==='enter'&&!typing&&!e.repeat){const open=s=>!$(s).hidden;
+    if(!G&&open('#menu')&&!open('#garage')&&!open('#manualOv')){e.preventDefault();$('#start').click();return;}
+    if(G&&G.state==='over'&&open('#over')&&!open('#garage')){e.preventDefault();$('#again').click();return;}}
   if(!G)return;
   if(k==='escape'||k==='p'){if(G.state==='play'||G.state==='paused')togglePause();}
-  if(G.state==='levelup'&&['1','2','3','4'].includes(k))pickChoice(+k-1,true);
+  if(G.state==='levelup'&&['1','2','3','4'].includes(k)&&!$('#cards').classList.contains('locked'))pickChoice(+k-1,true);
   if(G.state==='levelup'&&k==='enter'&&G.sel!=null){e.preventDefault();pickChoice(G.sel,true);}
   if(G.state==='chest'&&k==='enter'){e.preventDefault();closeChest();}
 });
