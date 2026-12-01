@@ -54,7 +54,7 @@ body{background:var(--asphalt);color:var(--paint);font-family:var(--display);fon
 .ic.gold{filter:drop-shadow(0 0 2px #ffd23f) drop-shadow(0 0 4px #ff8a1f);animation:icpulse 1.6s ease-in-out infinite}
 @keyframes icpulse{50%{filter:drop-shadow(0 0 4px #fff2a8) drop-shadow(0 0 8px #ffd23f)}}
 .card .nm .ic{width:28px;height:28px;margin:-4px 6px 0 0}
-div.card.evo{display:block} div.card.evo>span{display:block;margin-top:4px}
+div.card{display:block} div.card>span{display:block;margin-top:4px}
 .card .ic.big{width:72px;height:72px;display:block;margin:6px auto 10px}
 .mrow b .ic{width:20px;height:20px;margin:-3px 6px 0 0}
 .mrow .evo .ic{width:18px;height:18px;margin:-3px 4px 0 0}
@@ -104,6 +104,9 @@ div.card.evo{display:block} div.card.evo>span{display:block;margin-top:4px}
 .mrow b{font:700 17px var(--display)} .mrow.unk b{color:var(--dim)}
 .mrow span{grid-column:1/-1;font-size:13px;color:var(--dim)} .mrow em{font-style:normal;font:11px var(--label);color:var(--scrap)}
 .mrow .evo{color:var(--hivis)}
+.ctrls{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;color:var(--dim);align-items:center}
+.ctrls span:nth-child(odd){color:var(--paint);white-space:nowrap}
+.ctrls kbd{margin-right:2px}
 .driftbtn{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(120px + env(safe-area-inset-bottom,0px));width:96px;height:96px;border-radius:50%;border:3px solid var(--hivis);background:#000a;color:var(--hivis);font:700 16px var(--display);touch-action:none;display:none}
 body.touch .driftbtn{display:block}
 .driftbtn.on{background:var(--hivis);color:#111}
@@ -270,6 +273,9 @@ details ul{margin:8px 0 0;padding-left:18px;display:grid;gap:5px;line-height:1.4
       <label class="opt"><span>Turn speed <b id="turnV"></b></span><input type="range" id="pTurn" min="2" max="8" step="0.2"></label>
       <label class="opt"><span>Grip <b id="gripV"></b></span><input type="range" id="pGrip" min="3" max="22" step="1"></label>
     </div>
+    <div class="gh">Controls</div>
+    <div class="ctrls only-keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows</span><span>Steer</span><span><kbd>Space</kbd> or <kbd>Shift</kbd></span><span>Hold to drift. Let go with a full Boost meter to boost</span><span><kbd>1</kbd> to <kbd>4</kbd>, <kbd>Enter</kbd></span><span>Pick and install an upgrade</span><span><kbd>Esc</kbd> or <kbd>P</kbd></span><span>Pause and resume</span><span><kbd>F</kbd></span><span>Full screen</span></div>
+    <div class="ctrls only-touch"><span>Left thumb</span><span>Drag anywhere to steer</span><span>Right thumb</span><span>Hold Drift to slide. Let go with a full Boost meter to boost</span><span>II button</span><span>Pause and resume</span></div>
     <div class="cards" id="pauseBody"></div>
     <div class="row"><button class="btn" id="resume" type="button">Resume</button><button class="ghost" id="defaults" type="button">Reset handling</button><button class="ghost" id="manualBtn2" type="button">Manual</button><button class="ghost" id="quit" type="button">Restart run</button><button class="ghost" id="quitMenu" type="button">Quit to menu</button></div>
   </div>
