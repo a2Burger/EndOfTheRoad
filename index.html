@@ -1102,12 +1102,13 @@ function spawn(type,x,y,o={}){
   e.maxHp=e.hp;{const snd=type==='bus'?'bus':type==='tow'?'tow':type==='steam'?'steam':type==='getaway'?'getaway':type==='pacer'?'pacer':type==='scooter'?'scoot':type==='sedan'?'sedan':d.boss&&type!=='recall'?'bossin':null;if(snd)SFX.play(snd);}if(e.elite&&G.heat>=7&&type!=='getaway')e.shield=true;Object.assign(e,o);G.enemies.push(e);return e;
 }
 function spawnAt(type){const [x,y]=edgePos();return spawn(type,x,y);}
+const purCap=()=>Math.min(100,25+G.t/12);
 function spawnLogic(dt){
-  const p=G.p,t=X('pursuit')&&(G.t<FINAL_T||G.endless)?Math.min(1200,40+Math.max(G.pur,Math.min(50,G.t/24))*9.6):G.t;
-  if(X('pursuit')){const sf=speedFrac();if(sf>0.8)G.pur+=1.6*dt;else if(sf<0.4)G.pur-=0.7*dt;G.pur=clamp(G.pur,0,100);}
+  const p=G.p,t=X('pursuit')&&(G.t<FINAL_T||G.endless)?Math.min(1200,40+Math.max(G.pur,Math.min(50,G.t/24))*8):G.t;
+  if(X('pursuit')){const sf=speedFrac();if(sf>0.8)G.pur+=0.5*dt;else if(sf<0.4)G.pur-=0.8*dt;G.pur=clamp(G.pur,0,purCap());}
   const rate=t>=FINAL_T&&!G.endless?6:0.5*(Math.min(20,0.7+t/45)+(t<300?0.6+t/75:Math.min(20,4.6+(t-300)/60)));
   G.spawnAcc+=rate*dt*(REG('safety')?0.7:1)*(REG('rush')?1.8:1)*(H('pinkslip')?2:1);
-  while(G.spawnAcc>=1){G.spawnAcc--;if(G.enemies.length<Math.min(380,70+t*0.8))spawn(pickType(t));}
+  while(G.spawnAcc>=1){G.spawnAcc--;if(G.enemies.length<Math.min(380,70+Math.min(t,G.t+120)*0.8))spawn(pickType(t));}
   {const t=G.t;
   if(t>=G.nextRoller&&(t<FINAL_T||G.endless)){G.nextRoller=t+Math.max(9,20-t/60);
     const n=5+Math.floor(t/90),[sx,sy]=edgePos(),dx=p.x-sx,dy=p.y-sy,d=Math.hypot(dx,dy),nx=-dy/d,ny=dx/d;
@@ -1120,8 +1121,8 @@ function spawnLogic(dt){
     toast(ty==='tow'?'Elite: Tow Truck':'Elite: Steamroller',ty==='tow'?'Its hook drags you in. Boost breaks free.':'It flattens your oil and fire. Drops a Toolbox.');}
   }
   stageUpdate(dt);
-  for(const ev of eventList)if(t>=ev.t&&!G.events[ev.id]){G.events[ev.id]=1;ev.fn();}
-  for(const [wt,msg] of waveNames)if(t>=wt&&!G.events['w'+wt]){G.events['w'+wt]=1;toast(msg);}
+  for(const ev of eventList)if(G.t>=ev.t&&!G.events[ev.id]){G.events[ev.id]=1;ev.fn();}
+  for(const [wt,msg] of waveNames)if(G.t>=wt&&!G.events['w'+wt]){G.events['w'+wt]=1;toast(msg);}
 }
 function stageUpdate(dt){const st=G.stage,p=G.p,t=G.t;
   if(t>=600&&!G.events.rule&&(PROF.rulebook||PROF.testAll)&&G.state==='play'){G.events.rule=1;openRulebook();return;}
@@ -1185,14 +1186,14 @@ function hurt(e,amt,nx,ny,kb,src){
   if(e.hp<=0)kill(e);
 }
 function kill(e){
-  if(X('pursuit')&&!e.dead){G.pur=Math.min(100,G.pur+(ENF.has(e.type)?1.2:e.lastSrc==='ram'?0.5:0.06));}
+  if(X('pursuit')&&!e.dead){G.pur=Math.min(purCap(),G.pur+(ENF.has(e.type)?0.15:e.lastSrc==='ram'?0.05:0));}
   if(e.type==='armored'){e.dead=true;manualSee('enemies','armored');armoredSpill(e);return;}
   e.dead=true;G.kills++;SFX.play('pop');if(e.type==='scooter')G.scooterK++;
   if(e.d.heir){dropHeir(e.d.heir,e.x,e.y);if(e.type==='getaway')secretFound('getaway','You caught the Getaway Car. It dropped the Checkered Cape.');}
   if(e.type==='camera'&&!G.sec.trap){if(e.lastSrc==='ram'&&speedFrac()>0.8){G.trapN++;if(G.trapN>=4){G.sec.trap=1;secretFound('trap','Four cameras rammed at full speed. The last one drops the Right Driving Glove.');dropHeir('rglove',e.x,e.y);}else if(G.trapN>=2)toast('Speed Trap '+G.trapN+' of 4','Keep ramming cameras above 80%. Do not get flashed.');}}manualSee('enemies',e.type);burst(e.x,e.y,e.boss?['#ffd23f','#e8402a','#8e8894']:['#a8653a','#7a4a2e','#8e8894'],e.boss?40:e.big?12:5,e.boss?140:70);
   let xp=e.xp;if(e.mark>0)xp*=2;if(e.frz>0&&!e.boss){xp*=2;if(!G.taught.shatter){G.taught.shatter=1;toast('Shatter!','Frozen enemies drop extra Scrap');}}
   if(Math.random()<0.03)G.pickups.push({kind:'cash',x:e.x+3,y:e.y,t:0});
-  if((X('pursuit')||X('damage'))&&Math.random()<(e.big?0.12:0.006))G.pickups.push({kind:'spare',x:e.x-3,y:e.y,t:0});
+  if((X('pursuit')||X('damage'))&&Math.random()<(e.big?0.04:0.002))G.pickups.push({kind:'spare',x:e.x-3,y:e.y,t:0});
   if(xp>=50)G.gems.push({x:e.x,y:e.y,v:50,pull:false,sp:0});else if(xp>=10)G.gems.push({x:e.x,y:e.y,v:10,pull:false,sp:0});else dropBolt(e.x,e.y,xp);
   if(e.elite||e.boss){const kd=REG('safety')&&G.t<300?'spare':'toolbox';if(kd==='toolbox'&&X('strip'))G.strips.push({x:e.x,y:e.y,a:e.a,spr:e.d.spr,r:e.r,prog:0});else G.pickups.push({kind:kd,x:e.x,y:e.y,t:0});if(e.boss)G.shake=6;}
 }
@@ -1385,7 +1386,7 @@ function update(dt){
     for(const rp of c.ramps)if(!(p.air>0)&&Math.abs(p.x-rp.x)<7&&Math.abs(p.y-rp.y)<6&&speedFrac()>0.45){p.air=0.75;p.iframe=Math.max(p.iframe,0.1);if(!G.taught.air){G.taught.air=1;toast('Airborne!','Nothing can touch you in the air. Landing hits everything nearby.');}}
     if(!(p.air>0))for(const w of c.wrecks.concat(c.posts)){const wr=w.r||7,dx=p.x-w.x,dy=p.y-w.y,d=Math.hypot(dx,dy),rr=p.r+(DM('split')?Math.max(1,wr-4):wr);if(d<rr&&d>0){const nx=dx/d,ny=dy/d;p.x=w.x+nx*rr;p.y=w.y+ny*rr;const vn=p.vx*nx+p.vy*ny;if(vn<0){p.vx-=1.4*vn*nx;p.vy-=1.4*vn*ny;p.s*=0.55;if(-vn>60)G.shake=Math.max(G.shake,2);}}}
     for(const cn of c.cones){if(cn.dead)continue;const dx=p.x-cn.x,dy=p.y-cn.y,d=Math.hypot(dx,dy);if(d<p.r+(sf>=0.3||p.boostT>0?9:4)){
-      if(sf>=0.3||p.boostT>0){cn.dead=true;burst(cn.x,cn.y,['#ff7a1a','#f2eee4'],6,60);coneDrop(cn.x,cn.y);p.s*=0.92;if(X('pursuit'))G.pur=Math.min(100,G.pur+0.6);if(!G.taught.cone2){G.taught.cone2=1;toast('Cone smashed','Traffic cones hide pickups. Smash them above 30% speed.');}}
+      if(sf>=0.3||p.boostT>0){cn.dead=true;burst(cn.x,cn.y,['#ff7a1a','#f2eee4'],6,60);coneDrop(cn.x,cn.y);p.s*=0.92;if(X('pursuit'))G.pur=Math.min(purCap(),G.pur+0.3);if(!G.taught.cone2){G.taught.cone2=1;toast('Cone smashed','Traffic cones hide pickups. Smash them above 30% speed.');}}
       else{const nx=dx/(d||1),ny=dy/(d||1);p.x=cn.x+nx*(p.r+4.5);p.y=cn.y+ny*(p.r+4.5);const vn=p.vx*nx+p.vy*ny;if(vn<0){p.vx-=vn*nx;p.vy-=vn*ny;}
         cn.push=(cn.push||0)+dt;if(cn.push>0.5){cn.dead=true;burst(cn.x,cn.y,['#ff7a1a','#f2eee4'],4,40);}
         if(!G.taught.cone){G.taught.cone=1;toast('Too slow to break it','Cones break above 30% speed');}}}}
@@ -1614,7 +1615,7 @@ function drawStrips(){for(const w of G.strips){spr(w.spr+'',w.x,w.y,w.a||0.0001)
 /* ---------- 5. damage model ---------- */
 const dmgF=()=>X('damage')?clamp(1-G.p.hp/maxHp(),0,1):0;
 const dmgTop=()=>1-0.3*Math.max(0,dmgF()-0.2)/0.8;
-function coneDrop(x,y){if((X('pursuit')||X('damage'))&&Math.random()<0.2){G.pickups.push({kind:'spare',x,y,t:0});return;}const r=Math.random();
+function coneDrop(x,y){if((X('pursuit')||X('damage'))&&Math.random()<0.1){G.pickups.push({kind:'spare',x,y,t:0});return;}const r=Math.random();
   const k=r<0.14?'spare':r<0.22?'fuel':r<0.24?'emp':r<0.26?'magnet':r<0.28?'redlight':r<0.295?'rush':r<0.31?'overdrive':null;
   if(k)G.pickups.push({kind:k,x,y,t:0});else if(r<0.45)G.pickups.push({kind:'cash',x,y,t:0});else if(r<0.7)dropBolt(x,y,1);}
 function collect(k){
@@ -1705,8 +1706,10 @@ function drawLanes(){const L=G.lanes;if(!L)return;const ca=Math.cos(L.a),sa=Math
     ctx.fillStyle='rgba(255,210,63,0.16)';ctx.fillRect(-10,-13,20,26);for(let k=0;k<26;k+=2){ctx.fillStyle=(k/2)%2?'#f2eee4':'#0c0b0e';ctx.fillRect(-1,-13+k,2,2);}
     ctx.fillStyle='#e8402a';ctx.fillRect(-2,-16,4,3);ctx.fillRect(-2,13,4,3);ctx.restore();
     const im=laneIcon(it.c),bob=Math.floor(G.t*4)%2;ctx.drawImage(im,Math.round(it.x-im.width/2),Math.round(it.y-im.height/2)-bob);}
-  ctx.font='8px Silkscreen, monospace';ctx.textAlign='center';
-  for(const [i,it] of L.items.entries()){const nm=laneName(it.c),y=Math.round(it.y+24+i*10);ctx.fillStyle='#000b';const w=ctx.measureText(nm).width+4,lx=clamp(it.x,G.p.x-LW/2+w/2+2,G.p.x+LW/2-w/2-2);ctx.fillRect(Math.round(lx-w/2),y-7,w,9);ctx.fillStyle=it.c.kind==='wnew'||it.c.kind==='wup'?'#ffd23f':it.c.kind==='heal'||it.c.kind==='fuelc'?'#5bd16a':'#3ee0c8';ctx.fillText(nm,Math.round(lx),y);}}
+}
+function drawLaneLabels(camX,camY){const L=G.lanes;if(!L)return;ctx.font='8px Silkscreen, monospace';ctx.textAlign='center';
+  for(const [i,it] of L.items.entries()){const nm=laneName(it.c),w=ctx.measureText(nm).width+4,lx=Math.round(clamp(it.x-camX,w/2+8,LW-w/2-8)),y=Math.round(clamp(it.y-camY+24+i*10,40,LH-60));
+    ctx.fillStyle='#000c';ctx.fillRect(Math.round(lx-w/2),y-7,w,9);ctx.fillStyle=it.c.kind==='wnew'||it.c.kind==='wup'?'#ffd23f':it.c.kind==='heal'||it.c.kind==='fuelc'?'#5bd16a':'#3ee0c8';ctx.fillText(nm,lx,y);}}
 function freeze(){keys.clear();joy.on=false;joy.dx=joy.dy=0;driftTouch=false;db.classList.remove('on');}
 function openLevelUp(){SFX.play('lvl');G.pending--;G.state='levelup';freeze();renderDraft();$('#levelup').hidden=false;
   if(DM('auto')&&G.choices&&G.choices.length){const ix=autoPick();setTimeout(()=>{if(G&&G.state==='levelup'&&G.sel==null){selectChoice(ix);$('#luEyebrow').textContent+=' · UNIT-0 picked one';}},650);}}
@@ -2105,6 +2108,7 @@ function draw(){
   ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;
   drawWorld(camX,camY);
   if(STAGES[G.stage].dark||REG('night')||G.inv||G.storm>0)drawDark(camX,camY);
+  if(G.lanes)drawLaneLabels(camX,camY);
   if(p.hitT>0){ctx.fillStyle=`rgba(232,64,42,${p.hitT})`;ctx.fillRect(0,0,LW,LH);}
   if(G.sfx&&G.sfx.t>0){ctx.globalAlpha=G.sfx.a*(G.sfx.t/G.sfx.max);ctx.fillStyle=G.sfx.c;ctx.fillRect(0,0,LW,LH);ctx.globalAlpha=1;}
   if(G.freezeT>0){ctx.fillStyle=`rgba(255,58,42,${0.06+0.04*Math.sin(G.t*8)})`;ctx.fillRect(0,0,LW,LH);}
@@ -2116,14 +2120,14 @@ function draw(){
     ctx.fillStyle='#2c2a33';ctx.fillRect(x,y,w,5);ctx.fillStyle=E.away>0.25?'#ffd23f':'#8e8894';ctx.fillRect(x,y,Math.round(w*Math.min(1,E.pull)),5);
     ctx.fillStyle='#e8402a';ctx.fillRect(x,y+7,Math.round(w*Math.max(0,E.failT)/5.5),2);}
   const bosses=G.enemies.filter(e=>e.boss&&e.type!=='recall');
-  if(bosses.length){const b=bosses[0],w=Math.min(200,LW-40),x=Math.round((LW-w)/2),y=Math.round((window.HUDB||40)/S+16);
+  if(bosses.length){const b=bosses[0],w=Math.min(200,LW-40),x=Math.round((LW-w)/2),y=Math.round((window.HUDB||40)/S+(X('pursuit')?26:16));
     ctx.fillStyle='#000';ctx.fillRect(x-1,y-1,w+2,6);ctx.fillStyle='#e8402a';ctx.fillRect(x,y,Math.round(w*Math.max(0,b.hp/b.maxHp)),4);
     ctx.fillStyle='#f2eee4';ctx.font='8px Silkscreen, monospace';ctx.textAlign='center';ctx.fillText(b.d.name.toUpperCase(),Math.round(LW/2),y-3);}
   if(X('strip'))for(const w of G.strips)edgeArrow(w.x-camX,w.y-camY,'#ffd23f');
   if(X('convoy'))for(const L of G.lots)if(!L.open)edgeArrow(L.x-camX,L.y-camY,'#3d6fb6');
   if(G.lanes)for(const it of G.lanes.items)edgeArrow(it.x-camX,it.y-camY,'#ffd23f');
   if(X('pursuit')){const y=Math.round((window.HUDB||40)/S+4),x=8,w=70,f=G.pur/100;ctx.fillStyle='#000a';ctx.fillRect(x-1,y-1,w+2,5);
-    ctx.fillStyle=f>0.66?(Math.floor(G.t*6)%2?'#e8402a':'#3d6fb6'):f>0.33?'#ff8a1f':'#ffd23f';ctx.fillRect(x,y,Math.round(w*f),3);ctx.fillStyle='#f2eee4';ctx.font='8px Silkscreen, monospace';ctx.textAlign='left';ctx.fillText('PURSUIT '+Math.round(G.pur),x,y+12);}
+    ctx.fillStyle=f>0.66?(Math.floor(G.t*6)%2?'#e8402a':'#3d6fb6'):f>0.33?'#ff8a1f':'#ffd23f';ctx.fillRect(x,y,Math.round(w*f),3);ctx.fillStyle='#f2eee4';ctx.font='8px Silkscreen, monospace';ctx.textAlign='left';ctx.fillText('PURSUIT '+Math.round(G.pur),x+w+5,y+4);}
   for(const e of G.enemies)if(e.boss||e.elite)edgeArrow(e.x-camX,e.y-camY,'#e8402a');else if(e.type==='armored')edgeArrow(e.x-camX,e.y-camY,'#ffd23f');
   for(const k of G.pickups)if(k.kind==='toolbox'||k.kind==='heir')edgeArrow(k.x-camX,k.y-camY,'#ffd23f');else if(PCOL[k.kind]&&Math.hypot(k.x-p.x,k.y-p.y)<LH*1.6)edgeArrow(k.x-camX,k.y-camY,PCOL[k.kind]);
   for(const it of G.items)if(!it.found&&it.kind==='offramp')edgeArrow(it.x-camX,it.y-camY,'#3ee0c8');
