@@ -19,7 +19,7 @@ body{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden}
 body{background:var(--asphalt);color:var(--paint);font-family:var(--display);font-size:16px;-webkit-user-select:none;user-select:none}
 #game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges;background:var(--asphalt)}
-.hud{position:fixed;left:0;right:0;top:0;pointer-events:none;padding-top:env(safe-area-inset-top,0px);
+.hud{position:fixed;left:0;right:0;top:0;pointer-events:none;padding-top:max(env(safe-area-inset-top,0px),var(--ht,0px));
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .xpbar{height:8px;background:#000c;border-bottom:2px solid var(--line);margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)))}
 .xpbar i{display:block;height:100%;width:0;background:var(--scrap)}
@@ -33,7 +33,7 @@ body{background:var(--asphalt);color:var(--paint);font-family:var(--display);fon
 .timer small{display:block;font:11px var(--label);color:var(--hivis);margin-top:4px;letter-spacing:.04em}
 .right{justify-self:end;display:flex;gap:10px;align-items:start;text-align:right}
 .pausebtn{pointer-events:auto;font:700 16px var(--display);background:#000a;color:var(--paint);border:2px solid var(--line);padding:4px 10px;cursor:pointer}
-.dash{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(240px,46vw);display:grid;gap:4px;pointer-events:none;background:#000a;border:2px solid var(--line);padding:8px 10px}
+.dash{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--hb,0px)));width:min(240px,46vw);display:grid;gap:4px;pointer-events:none;background:#000a;border:2px solid var(--line);padding:8px 10px}
 .speedrow{display:flex;justify-content:space-between;align-items:baseline}
 .speedo{position:relative;height:12px;background:#111;border:2px solid var(--line)}
 .speedo i{display:block;height:100%;width:0;background:var(--car)}
@@ -42,7 +42,7 @@ body{background:var(--asphalt);color:var(--paint);font-family:var(--display);fon
 .boost{height:8px;background:#111;border:2px solid var(--line);margin-top:12px}
 .boost i{display:block;height:100%;width:0;background:var(--dtp)}
 .boost.full i{background:var(--hivis)}
-.loadout{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:5px;max-width:calc(100% - min(240px,46vw) - 56px);pointer-events:none}
+.loadout{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--hb,0px)));display:flex;flex-wrap:wrap;gap:5px;max-width:calc(100% - min(240px,46vw) - 56px);pointer-events:none}
 .chip{font:11px var(--label);background:#000c;border:2px solid var(--line);border-left:4px solid var(--car);padding:3px 6px;white-space:nowrap}
 .chip.p{border-left-color:var(--scrap)} .chip.evo{border-left-color:var(--hivis);color:var(--hivis)}
 .chip em{font-style:normal;color:var(--dim);margin-left:4px}
@@ -107,13 +107,13 @@ div.card{display:block} div.card>span{display:block;margin-top:4px}
 .ctrls{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;color:var(--dim);align-items:center}
 .ctrls span:nth-child(odd){color:var(--paint);white-space:nowrap}
 .ctrls kbd{margin-right:2px}
-.driftbtn{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(120px + env(safe-area-inset-bottom,0px));width:96px;height:96px;border-radius:50%;border:3px solid var(--hivis);background:#000a;color:var(--hivis);font:700 16px var(--display);touch-action:none;display:none}
+.driftbtn{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(var(--dashH,104px) + 28px + max(env(safe-area-inset-bottom,0px),var(--hb,0px)));width:96px;height:96px;border-radius:50%;border:3px solid var(--hivis);background:#000a;color:var(--hivis);font:700 16px var(--display);touch-action:none;display:none}
 body.touch .driftbtn{display:block}
 .driftbtn.on{background:var(--hivis);color:#111}
-.toast{position:fixed;left:50%;top:calc(92px + env(safe-area-inset-top,0px));transform:translateX(-50%);font:700 22px var(--display);color:var(--hivis);text-shadow:2px 2px 0 #000;pointer-events:none;text-align:center;width:max-content;max-width:calc(100% - 32px);transition:opacity .3s}
+.toast{position:fixed;left:50%;top:calc(92px + max(env(safe-area-inset-top,0px),var(--ht,0px)));transform:translateX(-50%);font:700 22px var(--display);color:var(--hivis);text-shadow:2px 2px 0 #000;pointer-events:none;text-align:center;width:max-content;max-width:calc(100% - 32px);transition:opacity .3s}
 .toast small{display:block;font:12px var(--label);color:var(--paint);margin-top:4px}
 .overlay{position:fixed;inset:0;display:grid;place-items:center;background:#0b0a0cc0;overflow:auto;
-  padding-block:calc(16px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-bottom,0px));
+  padding-block:calc(16px + max(env(safe-area-inset-top,0px),var(--ht,0px))) calc(16px + max(env(safe-area-inset-bottom,0px),var(--hb,0px)));
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .panel{width:min(660px,100%);background:var(--panel);border:3px solid var(--line);padding:22px;display:grid;gap:14px;position:relative;box-shadow:6px 6px 0 #000}
 .panel::before{content:"";position:absolute;left:-3px;right:-3px;top:-3px;height:10px;background:repeating-linear-gradient(90deg,var(--hivis) 0 16px,#111 16px 32px)}
@@ -160,7 +160,7 @@ details ul{margin:8px 0 0;padding-left:18px;display:grid;gap:5px;line-height:1.4
 .dmgtable span:last-child{font-variant-numeric:tabular-nums;color:var(--dim)}
 #startRow{position:sticky;bottom:-22px;background:var(--panel);padding:10px 0;margin-bottom:-10px;z-index:2}
 #levelup .row{position:sticky;bottom:-22px;background:var(--panel);padding:10px 0;margin-bottom:-10px;z-index:2}
-@media (max-width:560px){.panel{padding:18px 14px}.timer{font-size:26px}.val{font-size:17px}.hudrow{gap:6px}.timer small{display:none}.chassis .lbl:first-child{display:none}.loadout{bottom:calc(110px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 130px);gap:3px}.chip{font-size:10px;padding:1px 4px;border-left-width:3px}.chip .full{display:none}.chip .ab{display:inline}}
+@media (max-width:560px){.panel{padding:18px 14px}.timer{font-size:26px}.val{font-size:17px}.hudrow{gap:6px}.timer small{display:none}.chassis .lbl:first-child{display:none}.loadout{bottom:calc(var(--dashH,104px) + 28px + max(env(safe-area-inset-bottom,0px),var(--hb,0px)));max-width:calc(100% - 130px);gap:3px}.chip{font-size:10px;padding:1px 4px;border-left-width:3px}.chip .full{display:none}.chip .ab{display:inline}}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 
@@ -331,6 +331,15 @@ details ul{margin:8px 0 0;padding-left:18px;display:grid;gap:5px;line-height:1.4
 (()=>{
 "use strict";
 const $=s=>document.querySelector(s);
+
+/* Keep the HUD inside the part of the page that is actually on screen. Some app views make the page taller than the visible area, so measure what is visible. */
+(()=>{const root=document.documentElement;
+  try{const sen=document.createElement('div');sen.style.cssText='position:fixed;inset:0;pointer-events:none;opacity:0;z-index:-1';document.body.append(sen);
+    const th=[];for(let i=0;i<=100;i++)th.push(i/100);
+    new IntersectionObserver(es=>{for(const e of es){const rr=e.intersectionRect,b=e.boundingClientRect;if(!e.isIntersecting||rr.height<200)continue;
+      root.style.setProperty('--hb',Math.min(320,Math.max(0,Math.round(b.bottom-rr.bottom)))+'px');root.style.setProperty('--ht',Math.min(320,Math.max(0,Math.round(rr.top-b.top)))+'px');}},{threshold:th}).observe(sen);}catch(_){}
+  const vv=window.visualViewport;if(vv){const f=()=>{const g=Math.max(0,Math.round(innerHeight-(vv.height+vv.offsetTop)));if(g>0)root.style.setProperty('--hb',Math.min(320,g)+'px');};vv.addEventListener('resize',f);}
+  const dash=$('#dash');const setH=()=>{const h=dash.offsetHeight;if(h)root.style.setProperty('--dashH',h+'px');};try{new ResizeObserver(setH).observe(dash);}catch(_){}addEventListener('resize',setH);})();
 const TOUCH=matchMedia('(pointer:coarse)').matches;if(TOUCH)document.body.classList.add('touch');
 const TAU=Math.PI*2, FINAL_T=1200, WIN_T=1260;
 const winT=()=>FINAL_T+(G&&G.heat>=10?120:60);
@@ -497,7 +506,7 @@ const SHAPES={
 };
 function makeCar(id,D){
   SP['car_'+id]=D.shape?SHAPES[D.shape](D):D.open?proc(16,12,R=>{const k='#0c0b0e';R(k,2,0,4,3);R(k,2,9,4,3);R(k,10,0,3,3);R(k,10,9,3,3);R(D.stripe,0,1,2,10);R(D.body,2,4,12,4);R(D.body,13,5,2,2);R(D.stripe,14,1,2,10);R(k,6,4,3,4);R('#ffd23f',7,5,1,2);})
-    :mk(CAR,{o:D.body,W:D.stripe});SP['car_'+id+'_w']=whiteOf(SP['car_'+id]);}
+    :mk(CAR,{o:D.body,W:D.stripe});SP['car_'+id]=outlineOf(SP['car_'+id]);SP['car_'+id+'_w']=whiteOf(SP['car_'+id]);}
 for(const id in DRIVERS)makeCar(id,DRIVERS[id]);
 const UNIONS={
   burnout:{a:'flame',b:'oil',name:'Burnout',ab:'BRN',txt:'Hold still or drift and spin your wheels: a huge fire tornado around the car. Driving leaves a trail of burning oil.',st:{dmg:26,r:70,cd:0.25},
@@ -661,6 +670,22 @@ const ET={
   getaway:{name:'Getaway Car',hp:1800,spd:125,r:7,dmg:10,xp:50,spr:'getaway',big:true,elite:true,ai:'flee',heir:'cape',hint:'It only shows up at Heat 6 and up. Catch it before it escapes.'},
   recall:{name:'The Final Recall',hp:1,spd:24,r:26,dmg:20,xp:0,big:true,boss:true,ai:'recall',unkillable:true},
 };
+
+/* ---------- sharper enemy art: bigger, clearer silhouettes, all facing right; plus a dark outline on every enemy and car ---------- */
+function outlineOf(c){const o=document.createElement('canvas');o.width=c.width+2;o.height=c.height+2;const x=o.getContext('2d');
+  const sil=document.createElement('canvas');sil.width=c.width;sil.height=c.height;const sx=sil.getContext('2d');sx.drawImage(c,0,0);sx.globalCompositeOperation='source-in';sx.fillStyle='#0c0b0e';sx.fillRect(0,0,c.width,c.height);
+  for(const [dx,dy] of [[0,1],[2,1],[1,0],[1,2]])x.drawImage(sil,dx,dy);x.drawImage(c,1,1);return o;}
+const ART={
+  rustling:["..d...d...","..du.ud...",".duUuUuud.","duUUuUUUly","uURUuURUUk","duUUuUUUly",".duUuUuud.","..du.ud...","..d...d..."],
+  roller:["...GGGG...","..GgWWgG..",".GgGkkGgG.","GgGRRRRGgG","GWkRllRkWG","GWkRllRkWG","GgGRRRRGgG",".GgGkkGgG.","..GgWWgG..","...GGGG..."],
+  scooter:[".....nn......","....nbbn.....","k..nbWWbn..yk","kGGnbWWbnGGGk","k..nbbbbn..yk","....nbbn.....",".....nn......"],
+  courier:["......yy......",".....yAAy.....","kkk..yAAy..kkk","kGkGrroOOrrkGk","kkk..oOOo..kkk",".....oOOo.....","......oo......"],
+  clamper:["yy....yy","yky..yky",".yykkyy.","..kWWk..","..kWWk..",".yykkyy.","yky..yky","yy....yy"],
+};
+for(const k in ART)SP[k]=mk(ART[k]);
+SP.sedan=mk(["..kkk.......kkk...",".uuuUuuuudUuuuuuu.","vuudkkuuuuuukkwuuv","uuukwwuUuuduwkwuuu","udukwkuuMuuuwwkudu","uuuwwkuuduuukwwuuu","uuukwwuuuUuuwkwuuu","vuukkuuuuuduwwkuuv",".uuuuuUuuuuuuuduu.","..kkk.......kkk..."]);
+for(const t in ET){const k=ET[t].spr;if(SP[k]&&!SP[k].outlined){SP[k]=outlineOf(SP[k]);SP[k].outlined=1;SP[k+'_w']=whiteOf(SP[k]);}}
+
 const SRC={beam:'Headlight Beam',flame:'Exhaust Flame',hub:'Hubcap Launcher',oil:'Oil Slick',spikes:'Tire Spikes',nitro:'Nitro Burst',horn:'Horn Blast',laser:'Wing Mirror Laser',wrench:'Pit Wrench',hook:'Tow Hook',zap:'Spark Plug Zapper',drone:'Drone Pit Crew',gat:'Wheel Nut Gatling',fire:'Burning oil',ram:'Ramming',crash:'Wreck crashes',emp:'EMP Pulse',tram:'The Tram'};
 
 Object.assign(SRC,{wheel:'Wheel of Fortune',crusher:'Crushers',landing:'Jump landings',burnout:'Burnout',launch:'Launch Control',tirechanger:'Tire Changer Tornado',roadrage:'Road Rage'});
@@ -1908,7 +1933,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__bac={runCele,icon,ICON_ART,spawn:(...a)=>spawn(...a),chunk:j=>chunk(j),get G(){return G},WEAPONS,TUNING,UNIONS,openChest,findClue,get MAN(){return MAN},selectChoice,newGame,update:dt=>update(dt),pickChoice,closeChest,closeDraft,keys,CFG,get PROF(){return PROF},hurt:(...a)=>hurt(...a),HEIR,gainHeir,openRulebook,RULES,secretFound,stageBoss,UPG,commitRun,isUnl,earned,M:k=>M(k),REG:k=>REG(k),renderMenuAll};
+window.__bac={SPX:k=>SP[k],runCele,icon,ICON_ART,spawn:(...a)=>spawn(...a),chunk:j=>chunk(j),get G(){return G},WEAPONS,TUNING,UNIONS,openChest,findClue,get MAN(){return MAN},selectChoice,newGame,update:dt=>update(dt),pickChoice,closeChest,closeDraft,keys,CFG,get PROF(){return PROF},hurt:(...a)=>hurt(...a),HEIR,gainHeir,openRulebook,RULES,secretFound,stageBoss,UPG,commitRun,isUnl,earned,M:k=>M(k),REG:k=>REG(k),renderMenuAll};
 })();
 </script>
 </body></html>
