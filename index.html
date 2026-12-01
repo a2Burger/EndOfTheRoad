@@ -2104,7 +2104,7 @@ function draw(){
   if(X('strip'))for(const w of G.strips)edgeArrow(w.x-camX,w.y-camY,'#ffd23f');
   if(X('convoy'))for(const L of G.lots)if(!L.open)edgeArrow(L.x-camX,L.y-camY,'#3d6fb6');
   if(G.lanes)for(const it of G.lanes.items)edgeArrow(it.x-camX,it.y-camY,'#ffd23f');
-  if(X('pursuit')){const y=Math.round(($('#hud').getBoundingClientRect().bottom||40)/S+4),x=8,w=70,f=G.pur/100;ctx.fillStyle='#000a';ctx.fillRect(x-1,y-1,w+2,5);
+  if(X('pursuit')){const y=Math.round((window.HUDB||40)/S+4),x=8,w=70,f=G.pur/100;ctx.fillStyle='#000a';ctx.fillRect(x-1,y-1,w+2,5);
     ctx.fillStyle=f>0.66?(Math.floor(G.t*6)%2?'#e8402a':'#3d6fb6'):f>0.33?'#ff8a1f':'#ffd23f';ctx.fillRect(x,y,Math.round(w*f),3);ctx.fillStyle='#f2eee4';ctx.font='8px Silkscreen, monospace';ctx.textAlign='left';ctx.fillText('PURSUIT '+Math.round(G.pur),x,y+12);}
   for(const e of G.enemies)if(e.boss||e.elite)edgeArrow(e.x-camX,e.y-camY,'#e8402a');else if(e.type==='armored')edgeArrow(e.x-camX,e.y-camY,'#ffd23f');
   for(const k of G.pickups)if(k.kind==='toolbox'||k.kind==='heir')edgeArrow(k.x-camX,k.y-camY,'#ffd23f');else if(PCOL[k.kind]&&Math.hypot(k.x-p.x,k.y-p.y)<LH*1.6)edgeArrow(k.x-camX,k.y-camY,PCOL[k.kind]);
