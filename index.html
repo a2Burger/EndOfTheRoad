@@ -465,7 +465,7 @@ const WEAPONS={
 };
 const TUNING={
   fuel:{name:'Racing Fuel',ab:'RF',txt:'+10% damage.'},
-  turbo:{name:'Turbocharger',ab:'TC',txt:'+10% area for every Part.'},
+  turbo:{name:'Turbocharger',ab:'TC',txt:'+15% area for every Part, and bigger projectiles.'},
   injector:{name:'Fuel Injector',ab:'FI',txt:'Parts fire 8% faster.'},
   cylinders:{name:'Extra Cylinders',ab:'EC',txt:'+1 projectile at levels 1, 3 and 5.'},
   bearings:{name:'Wheel Bearings',ab:'WB',txt:'+10% projectile speed. Level 5 adds +1 bounce.'},
@@ -496,6 +496,7 @@ const DRIVERS={
   wanda:{name:'Wheelie Wanda',disc:'Motorcycle',start:'zap',body:'#e8402a',stripe:'#0c0b0e',shape:'moto',secret:true,m:{r:3,hp:0.6,turn:1.3,split:true},unlock:'Find the trophy on the Neon Mountain Pass',trait:'Two wheels: tiny hitbox and lane-splits between wrecks, but very fragile.'},
   unit0:{name:'UNIT-0 "Robotaxi"',disc:'Self-driving taxi',start:'drone',body:'#f2eee4',stripe:'#3ee0c8',shape:'taxi',secret:true,m:{auto:true},unlock:'Beat Pedestrian Paradise with 3 different drivers',trait:'Drives itself away from danger whenever you let go, and pre-picks a level-up for you (tap another to override).'},
   pat:{name:'Pedal-Assist Pat',disc:'E-bike',start:'zap',body:'#6fcf4a',stripe:'#0c0b0e',shape:'ebike',secret:true,m:{r:3,hp:0.55,charge:1.5,battery:true},unlock:'Wreck 1,000 E-Scooters',trait:'Battery Boost: drifting charges it faster and it recharges while stopped. Smallest chassis.'},
+  titan:{name:'The Road Titan',disc:'Five-car combiner',start:'ram',body:'#ff8a1f',stripe:'#ffd23f',shape:'titan',secret:true,m:{hp:1.4,r:13,top:0.92},unlock:'Unlock everything else in the game',trait:'Starts already combined and stays that way all run: hovers over everything, its weapons hit harder and fire faster, and the drift button charges the rainbow beam. Unlike the temporary Titan, it takes hits.'},
   tina:{name:'Turncoat Tina',disc:'Electric scooter',start:'horn',body:'#3d6fb6',stripe:'#ffd23f',shape:'scooter',secret:true,m:{hp:0.55,r:3.5,turncoat:true},unlock:'Survive a Crackdown without taking damage',trait:'A defected DTP courier: DTP units ignore her for the first 2 minutes. Very fragile.'},
 };
 const X=k=>!!(G&&G.x&&G.x[k]);
@@ -515,6 +516,7 @@ const SHAPES={
   scooter:(D)=>proc(11,5,R=>{const k='#0c0b0e';R(k,0,1,2,3);R(k,9,1,2,3);R(D.body,2,2,7,1);R(D.stripe,8,0,1,5);R(D.body,4,1,3,3);}),
 };
 function makeCar(id,D){
+  if(D.shape==='titan'){SP['car_'+id]=SP.titan||proc(24,24,R=>R(D.body,4,4,16,16));SP['car_'+id+'_w']=SP.titan_w||whiteOf(SP['car_'+id]);return;}
   SP['car_'+id]=D.shape?SHAPES[D.shape](D):D.open?proc(16,12,R=>{const k='#0c0b0e';R(k,2,0,4,3);R(k,2,9,4,3);R(k,10,0,3,3);R(k,10,9,3,3);R(D.stripe,0,1,2,10);R(D.body,2,4,12,4);R(D.body,13,5,2,2);R(D.stripe,14,1,2,10);R(k,6,4,3,4);R('#ffd23f',7,5,1,2);})
     :mk(CAR,{o:D.body,W:D.stripe});SP['car_'+id]=outlineOf(SP['car_'+id]);SP['car_'+id+'_w']=whiteOf(SP['car_'+id]);}
 for(const id in DRIVERS)makeCar(id,DRIVERS[id]);
@@ -700,7 +702,7 @@ SP.sweeper=outlineOf(proc(16,10,R=>{const k='#0c0b0e';R(k,2,0,3,1);R(k,9,0,3,1);
 SP.titan=outlineOf(proc(24,24,R=>{const k='#0c0b0e';R('#4a4650',4,2,6,20);R('#4a4650',14,2,6,20);R(k,2,0,4,6);R(k,2,18,4,6);R('#8e8894',2,1,3,4);R('#8e8894',2,19,3,4);
   R('#ff8a1f',6,4,12,16);R('#ffb15c',7,5,10,2);R('#e8402a',8,9,8,6);R('#ffd23f',10,10,4,4);R('#3d6fb6',16,7,4,10);R('#263646',17,8,2,8);
   R('#d8d3c8',18,0,5,4);R('#d8d3c8',18,20,5,4);R(k,20,1,3,2);R(k,20,21,3,2);R('#fff2a8',22,9,2,2);R('#fff2a8',22,13,2,2);R('#5bd16a',11,11,2,2);}));
-SP.titan_w=whiteOf(SP.titan);
+SP.titan_w=whiteOf(SP.titan);makeCar('titan',DRIVERS.titan);
 const PICK_ART={
   spare:["...vvv...","..vWWWv..",".vvvWvvv.","vvvvWvvvv","vWWWWWWWv","vvvvWvvvv",".vvvWvvv.","..vvvvv..","...vvv..."],
   fuel:["..kk.....",".kGGk....","rrrrrrrr.","rRRRRRRrr","rRWrrrRrr","rRrWrWRrr","rRrrWrRrr","rRRRRRRrr","rrrrrrrr."],
@@ -715,7 +717,7 @@ for(const t in ET){const k=ET[t].spr;if(SP[k]&&!SP[k].outlined){SP[k]=outlineOf(
 
 const SRC={beam:'Headlight Beam',flame:'Exhaust Flame',hub:'Hubcap Launcher',oil:'Oil Slick',spikes:'Tire Spikes',nitro:'Nitro Burst',horn:'Horn Blast',laser:'Wing Mirror Laser',wrench:'Pit Wrench',hook:'Tow Hook',zap:'Spark Plug Zapper',drone:'Drone Pit Crew',gat:'Wheel Nut Gatling',fire:'Burning oil',ram:'Ramming',crash:'Wreck crashes',emp:'EMP Pulse',tram:'The Tram'};
 
-Object.assign(SRC,{titan:'Road Titan',convoy:'Impound convoy',wheel:'Wheel of Fortune',crusher:'Crushers',landing:'Jump landings',burnout:'Burnout',launch:'Launch Control',tirechanger:'Tire Changer Tornado',roadrage:'Road Rage'});
+Object.assign(SRC,{tbeam:'Rainbow beam',titan:'Road Titan',convoy:'Impound convoy',wheel:'Wheel of Fortune',crusher:'Crushers',landing:'Jump landings',burnout:'Burnout',launch:'Launch Control',tirechanger:'Tire Changer Tornado',roadrage:'Road Rage'});
 /* ---------- settings ---------- */
 const EXPS=['pit','pursuit','damage'];
 const DEF={steer:'hybrid',turn:4.2,grip:11,driver:'rin',sound:true,stage:'interstate',heat:0,endless:false,regs:[]};
@@ -760,6 +762,7 @@ const UNLOCKS={
     paradise:S=>STAGE_IDS.every(k=>S.cleared[k]),carpark:()=>!!PROF.trophies.paradise,lastgarage:S=>STAGE_IDS.concat(['paradise','carpark']).every(k=>S.cleared[k])},
   regs:{wet:S=>!!S.cleared.oval,safety:S=>Object.values(S.best).some(v=>v>=300),night:S=>!!S.cleared.forest,glass:S=>!!S.heat2Win,rush:S=>S.kills>=10000,nopit:S=>!!S.noPitWin},
   modes:{endless:S=>S.wins>0,hyper:S=>!!S.heat5Win,inverted:S=>Object.keys(S.heat3Cleared||{}).length>0}};
+UNLOCKS.drivers.titan=S=>Object.keys(UNLOCKS).every(cat=>Object.keys(UNLOCKS[cat]).every(id=>(cat==='drivers'&&id==='titan')||UNLOCKS[cat][id](S)));
 const earned=(cat,id)=>!!UNLOCKS[cat][id](PROF.stats);
 const isUnl=(cat,id)=>PROF.testAll||earned(cat,id);
 const unlockKeys=()=>{const out=[];for(const cat in UNLOCKS)for(const id in UNLOCKS[cat])if(earned(cat,id))out.push(cat+':'+id);return out;};
@@ -917,7 +920,7 @@ function renderDrivers(){
   if(!DRIVERS[CFG.driver]||!isUnl('drivers',CFG.driver)){CFG.driver='pole';saveCfg();}
   const box=$('#drivers');box.innerHTML='';
   for(const id in DRIVERS){const D=DRIVERS[id];const b=document.createElement('button');b.type='button';b.className='dcard';b.setAttribute('aria-pressed',String(CFG.driver===id));
-    const c=document.createElement('canvas');c.width=24;c.height=16;const x=c.getContext('2d');x.imageSmoothingEnabled=false;const im=SP['car_'+id];x.drawImage(im,Math.round((24-im.width)/2),Math.round((16-im.height)/2));
+    const c=document.createElement('canvas');c.width=24;c.height=16;const x=c.getContext('2d');x.imageSmoothingEnabled=false;const im=SP['car_'+id],sc=Math.min(1,16/im.height,24/im.width);x.drawImage(im,Math.round((24-im.width*sc)/2),Math.round((16-im.height*sc)/2),Math.round(im.width*sc),Math.round(im.height*sc));
     const ok=isUnl('drivers',id);if(!ok)b.classList.add('lock');const nm=document.createElement('b');nm.textContent=ok||!D.secret?D.name:'???';const sm=document.createElement('small');sm.textContent=ok?(D.secret?'Secret · ':'')+D.disc+' · '+WEAPONS[D.start].name:'Locked';if(D.secret&&ok)sm.className='sec';
     b.append(c,nm,sm);b.addEventListener('click',()=>{if(!isUnl('drivers',id)){$('#driverInfo').textContent='Locked. '+(D.unlock||'Drift for 60 seconds in total')+' to unlock.';return;}CFG.driver=id;saveCfg();renderDrivers();});box.append(b);}
   const D=DRIVERS[CFG.driver]||DRIVERS.rin;if(!isUnl('drivers',CFG.driver)){CFG.driver='pole';}{const D=DRIVERS[CFG.driver];$('#driverInfo').textContent=D.name+': '+D.trait+' Starts with '+WEAPONS[D.start].name+'.'+(PROF.testAll&&!earned('drivers',CFG.driver)?' (Normally unlocked by: '+(D.unlock||'drifting for 60 seconds')+'. Unlocked for testing.)':'');}
@@ -961,7 +964,7 @@ let G=null;
 const MAXS=150;
 const T=id=>G.tuning[id]||0;
 const TITAN_OFF=[[16,-12],[16,12],[-16,-12],[-16,12]];
-const might=()=>(1+0.1*T('fuel')+0.05*M('might'))*(REG('glass')?1.5:1)*(H('rglove')?1.1:1)*(G.rule==='fuse'?1.6:1)*endure()*(DM('dent')?1+0.03*Math.min(30,G.dents||0):1), area=()=>(1+0.1*T('turbo')+0.05*M('area'))*(H('silvernut')?1.15:1)*endure()*(G.relics.foglights?1.1:1), cdm=()=>(G.titanT>0?0.5:1)*(1-0.08*T('injector')-0.03*M('cd'))*(H('lglove')?0.9:1)*(G.rule==='fuse'?1.3:1)/endure(), amount=()=>Math.ceil(T('cylinders')/2);
+const might=()=>(1+0.1*T('fuel')+0.05*M('might'))*(G.titanT>0?1.5:1)*(REG('glass')?1.5:1)*(H('rglove')?1.1:1)*(G.rule==='fuse'?1.6:1)*endure()*(DM('dent')?1+0.03*Math.min(30,G.dents||0):1), area=()=>(1+0.15*T('turbo')+0.05*M('area'))*(G.titanT>0?1.5:1)*(H('silvernut')?1.15:1)*endure()*(G.relics.foglights?1.1:1), cdm=()=>(G.titanT>0?0.35:1)*(1-0.08*T('injector')-0.03*M('cd'))*(H('lglove')?0.9:1)*(G.rule==='fuse'?1.3:1)/endure(), amount=()=>Math.ceil(T('cylinders')/2);
 const projSpd=()=>1+0.1*T('bearings'), bonusBounce=()=>T('bearings')>=5?1:0, dur=()=>(1+0.1*T('runflat')+0.05*M('dur'))*DM('dur');
 const armor=()=>T('cage')+M('armor')+(G.driver==='bubba'?Math.floor(G.p.level/10):0), regen=()=>(G.rule==='magnet'?0:1)*0.2*T('radiator')+0.1*M('regen')+(G.rule==='magnet'?0:1)*DM('regen')*endure();
 const maxHp=()=>Math.round(110*(1+0.2*T('battery')+0.1*M('hp'))*DM('hp')*(REG('glass')?0.5:1)), xpMul=()=>(1+0.08*T('dashcam')+0.05*M('xp'))*(1+0.2*(G.heat||0))*(REG('rush')?1.3:1)*(H('pinkslip')?2:1)*(G.rule==='double'?2:1), luck=()=>0.1*T('dice')+0.05*M('luck')+(H('goldnut')?0.1:0);
@@ -987,7 +990,8 @@ function newGame(startAt){
   G.driftT=0;G.maxKmh=0;G.hits=0;G.scooterK=0;G.evoCount=0;G.usedPit=false;G.crackT=null;G.crackClean=false;G.unlBefore=unlockKeys();
   G.p.r=DM('r');G.p.hp=maxHp();G.dents=0;
   G.x={convoy:true,strip:true};for(const k of EXPS)G.x[k]=!!(CFG.exp||{})[k];
-  G.lanes=null;G.pur=0;G.lots=[];G.nextLot=60;G.titanT=0;G.skin=null;G.convoy=[];G.trail=[];G.strips=[];
+  G.lanes=null;G.pur=0;G.lots=[];G.nextLot=60;G.titanT=0;G.skin=null;G.convoy=[];G.trail=[];G.strips=[];G.tb=null;
+  if(drv==='titan'){G.titanT=1e9;G.titanCD=0.6;G.titanFire=0;G.p.r0=G.p.r;const ids=carIds().filter(k=>DRIVERS[k].shape!=='scooter');G.titanCars=[0,1,2,3].map(()=>ids[(Math.random()*ids.length)|0]);}
   if(X('convoy')&&(G.weapons[0].id==='wrench'||G.weapons[0].id==='drone')){G.weapons[0]={id:'hub',lv:1,evo:false,cd:0.5};G.convoy.push(convoyCar());}
   {const st=STAGES[G.stage],ry=-(1400+rand(900)),rr=road(ry);G.items.push({kind:'relic',id:st.relic,x:rr[0]+rand(-rr[1]*0.5,rr[1]*0.5),y:ry,found:false});
    const ty=(Math.random()<.5?-1:1)*(3200+rand(2400)),tr=road(ty);G.items.push({kind:'trophy',x:tr[0]+rand(-tr[1]*0.6,tr[1]*0.6),y:ty,found:false});}
@@ -1221,7 +1225,7 @@ function autoSteer(){const p=G.p,edge=STAGES[G.stage].edge;let best=null,bs=1e9;
   return [Math.cos(best)*0.9,Math.sin(best)*0.9];}
 function speedFrac(){return Math.hypot(G.p.vx,G.p.vy)/MAXS;}
 function screenFx(c,a,t){G.sfx={c,a,t,max:t};}
-function damagePlayer(amt,shake){const p=G.p;if(p.iframe>0||p.boostT>0||p.air>0||G.odT>0||G.titanT>0)return false;amt=Math.max(1,amt-armor());if(H('cape')&&p.hp-amt<=0&&G.capeT<=0){G.capeT=60;p.boostT=3;p.iframe=0.5;SFX.play('evo');toast('Checkered Cape!','That wreck became 3 seconds of Boost');return false;}p.hp-=amt;p.iframe=0.6;SFX.play('hurt');G.dents=(G.dents||0)+1;G.hits++;p.hitT=0.25;try{navigator.vibrate&&navigator.vibrate(amt>=15?70:35)}catch(_){}G.shake=Math.max(G.shake,shake||3);return true;}
+function damagePlayer(amt,shake){const p=G.p;if(p.iframe>0||p.boostT>0||p.air>0||G.odT>0||(G.titanT>0&&G.driver!=='titan'))return false;amt=Math.max(1,amt-armor());if(H('cape')&&p.hp-amt<=0&&G.capeT<=0){G.capeT=60;p.boostT=3;p.iframe=0.5;SFX.play('evo');toast('Checkered Cape!','That wreck became 3 seconds of Boost');return false;}p.hp-=amt;p.iframe=0.6;SFX.play('hurt');G.dents=(G.dents||0)+1;G.hits++;p.hitT=0.25;try{navigator.vibrate&&navigator.vibrate(amt>=15?70:35)}catch(_){}G.shake=Math.max(G.shake,shake||3);return true;}
 
 function fireHub(s,x,y,a,gen){
   const sp=170*projSpd();G.proj.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:3*area(),dmg:s.dmg,b:s.b+bonusBounce(),life:s.storm?4:2.5,hit:new Set(),spin:0,gen:gen||0,storm:!!s.storm});
@@ -1328,7 +1332,8 @@ function update(dt){
   ix+=joy.dx;iy+=joy.dy;let im=Math.hypot(ix,iy);if(im>1){ix/=im;iy/=im;im=1}
   if(im<0.1&&DM('auto')){const a=autoSteer();ix=a[0];iy=a[1];im=Math.hypot(ix,iy);auto=true;}
   const drift=driftHeld();
-  p.drifting=drift&&(CFG.steer==='classic'?im>0.1:speedFrac()>0.25);
+  p.drifting=drift&&!(G.titanT>0)&&(CFG.steer==='classic'?im>0.1:speedFrac()>0.25);
+  {const lbl=G.titanT>0?'BEAM':'DRIFT';if(db.textContent!==lbl)db.textContent=lbl;}
   const boosting=p.boostT>0;
   if(CFG.steer==='classic'){
     const top=MAXS*0.85*(boosting?1.6:1);p.vx=ix*top;p.vy=iy*top;if(im>0.1)p.h=Math.atan2(iy,ix);p.s=Math.hypot(p.vx,p.vy);
@@ -1352,7 +1357,7 @@ function update(dt){
     p.boost=Math.min(100,p.boost+14*Math.min(1,sf)*(0.4+slip)*chargeMul()*(1-0.4*dmgF())*dt);
     if(G.skids.length<500&&sf>0.2){for(const sd of [-1,1])G.skids.push({x:p.x-Math.cos(p.h)*5+Math.cos(p.h+Math.PI/2)*sd*4,y:p.y-Math.sin(p.h)*5+Math.sin(p.h+Math.PI/2)*sd*4,life:6});}
   }
-  if(p.wasDrift&&!drift&&p.boost>=100){p.boost=0;p.boostT=1.1;SFX.play('boost');p.s=MAXS*1.6;toast('Boost!','Invulnerable for a second');
+  if(p.wasDrift&&!drift&&p.boost>=100&&!(G.titanT>0)){p.boost=0;p.boostT=1.1;SFX.play('boost');p.s=MAXS*1.6;toast('Boost!','Invulnerable for a second');
     burst(p.x,p.y,['#ffd23f','#3d6fb6','#f2eee4'],18,120);
     if(G.weapons.find(w=>w.id==='oil'&&w.evo))igniteArea(p.x,p.y,140);}
   p.wasDrift=drift;
@@ -1405,7 +1410,7 @@ function update(dt){
       const nx=nearest(b.x,b.y,110,b.hit);if(nx){const a=Math.atan2(nx.y-b.y,nx.x-b.x);b.vx=Math.cos(a)*sp;b.vy=Math.sin(a)*sp;}else{b.vx=-b.vx;b.vy=-b.vy;}});}
 
   for(const b of G.bullets){if(b.dead)continue;b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.life<=0){b.dead=true;continue}
-    query(b.x,b.y,1.5,(e)=>{if(b.dead)return;const sp=Math.hypot(b.vx,b.vy)||1;hurt(e,b.dmg,b.vx/sp,b.vy/sp,15,b.src);b.dead=true;});}
+    query(b.x,b.y,b.sz||1.5*Math.sqrt(area()),(e)=>{if(b.dead)return;const sp=Math.hypot(b.vx,b.vy)||1;hurt(e,b.dmg,b.vx/sp,b.vy/sp,15,b.src);b.dead=true;});}
   for(const z of G.zones){if(z.dead)continue;z.life-=dt;if(z.life<=0){z.dead=true;continue}
     const fire=z.kind==='fire'||z.burning;
     query(z.x,z.y,z.r,(e)=>{if(z.kind==='oil'){e.slow=0.15;e.oilT=0.15;}hurt(e,(z.kind==='oil'?z.dps+(z.burning?22:0):z.dps)*dt,0,0,0,z.kind==='spike'?'spikes':fire?'fire':'oil');});
@@ -1557,6 +1562,7 @@ function drawTow(){const p=G.p,E=G.esc,ux=Math.cos(E.a),uy=Math.sin(E.a),tx=p.x+
   if(Math.floor(G.t*6)%2){ctx.fillStyle='#ff8a1f';ctx.fillRect(Math.round(tx)-1,Math.round(ty)-1,2,2);}}
 const hasW=id=>G.weapons.some(w=>w.id===id||(w.union&&(UNIONS[w.union].a===id||UNIONS[w.union].b===id)));
 function carA(){const p=G.p,st=TAU/16,h=p.h||0.0001;if(p.qa===undefined||Math.abs(angDiff(h,p.qa))>st*0.7)p.qa=Math.round(h/st)*st||0.0001;return p.qa;}
+const carIds=()=>Object.keys(DRIVERS).filter(k=>DRIVERS[k].shape!=='titan');
 const carSpr=()=>'car_'+(G.skin&&SP['car_'+G.skin]?G.skin:G.driver);
 function drawMods(x,y,a){const im=SP[carSpr()];if(!im)return;const L=Math.floor(im.width/2),H2=Math.floor(im.height/2);
   const q=Math.round(a/(TAU/16))*(TAU/16);ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.rotate(q);
@@ -1571,10 +1577,10 @@ function drawMods(x,y,a){const im=SP[carSpr()];if(!im)return;const L=Math.floor(
   if(hasW('drone')){const r=Math.floor(G.t*20)%2;R('#0c0b0e',-4,-3,5,5);R('#3ee0c8',-3,-2,3,3);R('#f2eee4',r?-5:-1,r?-4:-4,1,1);R('#f2eee4',r?-1:-5,r?2:2,1,1);}
   if(G.odT>0){const b=Math.floor(G.t*8)%2;R('#0c0b0e',-L,-2,2,4);R(b?'#5b8cff':'#f2eee4',-L,-1,1,2);}
   ctx.restore();}
-function convoyCar(){const ids=Object.keys(DRIVERS).filter(k=>k!==G.driver&&SP['car_'+k]&&DRIVERS[k].shape!=='scooter');return {id:ids[(Math.random()*ids.length)|0]||'pole',x:G.p.x,y:G.p.y,a:G.p.h,cd:rand(0.3,0.9)};}
+function convoyCar(){const ids=Object.keys(DRIVERS).filter(k=>k!==G.driver&&SP['car_'+k]&&DRIVERS[k].shape!=='scooter'&&DRIVERS[k].shape!=='titan');return {id:ids[(Math.random()*ids.length)|0]||'pole',x:G.p.x,y:G.p.y,a:G.p.h,cd:rand(0.3,0.9)};}
 function formTitan(){const p=G.p;for(const c of G.convoy){burst(c.x,c.y,['#ffd23f','#ff8a1f','#f2eee4'],10,90);G.fx.push({type:'line',pts:[[c.x,c.y],[p.x,p.y]],life:.5,max:.5,c:'#ffd23f'});}
   G.titanCars=G.convoy.slice(0,4).map(c=>c.id);G.convoy=[];G.titanT=38;G.titanCD=0.6;G.titanFire=0;G.p.r0=G.p.r;G.p.r=13;G.slowT=Math.max(G.slowT||0,0.8);G.shake=Math.max(G.shake,6);SFX.play('fanfare');screenFx('#ffd23f',0.6,0.8);
-  G.fx.push({type:'ring',x:p.x,y:p.y,r:120,life:.7,max:.7,c:'#ffd23f'});toast('ROAD TITAN!','Five cars lock together: 38 seconds hovering over everything, every part firing at double speed');}
+  G.fx.push({type:'ring',x:p.x,y:p.y,r:120,life:.7,max:.7,c:'#ffd23f'});toast('ROAD TITAN!','Five cars lock together for 38 seconds. Hold DRIFT to charge the rainbow beam, then let go.');}
 function drawTitan(x,y,a){const p=G.p,hov=4+Math.sin(G.t*5)*1.5,cs=Math.cos(a),sn=Math.sin(a),fade=G.titanT<4&&Math.floor(G.t*8)%2===0;
   ctx.fillStyle='rgba(0,0,0,0.35)';ctx.beginPath();ctx.ellipse(Math.round(x),Math.round(y+6),24,16,0,0,TAU);ctx.fill();
   ctx.strokeStyle=`rgba(255,210,63,${0.35+0.25*Math.sin(G.t*10)})`;ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y-hov,30,0,TAU);ctx.stroke();
@@ -1584,17 +1590,35 @@ function drawTitan(x,y,a){const p=G.p,hov=4+Math.sin(G.t*5)*1.5,cs=Math.cos(a),s
   pts.forEach((q,i)=>{const k='car_'+ids[i%ids.length];spr(SP[k]?k:carSpr(),q[0],q[1],a,fade);if(!fade)drawMods(q[0],q[1],a);
     if(G.titanFire>0.16){ctx.fillStyle='#fff2a8';ctx.fillRect(Math.round(q[0]+cs*9)-1,Math.round(q[1]+sn*9)-1,3,3);}});
   spr('titan',x,yy,a,fade);
+  {ctx.save();ctx.translate(Math.round(x),Math.round(yy));ctx.rotate(a);const R=(c,x0,y0,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x0,y0,w,h);};
+    R('#0c0b0e',2,-5,23,10);R('#8e8894',3,-4,21,8);R('#d8d3c8',3,-4,21,2);R('#4a4650',3,2,21,2);R('#0c0b0e',21,-7,9,14);R('#f2eee4',22,-6,7,12);R('#b8b2bf',22,2,7,3);R('#24222a',25,-4,3,8);ctx.restore();}
+  drawTBeam(x,yy,a);
   if(Math.random()<0.7)G.parts.push({x:x+rand(-14,14),y:y+rand(-8,8),vx:rand(-10,10),vy:rand(10,30),life:.35,max:.35,c:Math.random()<.5?'#3ee0c8':'#ffd23f',s:1});
-  {const w=40,bx=Math.round(x-w/2),by=Math.round(yy-34);ctx.fillStyle='#000a';ctx.fillRect(bx,by,w,3);ctx.fillStyle='#ffd23f';ctx.fillRect(bx,by,Math.round(w*Math.max(0,G.titanT)/38),3);}}
+  {const w=40,bx=Math.round(x-w/2),by=Math.round(yy-34);ctx.fillStyle='#000a';ctx.fillRect(bx,by,w,3);ctx.fillStyle='#ffd23f';ctx.fillRect(bx,by,Math.round(w*(G.driver==='titan'?1:Math.max(0,G.titanT)/38)),3);}}
+function titanBeam(dt){const p=G.p,B=G.tb||(G.tb={ch:0,fire:0,cd:0,tick:0,w:30,a:0,max:1}),held=driftHeld();B.cd-=dt;B.a=carA();
+  if(B.fire>0){B.fire-=dt;B.tick-=dt;if(B.tick<=0){B.tick=0.1;const a=B.a,ux=Math.cos(a),uy=Math.sin(a),ox=p.x+ux*28,oy=p.y+uy*28,L=Math.hypot(LW,LH),W=B.w;
+      for(let d=0;d<L;d+=W){query(ox+ux*(d+W/2),oy+uy*(d+W/2),W*1.5,(e)=>{if((e.hc.tb||0)>G.t)return;const rx=e.x-ox,ry=e.y-oy,al=rx*ux+ry*uy,pe=Math.abs(-rx*uy+ry*ux);if(al<-e.r||al>L||pe>W+e.r)return;e.hc.tb=G.t+0.1;hurt(e,e.boss?30:60,ux,uy,80,'tbeam');});}
+      if(Math.random()<0.5)G.shake=Math.max(G.shake,1.5);}}
+  else if(held&&B.cd<=0){if(B.ch===0)SFX.play('lvl');B.ch=Math.min(1,B.ch+dt/1.2);}
+  else if(B.ch>0){if(B.ch>=0.35){B.fire=B.max=0.5+1.3*B.ch;B.w=22+18*B.ch;B.tick=0;SFX.play('boost');G.shake=Math.max(G.shake,4);if(!G.taught.tbeam){G.taught.tbeam=1;toast('Rainbow beam!','A longer charge makes a wider, longer beam');}}B.ch=0;B.cd=B.fire>0?B.fire+0.5:0;}}
+function drawTBeam(x,y,a){const B=G.tb;if(!B)return;
+  if(B.ch>0){ctx.strokeStyle='#0c0b0e';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,34,-Math.PI/2,-Math.PI/2+TAU*B.ch);ctx.stroke();ctx.strokeStyle=`hsl(${(G.t*120)%360},95%,62%)`;ctx.lineWidth=2;ctx.stroke();
+    if(B.ch>=1){ctx.fillStyle=`hsl(${(G.t*120+180)%360},95%,70%)`;ctx.beginPath();ctx.arc(x+Math.cos(a)*29,y+Math.sin(a)*29,3,0,TAU);ctx.fill();}}
+  if(!(B.fire>0))return;const L=Math.hypot(LW,LH),W=B.w,f=Math.max(0,Math.min(1,B.fire/0.15,(B.max-B.fire)/0.1+0.3));
+  ctx.save();ctx.translate(x+Math.cos(a)*29,y+Math.sin(a)*29);ctx.rotate(a);ctx.globalAlpha=0.9*f;ctx.fillStyle='#0c0b0e';ctx.fillRect(0,-W-2,L,W*2+4);
+  for(let i=0;i<6;i++){ctx.fillStyle=`hsl(${(i*60+G.t*90)%360},95%,58%)`;ctx.fillRect(0,-W+i*W/3,L,W/3+1);}
+  ctx.globalAlpha=0.5*f;ctx.fillStyle='#fffbe8';ctx.fillRect(0,-W*0.22,L,W*0.44);ctx.globalAlpha=0.85*f;ctx.beginPath();ctx.ellipse(0,0,7,W*0.85,0,0,TAU);ctx.fill();ctx.restore();ctx.globalAlpha=1;}
 function convoyJump(){const p=G.p,c=G.convoy.shift();burst(p.x,p.y,['#e8402a','#8e8894','#2c2a33'],30,120);G.fx.push({type:'ring',x:p.x,y:p.y,r:60,life:.5,max:.5,c:'#e8402a'});
   p.x=c.x;p.y=c.y;p.h=c.a||p.h;G.skin=c.id;p.hp=maxHp()*0.6;p.iframe=2.5;p.vx*=0.3;p.vy*=0.3;SFX.play('boost');G.shake=Math.max(G.shake,4);
   for(const e of G.enemies){const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy)||1;if(d<70&&!e.boss){e.kx+=dx/d*260;e.ky+=dy/d*260;}}
   toast('Wrecked! You jumped into the next car',G.convoy.length+' car'+(G.convoy.length===1?'':'s')+' left in the convoy');}
 function convoyUpdate(dt){const p=G.p,t=G.t;
-  if(G.titanT>0){G.titanT-=dt;G.titanCD-=dt;if(G.titanCD<=0){G.titanCD=0.55;const R2=62*area();G.fx.push({type:'ring',x:p.x,y:p.y,r:R2,life:.3,max:.3,c:'#ffd23f'});G.shake=Math.max(G.shake,2);SFX.play('slam');
-      query(p.x,p.y,R2,(e,dx,dy)=>{const d=Math.hypot(dx,dy)||1;hurt(e,e.boss?45:70*might(),dx/d,dy/d,e.big?80:240,'titan');});}
-    G.titanFire-=dt;if(G.titanFire<=0){G.titanFire=0.22;const ca=carA(),cs=Math.cos(ca),sn=Math.sin(ca);for(const [ox,oy] of TITAN_OFF){const x=p.x+ox*cs-oy*sn,y=p.y+ox*sn+oy*cs,e=nearest(x,y,170,null);if(e){const a=Math.atan2(e.y-y,e.x-x);G.bullets.push({x,y,vx:Math.cos(a)*300,vy:Math.sin(a)*300,life:0.6,dmg:22*might(),c:'#ffd23f',src:'titan'});}}}
+  if(G.titanT>0){if(G.driver!=='titan')G.titanT-=dt;G.titanCD-=dt;if(G.titanCD<=0){G.titanCD=0.4;const R2=70*area();G.fx.push({type:'ring',x:p.x,y:p.y,r:R2,life:.3,max:.3,c:'#ffd23f'});G.shake=Math.max(G.shake,2);SFX.play('slam');
+      query(p.x,p.y,R2,(e,dx,dy)=>{const d=Math.hypot(dx,dy)||1;hurt(e,e.boss?90:130,dx/d,dy/d,e.big?100:280,'titan');});}
+    G.titanFire-=dt;if(G.titanFire<=0){G.titanFire=0.1;const ca=carA(),cs=Math.cos(ca),sn=Math.sin(ca);for(const [ox,oy] of TITAN_OFF){const x=p.x+ox*cs-oy*sn,y=p.y+ox*sn+oy*cs,e=nearest(x,y,240,null);if(e){const a=Math.atan2(e.y-y,e.x-x);G.bullets.push({x,y,vx:Math.cos(a)*460,vy:Math.sin(a)*460,life:0.6,dmg:45,c:'#ffd23f',src:'titan',sz:4});}}}
+    titanBeam(dt);
     if(G.titanT<=0){p.r=p.r0||DM('r');burst(p.x,p.y,['#ffd23f','#8e8894','#f2eee4'],40,140);toast('The Road Titan breaks apart','Free 5 more cars to build it again');G.titanCars=null;}}
+  if(G.driver==='titan')return;
   const lt=G.trail[G.trail.length-1];if(!lt||Math.hypot(p.x-lt.x,p.y-lt.y)>3){G.trail.push({x:p.x,y:p.y,a:p.h});if(G.trail.length>200)G.trail.shift();}
   G.convoy.forEach((c,i)=>{const k=G.trail.length-1-(i+1)*6,tp=G.trail[Math.max(0,k)];if(tp){c.x+=(tp.x-c.x)*Math.min(1,dt*10);c.y+=(tp.y-c.y)*Math.min(1,dt*10);c.a=tp.a;}
     c.cd-=dt;if(c.cd<=0){const e=nearest(c.x,c.y,150,null);if(e){c.cd=0.75*cdm();const a=Math.atan2(e.y-c.y,e.x-c.x);G.bullets.push({x:c.x,y:c.y,vx:Math.cos(a)*260,vy:Math.sin(a)*260,life:0.7,dmg:9*might()*(1+0.03*Math.min(60,p.level)),c:'#ffd23f',src:'convoy'});}else c.cd=0.2;}});
@@ -1608,7 +1632,7 @@ function convoyUpdate(dt){const p=G.p,t=G.t;
   G.lots=G.lots.filter(l=>!l.gone);}
 function drawConvoy(){for(const L of G.lots){if(L.open){continue;}const x=Math.round(L.x),y=Math.round(L.y);ctx.fillStyle='rgba(61,111,182,0.18)';ctx.fillRect(x-20,y-15,40,30);
     for(let k=0;k<40;k+=3){ctx.fillStyle='#8e8894';ctx.fillRect(x-20+k,y-15,1,30);}ctx.fillStyle='#d8d3c8';ctx.fillRect(x-20,y-15,40,1);ctx.fillRect(x-20,y+14,40,1);ctx.fillRect(x-20,y-15,1,30);ctx.fillRect(x+19,y-15,1,30);
-    for(let i=0;i<L.n;i++){const k=Object.keys(DRIVERS)[(i*3+((L.x|0)&7))%Object.keys(DRIVERS).length];if(SP['car_'+k])spr('car_'+k,x-7+i*14,y,-Math.PI/2);}
+    for(let i=0;i<L.n;i++){const k=carIds()[(i*3+((L.x|0)&7))%carIds().length];if(SP['car_'+k])spr('car_'+k,x-7+i*14,y,-Math.PI/2);}
     ctx.fillStyle='#3d6fb6';ctx.fillRect(x-9,y-20,18,6);ctx.fillStyle='#f2eee4';ctx.font='8px Silkscreen, monospace';ctx.textAlign='center';ctx.fillText('DTP',x,y-15);}
   for(const c of G.convoy)spr('car_'+c.id,c.x,c.y,c.a||0.0001);}
 
@@ -2068,7 +2092,7 @@ function drawWorld(camX,camY){
   if(p.towT>0&&p.towBy&&!p.towBy.dead){const b=p.towBy,dx=p.x-b.x,dy=p.y-b.y,d=Math.hypot(dx,dy)||1;ctx.fillStyle='#8e8894';for(let i=0;i<d;i+=2)ctx.fillRect(Math.round(b.x+dx/d*i),Math.round(b.y+dy/d*i),1,1);}
   for(const b of G.proj)if(vis(b.x,b.y,4))spr(b.storm||b.gen?'hubcapEvo':'hubcap',b.x,b.y,b.spin);
   for(const sh of G.eshots)spr('shot',sh.x,sh.y);
-  for(const b of G.bullets){ctx.fillStyle=b.c;ctx.fillRect(Math.round(b.x),Math.round(b.y),2,2);}
+  {const bz=Math.max(2,Math.round(2*Math.sqrt(area())));for(const b of G.bullets){const z=b.sz||bz;if(b.sz){ctx.fillStyle='#0c0b0e';ctx.fillRect(Math.round(b.x-z/2)-1,Math.round(b.y-z/2)-1,z+2,z+2);}ctx.fillStyle=b.c;ctx.fillRect(Math.round(b.x-z/2),Math.round(b.y-z/2),z,z);}}
   for(const e of G.enemies){if(e.swing){ctx.fillStyle='#8e8894';const dx=e.x-G.p.x,dy=e.y-G.p.y,d=Math.hypot(dx,dy)||1;for(let i=0;i<d;i+=3)ctx.fillRect(Math.round(G.p.x+dx/d*i),Math.round(G.p.y+dy/d*i),1,1);}
     if(e.mark>0){ctx.fillStyle='#ffd23f';const x=Math.round(e.x),y=Math.round(e.y),r=Math.round(e.r)+2;ctx.fillRect(x-r,y-r,2,1);ctx.fillRect(x-r,y-r,1,2);ctx.fillRect(x+r-1,y+r,2,1);ctx.fillRect(x+r,y+r-1,1,2);}}
   if(p.boostT>0){ctx.globalAlpha=0.35;spr(G.titanT>0?'titan':carSpr(),p.x-p.vx*0.04,p.y-p.vy*0.04,carA(),true);ctx.globalAlpha=1;}
@@ -2169,7 +2193,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__bac={SPX:k=>SP[k],runCele,icon,ICON_ART,spawn:(...a)=>spawn(...a),chunk:j=>chunk(j),get G(){return G},WEAPONS,TUNING,UNIONS,openChest,findClue,get MAN(){return MAN},selectChoice,newGame,update:dt=>update(dt),pickChoice,closeChest,closeDraft,keys,CFG,get PROF(){return PROF},hurt:(...a)=>hurt(...a),HEIR,gainHeir,openRulebook,RULES,secretFound,stageBoss,UPG,commitRun,isUnl,earned,M:k=>M(k),REG:k=>REG(k),renderMenuAll};
+window.__bac={formTitan:()=>formTitan(),draw:()=>draw(),SPX:k=>SP[k],runCele,icon,ICON_ART,spawn:(...a)=>spawn(...a),chunk:j=>chunk(j),get G(){return G},WEAPONS,TUNING,UNIONS,openChest,findClue,get MAN(){return MAN},selectChoice,newGame,update:dt=>update(dt),pickChoice,closeChest,closeDraft,keys,CFG,get PROF(){return PROF},hurt:(...a)=>hurt(...a),HEIR,gainHeir,openRulebook,RULES,secretFound,stageBoss,UPG,commitRun,isUnl,earned,M:k=>M(k),REG:k=>REG(k),renderMenuAll};
 })();
 </script>
 </body></html>
