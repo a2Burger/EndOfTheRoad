@@ -619,6 +619,8 @@ addSP('flagship',proc(38,24,R=>{const k='#0c0b0e';R(k,4,0,6,3);R(k,26,0,6,3);R(k
 addSP('golem',proc(26,26,R=>{R('#4a4650',2,2,22,22);R('#7a4a2e',4,4,8,6);R('#8e8894',14,4,8,8);R('#a8653a',4,14,10,8);R('#3d6fb6',16,15,6,6);R('#ffd23f',8,10,3,3);R('#ffd23f',15,10,3,3);R('#0c0b0e',2,24,22,2);}));
 addSP('getaway',proc(18,10,R=>{const k='#0c0b0e';R(k,3,0,3,1);R(k,12,0,3,1);R(k,3,9,3,1);R(k,12,9,3,1);R('#e8402a',0,1,18,8);R('#0c0b0e',0,4,18,2);R('#263646',12,2,3,6);R('#ffd23f',17,2,1,2);R('#ffd23f',17,6,1,2);}));
 addSP('heir',mk(["..y..",".yWy.","yyWyy",".yyy.","..y.."]));
+{const lug=["..ccc..",".cbbbc.","cb...bc","cb.k.bc","cb...bc",".cbbbc.","..ccc.."],gl=["..W.W.W","..WWWWW","W.WWWWW","WWWWWWW",".WWWWW.","..rrr..","..rrr.."];
+  addSP('lug_goldnut',mk(lug,{c:'#ffd23f',b:'#e0952a'}));addSP('lug_silvernut',mk(lug,{c:'#f2eee4',b:'#8e8894'}));addSP('lug_lglove',mk(gl));addSP('lug_rglove',mk(gl.map(r=>r.split('').reverse().join(''))));}
 addSP('offramp',proc(14,10,R=>{R('#8a6a3a',0,2,14,8);R('#5a3a22',0,9,14,1);R('#3ee0c8',2,3,10,1);R('#3ee0c8',3,5,8,1);R('#3ee0c8',4,7,6,1);R('#0c0b0e',9,0,5,3);}));
 for(const k of NEWSP)SP[k+'_w']=whiteOf(SP[k]);
 const STAGES={
@@ -717,6 +719,16 @@ const PICK_ART={
 for(const k in PICK_ART){SP[k]=outlineOf(mk(PICK_ART[k]));SP[k].outlined=1;SP[k+'_w']=whiteOf(SP[k]);}
 for(const t in ET){const k=ET[t].spr;if(SP[k]&&!SP[k].outlined){SP[k]=outlineOf(SP[k]);SP[k].outlined=1;SP[k+'_w']=whiteOf(SP[k]);}}
 
+/* ---------- heirloom guardians: one unique guard on each lug nut and glove ---------- */
+{const G2=(k,f)=>{SP[k]=outlineOf(proc(...f));SP[k].outlined=1;SP[k+'_w']=whiteOf(SP[k]);};
+ G2('g_goldnut',[24,24,R=>{R('#7a4a2e',1,1,22,22);R('#e0952a',2,2,20,20);R('#ffd23f',4,4,16,16);R('#fff2a8',5,5,6,2);for(const [x,y] of [[11,5],[5,10],[17,10],[7,16],[15,16]]){R('#0c0b0e',x,y,3,3);R('#8e8894',x+1,y+1,1,1);}R('#e8402a',10,10,4,4);R('#0c0b0e',11,11,2,2);}]);
+ G2('g_silvernut',[28,14,R=>{const k='#0c0b0e';R(k,3,0,5,2);R(k,19,0,5,2);R(k,3,12,5,2);R(k,19,12,5,2);R('#8e8894',0,2,28,10);R('#f2eee4',1,3,18,8);R('#d8d3c8',1,3,18,2);R('#263646',20,3,4,8);R('#3ee0c8',21,4,2,2);R('#4a4650',24,5,4,4);R(k,0,6,4,2);R('#e8402a',6,5,8,4);R('#f2eee4',8,6,4,2);}]);
+ G2('g_lglove',[24,22,R=>{const k='#0c0b0e';R('#4a4650',0,0,4,22);R('#4a4650',20,0,4,22);R('#4a4650',0,0,24,4);R('#ffd23f',0,0,24,2);for(let x=0;x<24;x+=6)R(k,x,0,3,2);R('#ff8a1f',8,4,8,8);R('#ffb15c',9,5,6,2);R('#8e8894',10,12,4,6);R('#d8d3c8',7,18,10,3);R(k,6,21,12,1);R('#e8402a',2,8,1,6);R('#e8402a',21,8,1,6);}]);
+ G2('g_rglove',[22,14,R=>{const k='#0c0b0e';R(k,3,0,4,2);R(k,15,0,4,2);R(k,3,12,4,2);R(k,15,12,4,2);R('#f2eee4',0,2,22,10);for(let x=0;x<16;x+=4)for(let y=2;y<12;y+=4){R(k,x,y,2,2);R(k,x+2,y+2,2,2);}R('#263646',16,3,3,8);R('#ffd23f',19,2,3,10);R('#e8402a',8,0,1,3);R('#e8402a',9,0,4,2);}]);}
+ET.g_goldnut={name:'The Lug Lord',hp:1800,spd:18,r:12,dmg:20,xp:50,spr:'g_goldnut',big:true,elite:true,guard:true,ai:'boss',b:{every:2.6,shots:12,shotSpd:95},hint:'Guards the Gold Lug Nut. A living wheel hub that sprays lug nuts in a ring.'};
+ET.g_silvernut={name:'The Chrome Bailiff',hp:1500,spd:45,r:10,dmg:22,xp:50,spr:'g_silvernut',big:true,elite:true,guard:true,ai:'boss',b:{charge:240,every:3,chargeCd:1.8},hint:'Guards the Silver Lug Nut. A repo truck that charges again and again.'};
+ET.g_lglove={name:'The Pit Boss',hp:2000,spd:22,r:12,dmg:24,xp:50,spr:'g_lglove',big:true,elite:true,guard:true,ai:'boss',b:{every:3,slam:55,summon:'rustling',n:4},hint:'Guards the Left Driving Glove. A walking pit gantry: get out of the ring before it slams.'};
+ET.g_rglove={name:'The Flagman',hp:1500,spd:40,r:10,dmg:20,xp:50,spr:'g_rglove',big:true,elite:true,guard:true,ai:'boss',b:{charge:190,every:2.2,shots:6,shotSpd:120},hint:'Guards the Right Driving Glove. A marshal truck that throws flags and charges.'};
 const SRC={beam:'Headlight Beam',flame:'Exhaust Flame',hub:'Hubcap Launcher',oil:'Oil Slick',spikes:'Tire Spikes',nitro:'Nitro Burst',horn:'Horn Blast',laser:'Wing Mirror Laser',wrench:'Pit Wrench',hook:'Tow Hook',zap:'Spark Plug Zapper',drone:'Drone Pit Crew',gat:'Wheel Nut Gatling',fire:'Burning oil',ram:'Ramming',crash:'Wreck crashes',emp:'EMP Pulse',tram:'The Tram'};
 
 Object.assign(SRC,{tbeam:'Rainbow beam',titan:'Road Titan',convoy:'Impound convoy',wheel:'Wheel of Fortune',crusher:'Crushers',landing:'Jump landings',burnout:'Burnout',launch:'Launch Control',tirechanger:'Tire Changer Tornado',roadrage:'Road Rage'});
@@ -808,8 +820,10 @@ const SUPER={
 if(TESTMODE){Object.assign(WEAPONS,NEW_W);Object.assign(UNIONS,NEW_U);}
 const UL=k=>UNIONS[k]||SUPER[k];
 const baseParts=k=>{const U=UL(k);if(!U)return [];const f=x=>UL(x)?baseParts(x):[x];return f(U.a).concat(f(U.b));};
-const uFind=k=>{for(const w of G.weapons){if(w.union===k)return w;if(w.sub)for(const s of w.sub)if(s.union===k)return s;}return null;};
-const supHas=k=>G.weapons.some(w=>w.union===k);
+const uFind=k=>{for(const w of G.weapons){if(w.union===k)return w;if(w.sub)for(const s of w.sub)if(s.union===k)return s;}if(G.titanT>0&&G.arsenal)for(const w of G.arsenal)if(w.union===k)return w;return null;};
+const supHas=k=>G.weapons.some(w=>w.union===k)||(G.titanT>0&&!!G.arsenal&&G.arsenal.some(w=>w.union===k));
+function buildArsenal(){G.arsenal=Object.keys(UNIONS).map(k=>({id:'u_'+k,union:k,lv:8,evo:false,cd:0.3})).concat(TESTMODE?Object.keys(SUPER).map(k=>({id:'u_'+k,union:k,lv:8,evo:false,cd:0.3,noSub:true})):[]);}
+function arsenalUpdate(dt){if(!(G.titanT>0))return;if(!G.arsenal)buildArsenal();for(const w of G.arsenal)if(!G.weapons.some(x=>x.union===w.union||(x.sub&&x.sub.some(y=>y.union===w.union))))updUnion(w,dt);}
 for(const k in NEW_W)SRC[k]=NEW_W[k].name;for(const k in NEW_U)SRC[k]=NEW_U[k].name;for(const k in SUPER)SRC[k]=SUPER[k].name;
 Object.assign(ICON_ART,{
 wipers:["............","..........k.",".........kW.","........kW..",".......kW...","......kW....",".....kW.....","....kW......","...GGG......","bbbGkGbbbbbb","bbbbbbbbbbbb","............"],
@@ -886,12 +900,12 @@ function updNewU(w,dt){const s=wstat(w),p=G.p,u=w.union;
     G.fx.push({type:'line',pts:[[p.x,p.y-30],[g.x,g.y]],life:.3,max:.3,c:'#ffd23f'});return;}
 }
 function updSuper(w,dt){const S=SUPER[w.union],p=G.p;if(!w.sub)w.sub=[S.a,S.b].map(k=>({id:'u_'+k,union:k,lv:8,evo:false,cd:0.3}));
-  for(const sw of w.sub)updUnion(sw,dt);
+  if(!w.noSub)for(const sw of w.sub)updUnion(sw,dt);
   if(w.union==='ringfire'){w.cd-=dt;if(w.cd<=0){w.cd=0.3;if(G.zones.length<260)for(const o of tctPos(UNIONS.tirechanger.st))G.zones.push({kind:'fire',x:o.x,y:o.y,r:9*area(),life:1.3,max:1.3,dps:18,seed:rand(),src:'ringfire'});}}
   if(w.union==='halo'){const pts=tctPos(UNIONS.tirechanger.st);G.halo=pts;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,L=Math.hypot(a.x-b.x,a.y-b.y);
     query(mx,my,L/2+6,(e)=>{if((e.hc.halo||0)>G.t||segDist(e.x,e.y,a.x,a.y,b.x,b.y)>e.r+2)return;e.hc.halo=G.t+0.3;if(!e.boss)e.frz=Math.max(e.frz,0.6);const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy)||1;hurt(e,22,dx/d,dy/d,40,'halo');});}}
 }
-function ramWeapon(){for(const w of G.weapons){if(w.id==='ram'||w.union==='launch'||w.union==='roadclosed')return w;if(w.sub)for(const s of w.sub)if(s.union==='launch')return s;}return null;}
+function ramWeapon(){for(const w of G.weapons){if(w.union==='launch'||w.union==='roadclosed')return w;if(w.sub)for(const s of w.sub)if(s.union==='launch')return s;}if(G.titanT>0&&G.arsenal){const l=G.arsenal.find(w=>w.union==='launch');if(l)return l;}return G.weapons.find(w=>w.id==='ram')||null;}
 function closedRam(e){if((G.rcT||0)>G.t)return;G.rcT=G.t+0.45;const s=UNIONS.roadclosed.st,p=G.p;addBarrier(e.x+Math.cos(p.h)*16,e.y+Math.sin(p.h)*16,p.h+Math.PI/2,s.len*area(),s.life*dur(),s.dps,120,'roadclosed');}
 function rageCone(src){const s=UNIONS.roadrage.st,p=G.p,L=s.len*area(),half=s.half,fa=p.h,ox=p.x+Math.cos(fa)*8,oy=p.y+Math.sin(fa)*8,inC=coneTest(ox,oy,fa,L,half);
   query(ox,oy,L,(e)=>{if(inC(e.x,e.y,e.r)){if(!e.boss)e.frz=Math.max(e.frz,1.5);hurt(e,s.dmg,Math.cos(fa),Math.sin(fa),60,src);}});G.fx.push({type:'beam',x:ox,y:oy,a:fa,len:L,half,life:.3,max:.3});}
@@ -1252,7 +1266,9 @@ function newGame(startAt){
   if(drv==='titan'){G.titanT=1e9;G.titanCD=0.6;G.titanFire=0;G.p.r0=G.p.r;const ids=carIds().filter(k=>DRIVERS[k].shape!=='scooter');G.titanCars=[0,1,2,3].map(()=>ids[(Math.random()*ids.length)|0]);}
   if(X('convoy')&&(G.weapons[0].id==='wrench'||G.weapons[0].id==='drone')){G.weapons[0]={id:'hub',lv:1,evo:false,cd:0.5};G.convoy.push(convoyCar());}
   {const st=STAGES[G.stage],ry=-(1400+rand(900)),rr=road(ry);G.items.push({kind:'relic',id:st.relic,x:rr[0]+rand(-rr[1]*0.5,rr[1]*0.5),y:ry,found:false});
-   const ty=(Math.random()<.5?-1:1)*(3200+rand(2400)),tr=road(ty);G.items.push({kind:'trophy',x:tr[0]+rand(-tr[1]*0.6,tr[1]*0.6),y:ty,found:false});}
+   const ty=(Math.random()<.5?-1:1)*(3200+rand(2400)),tr=road(ty);G.items.push({kind:'trophy',x:tr[0]+rand(-tr[1]*0.6,tr[1]*0.6),y:ty,found:false});
+   {const lg=G.stage==='lastgarage',flip=Math.random()<.5,ends=lg?[-15000,-27000]:[-22000,22000],sites=[['goldnut','lglove'],['silvernut','rglove']];if(flip)ends.reverse();
+    sites.forEach((pr,i)=>pr.forEach((id,j)=>{const yy=ends[i]+j*(ends[i]<0?-140:140),rd=road(yy);G.items.push({kind:'heirspot',id,spr:'lug_'+id,x:rd[0]+(j?1:-1)*Math.min(70,rd[1]*0.35),y:yy,found:false,g:null});}));}}
   hideAll();$('#hud').hidden=false;$('#loadout').hidden=false;$('#dash').hidden=false;$('#driftbtn').hidden=false;
   if(startAt>0)practiceJump(startAt);if(TESTMODE&&CFG.kit)applyKit(CFG.kit);
   {const on=EXPS.filter(k=>G.x[k]);if(on.length)setTimeout(()=>{if(G&&G.t<6)toast('Beta: '+on.map(k=>({pit:'Pit lanes',pursuit:'Pursuit',damage:'Damage model'})[k]).join(', '),'Switch these off on the main menu');},2600);}
@@ -1413,7 +1429,7 @@ function stageUpdate(dt){const st=G.stage,p=G.p,t=G.t;
         query(cr.x,cr.y,cr.r,(e)=>hurt(e,250,0,0,0,'crusher'));}
       if(cr.ph<4.0)cr.hit=false;}
     for(const m of c.magnets){const dx=m.x-p.x,dy=m.y-p.y,d=Math.hypot(dx,dy);if(d<150&&d>6&&p.boostT<=0&&!(G.titanT>0)){const f=220*(1-d/150)*dt;p.vx+=dx/d*f;p.vy+=dy/d*f;if(!G.taught.mag){G.taught.mag=1;toast('Giant magnet','It pulls your car. Boost to break away.');}}}});
-  for(const it of G.items){if(it.found)continue;if(Math.hypot(p.x-it.x,p.y-it.y)<14){it.found=true;if(it.kind==='relic')gainRelic(it.id);else if(it.kind==='offramp'){p.air=1.6;p.airMax=1.6;secretFound('ramp','You fly off the broken flyover. Something silver lands up ahead.');dropHeir('silvernut',p.x+Math.cos(p.h)*120,p.y+Math.sin(p.h)*120);}else gainTrophy();}}
+  for(const it of G.items){if(it.found)continue;if(it.kind==='heirspot'&&!G.heir[it.id]){const dd=Math.hypot(p.x-it.x,p.y-it.y);if(!it.g&&dd<560){it.g=spawn('g_'+it.id,it.x+rand(-20,20),it.y+(p.y<it.y?-40:40),{home:{x:it.x,y:it.y}});toast(ET['g_'+it.id].name+' guards the '+HEIR[it.id].name,'Wreck it to claim the heirloom');}if(it.g&&!it.g.dead)continue;}if(Math.hypot(p.x-it.x,p.y-it.y)<14){it.found=true;if(it.kind==='relic')gainRelic(it.id);else if(it.kind==='heirspot'){if(!G.heir[it.id])gainHeir(it.id);}else if(it.kind==='offramp'){p.air=1.6;p.airMax=1.6;secretFound('ramp','You fly off the broken flyover. Something silver lands up ahead.');dropHeir('silvernut',p.x+Math.cos(p.h)*120,p.y+Math.sin(p.h)*120);}else gainTrophy();}}
 }
 function gainRelic(id){const R0=RELICS[id];G.relics[id]=1;if(id==='rulebook'){PROF.rulebook=1;saveProf();}if(id==='pitboard'){G.rerolls+=2;G.skips+=2;}G.loadoutDirty=true;manualSee('relics',id);SFX.play('evo');toast('Relic: '+R0.name,R0.txt);}
 function gainTrophy(){manualSee('trophies',G.stage);PROF.trophies[G.stage]=1;saveProf();SFX.play('win');toast('Racing Trophy!','Found on '+STAGES[G.stage].name+'. Saved to the Manual.');}
@@ -1658,7 +1674,7 @@ function update(dt){
   });
 
   spawnLogic(dt);buildGrid();
-  newPre();for(const w of G.weapons)updateWeapon(w,dt);newUpdate(dt);
+  newPre();for(const w of G.weapons)updateWeapon(w,dt);arsenalUpdate(dt);newUpdate(dt);
   heirUpdate(dt);
   if(X('convoy'))convoyUpdate(dt);
   if(X('strip'))stripUpdate(dt);
@@ -1740,6 +1756,7 @@ function update(dt){
     else if(ai==='armored'){const rd=road(e.y+e.vy*30),tx=rd[0]+(e.lane||0)*Math.min(rd[1]*0.45,90);mx=clamp((tx-e.x)/50,-0.7,0.7);my=e.vy;{const m=Math.hypot(mx,my)||1;mx/=m;my/=m;}e.life=(e.life===undefined?22:e.life)-dt;if(e.life<=0){e.dead=true;toast('The Armored Truck got away','Ram it 3 times above half speed next time');continue;}}
     else if(ai==='recall'){e.r=Math.min(Math.min(LW,LH)*0.55,26+(G.t-FINAL_T)*2.2);s=Math.max(e.spd,sf*MAXS*0.55);
       query(e.x,e.y,e.r,(o)=>{if(o!==e&&!o.boss)o.dead=true;});}
+    if(e.home){const hx=e.home.x-e.x,hy=e.home.y-e.y,hd=Math.hypot(hx,hy);if(hd>170&&e.st!==2){mx=hx/hd;my=hy/hd;s=Math.max(s,40);}}
     if(e.frz>0)s=0;
     e.x+=(mx*s+e.kx)*dt;e.y+=(my*s+e.ky)*dt;
     const kspd=Math.hypot(e.kx,e.ky);e.kx*=dec;e.ky*=dec;barrierHit(e,kspd);
@@ -1847,7 +1864,7 @@ function drawMods(x,y,a){const im=SP[carSpr()];if(!im)return;const L=Math.floor(
 function convoyCar(){const ids=Object.keys(DRIVERS).filter(k=>k!==G.driver&&SP['car_'+k]&&DRIVERS[k].shape!=='scooter'&&DRIVERS[k].shape!=='titan');return {id:ids[(Math.random()*ids.length)|0]||'pole',x:G.p.x,y:G.p.y,a:G.p.h,cd:rand(0.3,0.9)};}
 function formTitan(){const p=G.p;for(const c of G.convoy){burst(c.x,c.y,['#ffd23f','#ff8a1f','#f2eee4'],10,90);G.fx.push({type:'line',pts:[[c.x,c.y],[p.x,p.y]],life:.5,max:.5,c:'#ffd23f'});}
   G.titanCars=G.convoy.slice(0,4).map(c=>c.id);G.convoy=[];G.titanT=38;G.titanCD=0.6;G.titanFire=0;G.p.r0=G.p.r;G.p.r=13;G.slowT=Math.max(G.slowT||0,0.8);G.shake=Math.max(G.shake,6);SFX.play('fanfare');screenFx('#ffd23f',0.6,0.8);
-  G.fx.push({type:'ring',x:p.x,y:p.y,r:120,life:.7,max:.7,c:'#ffd23f'});toast('ROAD TITAN!','Five cars lock together for 38 seconds. Hold DRIFT to charge the rainbow beam, then let go.');}
+  G.fx.push({type:'ring',x:p.x,y:p.y,r:120,life:.7,max:.7,c:'#ffd23f'});buildArsenal();toast('ROAD TITAN!','Five cars lock together for 38 seconds and every Union fires at once. Hold DRIFT to charge the rainbow beam, then let go.');}
 function drawTitan(x,y,a){const p=G.p,hov=4+Math.sin(G.t*5)*1.5,cs=Math.cos(a),sn=Math.sin(a),fade=G.titanT<4&&Math.floor(G.t*8)%2===0;
   ctx.fillStyle='rgba(0,0,0,0.35)';ctx.beginPath();ctx.ellipse(Math.round(x),Math.round(y+6),24,16,0,0,TAU);ctx.fill();
   ctx.strokeStyle=`rgba(255,210,63,${0.35+0.25*Math.sin(G.t*10)})`;ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y-hov,30,0,TAU);ctx.stroke();
@@ -2345,7 +2362,7 @@ function drawWorld(camX,camY){
   for(const g of G.gems)if(vis(g.x,g.y,5))spr(g.v>=50?'block':g.v>=10?'gear':'bolt',g.x,g.y);
   for(const k of G.pickups)if(vis(k.x,k.y,10)&&PCOL[k.kind]){const pu=Math.sin(G.t*6);ctx.globalAlpha=0.55+0.45*pu;ctx.strokeStyle=PCOL[k.kind];ctx.lineWidth=1;ctx.beginPath();ctx.arc(k.x,k.y,7.5+pu,0,TAU);ctx.stroke();ctx.globalAlpha=1;}
   for(const k of G.pickups)if(vis(k.x,k.y,8)){const bob=Math.floor(k.t*4)%2;if(k.kind==='toolbox'){ctx.fillStyle='rgba(255,210,63,0.25)';ctx.fillRect(Math.round(k.x-8),Math.round(k.y-7),16,14);}spr(k.kind,k.x,k.y-bob);}
-  for(const it of G.items)if(!it.found&&vis(it.x,it.y,8)){const bob=Math.floor(G.t*3)%2;if(it.kind==='relic'){ctx.fillStyle='rgba(176,108,255,0.25)';ctx.fillRect(Math.round(it.x-7),Math.round(it.y-6),14,12);}spr(it.kind,it.x,it.y-bob);}
+  for(const it of G.items)if(!it.found&&vis(it.x,it.y,8)){const bob=Math.floor(G.t*3)%2;if(it.kind==='relic'){ctx.fillStyle='rgba(176,108,255,0.25)';ctx.fillRect(Math.round(it.x-7),Math.round(it.y-6),14,12);}if(it.kind==='heirspot'){ctx.fillStyle='rgba(255,210,63,0.25)';ctx.fillRect(Math.round(it.x-7),Math.round(it.y-7),14,14);if(it.g&&!it.g.dead){ctx.strokeStyle='#e8402a';ctx.lineWidth=1;ctx.strokeRect(Math.round(it.x-9)+0.5,Math.round(it.y-9)+0.5,18,18);ctx.beginPath();ctx.moveTo(it.g.x,it.g.y);ctx.lineTo(it.x,it.y);ctx.globalAlpha=0.35;ctx.stroke();ctx.globalAlpha=1;}}spr(it.spr||it.kind,it.x,it.y-bob);}
   for(const e of G.enemies)if(e.shield&&!e.dead){ctx.strokeStyle='#3ee0c8';ctx.lineWidth=1;ctx.beginPath();ctx.arc(e.x,e.y,e.r+3,0,TAU);ctx.stroke();}
   for(const e of G.enemies)if(e.slamT>0&&e.d.b){ctx.strokeStyle=Math.floor(G.t*10)%2?'#e8402a':'#ffd23f';ctx.lineWidth=1;ctx.beginPath();ctx.arc(e.x,e.y,e.d.b.slam,0,TAU);ctx.stroke();}
   for(const e of G.enemies){if(e.type==='recall'||e.lift)continue;if(!vis(e.x,e.y,30))continue;
@@ -2407,6 +2424,12 @@ function digits(v,x,y,col){const s=String(v);let px=Math.round(x-s.length*2);con
 function edgeArrow(bx,by,c){if(bx>=0&&bx<=LW&&by>=0&&by<=LH)return;const a=Math.atan2(by-LH/2,bx-LW/2);
   const ex=clamp(LW/2+Math.cos(a)*(LW/2-10),10,LW-10),ey=clamp(LH/2+Math.sin(a)*(LH/2-10),30,LH-10);
   ctx.save();ctx.translate(Math.round(ex),Math.round(ey));ctx.rotate(Math.round(a/(TAU/8))*(TAU/8));ctx.fillStyle=c;ctx.fillRect(-3,-1,6,3);ctx.fillRect(1,-3,2,7);ctx.fillRect(3,-2,1,5);ctx.restore();}
+function heirArrow(it,camX,camY,lab){const bx=it.x-camX,by=it.y-camY;if(bx>=0&&bx<=LW&&by>=0&&by<=LH)return;const c=it.id==='goldnut'||it.id==='silvernut'?'#ffd23f':'#ff8a1f';
+  const top=Math.round((window.HUDB||60)/S)+62,bot=LH-Math.round(((window.DASHH||104)+46)/S),a=Math.atan2(by-LH/2,bx-LW/2),off=0;
+  const ex=clamp(LW/2+Math.cos(a)*(LW/2-10),10,LW-10),ey=clamp(LH/2+Math.sin(a)*(LH/2-10),top,bot)+(Math.sin(a)<0?off:-off);
+  ctx.save();ctx.translate(Math.round(ex),Math.round(ey));ctx.rotate(Math.round(a/(TAU/8))*(TAU/8));ctx.fillStyle='#0c0b0e';ctx.fillRect(-4,-2,8,5);ctx.fillRect(0,-4,4,9);ctx.fillStyle=c;ctx.fillRect(-3,-1,6,3);ctx.fillRect(1,-3,2,7);ctx.fillRect(3,-2,1,5);ctx.restore();
+  const d=Math.hypot(it.x-G.p.x,it.y-G.p.y)/10,t=lab+' '+(d>=1000?(d/1000).toFixed(1)+'km':Math.round(d)+'m'),ly=ey+(Math.sin(a)<0?13:-7);
+  ctx.font='8px Silkscreen, monospace';const tw=ctx.measureText(t).width,lx=clamp(ex-Math.cos(a)*18,tw/2+3,LW-tw/2-3);ctx.textAlign='center';ctx.fillStyle='#0c0b0e';ctx.fillText(t,Math.round(lx)+1,Math.round(ly)+1);ctx.fillStyle=c;ctx.fillText(t,Math.round(lx),Math.round(ly));}
 function draw(){
   const p=G.p;
   const sx=G.shake?Math.round(rand(-G.shake,G.shake)):0,sy=G.shake?Math.round(rand(-G.shake,G.shake)):0;
@@ -2437,6 +2460,8 @@ function draw(){
   for(const e of G.enemies)if(e.boss||e.elite)edgeArrow(e.x-camX,e.y-camY,'#e8402a');else if(e.type==='armored')edgeArrow(e.x-camX,e.y-camY,'#ffd23f');
   for(const k of G.pickups)if(k.kind==='toolbox'||k.kind==='heir'||k.kind==='champ')edgeArrow(k.x-camX,k.y-camY,'#ffd23f');else if(PCOL[k.kind]&&Math.hypot(k.x-p.x,k.y-p.y)<LH*1.6)edgeArrow(k.x-camX,k.y-camY,PCOL[k.kind]);
   for(const it of G.items)if(!it.found&&it.kind==='offramp')edgeArrow(it.x-camX,it.y-camY,'#3ee0c8');
+  for(const pr of [['goldnut','lglove','GOLD NUT + L GLOVE'],['silvernut','rglove','SILVER NUT + R GLOVE']]){const left=G.items.filter(it=>it.kind==='heirspot'&&!it.found&&!G.heir[it.id]&&(it.id===pr[0]||it.id===pr[1]));if(!left.length)continue;
+    left.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));heirArrow(left[0],camX,camY,left.map(it=>HEIR[it.id].ab).join('+'));}
   for(const it of G.items)if(!it.found&&(it.kind==='relic'?Math.hypot(it.x-p.x,it.y-p.y)<LH*2.5||G.relics.gps:G.relics.gps))edgeArrow(it.x-camX,it.y-camY,it.kind==='relic'?'#b06cff':'#ffd23f');
   for(const cl of G.clues.values())if(cl&&!cl.found&&(G.relics.gps||Math.hypot(cl.x-G.p.x,cl.y-G.p.y)<LH*1.2))edgeArrow(cl.x-camX,cl.y-camY,'#ff4fa3');
   for(const tr of G.trams)if(tr.warn>0){const y=tr.y-camY;if(y<0||y>LH)edgeArrow(LW/2,y,'#ffd23f');}
