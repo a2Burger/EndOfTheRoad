@@ -750,7 +750,7 @@ try{const m=JSON.parse(localStorage.getItem(PKEY)||'null');if(m){PROF=Object.ass
 const saveProf=()=>{try{localStorage.setItem(PKEY,JSON.stringify(PROF))}catch(_){}};
 
 if(!TESTMODE){PROF.testAll=false;const st=document.createElement('style');st.textContent='.testonly{display:none!important}';document.head.appendChild(st);}
-/* ---------- new attacks: 10 Parts, 5 Unions, 9 Super Unions (test build only) ---------- */
+/* ---------- new attacks: 10 Parts, 5 Unions, 9 Super Unions ---------- */
 const Z8=o=>[0,1,2,3,4,5,6,7].map(i=>{const r={};for(const k in o)r[k]=Array.isArray(o[k])?o[k][i]:o[k];return r;});
 const NEW_W={
   wipers:{name:'Windshield Wipers',ab:'WIP',blurb:'A wiper blade sweeps back and forth in front of the car and bats enemies aside.',
@@ -817,12 +817,12 @@ const SUPER={
   inferno:{a:'pileup',b:'burnout',name:'Junkyard Inferno',txt:'Pile-Up and Burnout together. Thrown enemies land in a burst of fire.',st:{}},
   blackout:{a:'powergrid',b:'roadrage',name:'Rolling Blackout',txt:'Power Grid and Road Rage together. Road Rage chains lightning through every enemy ahead.',st:{}},
 };
-if(TESTMODE){Object.assign(WEAPONS,NEW_W);Object.assign(UNIONS,NEW_U);}
+Object.assign(WEAPONS,NEW_W);Object.assign(UNIONS,NEW_U);
 const UL=k=>UNIONS[k]||SUPER[k];
 const baseParts=k=>{const U=UL(k);if(!U)return [];const f=x=>UL(x)?baseParts(x):[x];return f(U.a).concat(f(U.b));};
 const uFind=k=>{for(const w of G.weapons){if(w.union===k)return w;if(w.sub)for(const s of w.sub)if(s.union===k)return s;}if(G.titanT>0&&G.arsenal)for(const w of G.arsenal)if(w.union===k)return w;return null;};
 const supHas=k=>G.weapons.some(w=>w.union===k)||(G.titanT>0&&!!G.arsenal&&G.arsenal.some(w=>w.union===k));
-function buildArsenal(){G.arsenal=Object.keys(UNIONS).map(k=>({id:'u_'+k,union:k,lv:8,evo:false,cd:0.3})).concat(TESTMODE?Object.keys(SUPER).map(k=>({id:'u_'+k,union:k,lv:8,evo:false,cd:0.3,noSub:true})):[]);}
+function buildArsenal(){G.arsenal=Object.keys(UNIONS).map(k=>({id:'u_'+k,union:k,lv:8,evo:false,cd:0.3})).concat(Object.keys(SUPER).map(k=>({id:'u_'+k,union:k,lv:8,evo:false,cd:0.3,noSub:true})));}
 function arsenalUpdate(dt){if(!(G.titanT>0))return;if(!G.arsenal)buildArsenal();for(const w of G.arsenal)if(!G.weapons.some(x=>x.union===w.union||(x.sub&&x.sub.some(y=>y.union===w.union))))updUnion(w,dt);}
 for(const k in NEW_W)SRC[k]=NEW_W[k].name;for(const k in NEW_U)SRC[k]=NEW_U[k].name;for(const k in SUPER)SRC[k]=SUPER[k].name;
 Object.assign(ICON_ART,{
@@ -846,7 +846,7 @@ u_super:["o.yyyyyyyy.o","oyWyyyyyyyyo","yy.yyyyyy.yy","y..yyyyyy..y",".y.yyyyyy.
 SP.champcar=proc(22,12,R=>{const k='#0c0b0e';R(k,3,0,4,2);R(k,15,0,4,2);R(k,3,10,4,2);R(k,15,10,4,2);R('#ffd23f',0,2,22,8);R(k,0,5,22,2);R('#263646',14,3,3,6);R('#f2eee4',7,3,3,2);R('#f2eee4',7,7,3,2);R('#e0952a',19,2,3,8);R('#fff2a8',21,3,1,2);R('#fff2a8',21,7,1,2);});
 SP.champcar=outlineOf(SP.champcar);SP.champcar.outlined=1;SP.champcar_w=whiteOf(SP.champcar);
 SP.champ=outlineOf(mk(["yyyyyyyyy","yWyyyyyAy",".yyyyyyy.","y.yyyyy.y","..yyyyy..","...yyy...","....y....","..yyyyy..","..kkkkk.."]));SP.champ.outlined=1;SP.champ_w=whiteOf(SP.champ);
-if(TESTMODE)ET.champion={name:'Rival Champion',hp:2600,spd:62,r:10,dmg:22,xp:50,spr:'champcar',big:true,elite:true,ai:'boss',b:{charge:250,every:3,chargeCd:2.4,shots:8,shotSpd:105},hint:'A test-build mini-boss just after 15:00. It drops the Championship Trophy.'};
+ET.champion={name:'Rival Champion',hp:2600,spd:62,r:10,dmg:22,xp:50,spr:'champcar',big:true,elite:true,ai:'boss',b:{charge:250,every:3,chargeCd:2.4,shots:8,shotSpd:105},hint:'A mini-boss that arrives just after 15:00. It drops the Championship Trophy.'};
 
 const segDist=(x,y,x1,y1,x2,y2)=>{const vx=x2-x1,vy=y2-y1,L2=vx*vx+vy*vy||1;let t=((x-x1)*vx+(y-y1)*vy)/L2;t=t<0?0:t>1?1:t;return Math.hypot(x-(x1+vx*t),y-(y1+vy*t));};
 const coneTest=(ox,oy,fa,L,half)=>(x,y,r)=>{const dx=x-ox,dy=y-oy,d=Math.hypot(dx,dy);if(d>L+r)return false;return Math.abs(angDiff(Math.atan2(dy,dx),fa))<half+r/Math.max(12,d);};
@@ -1402,7 +1402,7 @@ function spawnLogic(dt){
   for(const [wt,msg] of waveNames)if(G.t>=wt&&!G.events['w'+wt]){G.events['w'+wt]=1;toast(msg);}
 }
 function stageUpdate(dt){const st=G.stage,p=G.p,t=G.t;
-  if(TESTMODE&&t>=908&&!G.sec.champ&&(t<FINAL_T||G.endless)&&G.state==='play'){G.sec.champ=1;const fd=Math.sin(p.h||-1)>0?1:-1,cy=p.y+fd*150;spawn('champion',road(cy)[0],cy);toast('Rival Champion!','Wreck it for the Championship Trophy: it fuses two Unions into a Super Union');}
+  if(t>=908&&!G.sec.champ&&(t<FINAL_T||G.endless)&&G.state==='play'){G.sec.champ=1;const fd=Math.sin(p.h||-1)>0?1:-1,cy=p.y+fd*150;spawn('champion',road(cy)[0],cy);toast('Rival Champion!','Wreck it for the Championship Trophy: it fuses two Unions into a Super Union');}
   if(t>=600&&!G.events.rule&&(PROF.rulebook||PROF.testAll)&&G.state==='play'){G.events.rule=1;openRulebook();return;}
   if(G.heat>=8&&t>=180&&t>=(G.nextBox||180)&&(t<FINAL_T||G.endless)){G.nextBox=t+40;const a=Math.hypot(p.vx,p.vy)>10?Math.atan2(p.vy,p.vx):-Math.PI/2,nx=-Math.sin(a),ny=Math.cos(a);
     for(const sd of [-1,1])for(let i=0;i<2;i++)spawn('sedan',p.x+nx*sd*70+Math.cos(a)*(i*24-12),p.y+ny*sd*70+Math.sin(a)*(i*24-12));toast('Boxed in','Heat 8: Zombie Sedans close in from both sides');}
